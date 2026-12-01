@@ -4,7 +4,7 @@ if (typeof global.TextEncoder === "undefined") {
     global.TextDecoder = TextDecoder as any;
 }
 
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { YearPlannerView } from "../components/CalendarGrid/YearPlannerView.tsx";
 import CalendarGrid from "../components/CalendarGrid/CalendarGrid.tsx";
 import { ActionButtons } from "../components/EventsList/EventsListActionButtons.tsx";
@@ -234,11 +234,229 @@ describe("YearPlannerView & ISO Week", () => {
             </MemoryRouter>
         );
 
-        const plannerBtn = screen.getByRole("button", { name: /Year planner|Planner|📋/i });
+        const viewModeGroup = screen.getByRole("group", { name: /View mode/i });
+        const plannerBtn = within(viewModeGroup).getByRole("button", { name: /Year planner|Planner|📋/i });
         expect(plannerBtn).toBeDefined();
         expect(plannerBtn.getAttribute("aria-pressed")).toBe("true");
 
         fireEvent.click(plannerBtn);
         expect(onSetMode).toHaveBeenCalledWith("planner");
+    });
+
+    it("ActionButtons enables Year planner button when selectedCountriesCount=1 and disables it with tooltip when 2 or 0", () => {
+        const onSetMode = jest.fn();
+        const { rerender } = render(
+            <MemoryRouter>
+                <LanguageProvider>
+                    <ActionButtons
+                        selectedYearDays={[]}
+                        viewMode="year"
+                        toggleMode={() => {}}
+                        onSetMode={onSetMode}
+                        selectedCountriesCount={1}
+                    />
+                </LanguageProvider>
+            </MemoryRouter>
+        );
+
+        const getPlannerButton = () => {
+            const viewModeGroup = screen.getByRole("group", { name: /View mode/i });
+            return within(viewModeGroup).getByRole("button", { name: /Year planner/i });
+        };
+
+        const enabledPlannerBtn = getPlannerButton();
+        expect(enabledPlannerBtn).toBeEnabled();
+        expect(enabledPlannerBtn.getAttribute("title")).toBe("Year planner");
+        fireEvent.click(enabledPlannerBtn);
+        expect(onSetMode).toHaveBeenCalledWith("planner");
+
+        onSetMode.mockClear();
+
+        rerender(
+            <MemoryRouter>
+                <LanguageProvider>
+                    <ActionButtons
+                        selectedYearDays={[]}
+                        viewMode="year"
+                        toggleMode={() => {}}
+                        onSetMode={onSetMode}
+                        selectedCountriesCount={2}
+                    />
+                </LanguageProvider>
+            </MemoryRouter>
+        );
+        const disabledPlannerBtn2 = getPlannerButton();
+        expect(disabledPlannerBtn2).toBeDisabled();
+        expect(disabledPlannerBtn2.getAttribute("title")).toBe("Available only when 1 country is selected");
+        fireEvent.click(disabledPlannerBtn2);
+        expect(onSetMode).not.toHaveBeenCalled();
+
+        rerender(
+            <MemoryRouter>
+                <LanguageProvider>
+                    <ActionButtons
+                        selectedYearDays={[]}
+                        viewMode="year"
+                        toggleMode={() => {}}
+                        onSetMode={onSetMode}
+                        selectedCountriesCount={0}
+                    />
+                </LanguageProvider>
+            </MemoryRouter>
+        );
+        const disabledPlannerBtn0 = getPlannerButton();
+        expect(disabledPlannerBtn0).toBeDisabled();
+        expect(disabledPlannerBtn0.getAttribute("title")).toBe("Available only when 1 country is selected");
+        fireEvent.click(disabledPlannerBtn0);
+        expect(onSetMode).not.toHaveBeenCalled();
+    });
+
+    it("ActionButtons mode dropdown opens menu with available menuitemradio options, calls onSetMode, and closes", () => {
+        const onSetMode = jest.fn();
+        const { rerender } = render(
+            <MemoryRouter>
+                <LanguageProvider>
+                    <ActionButtons
+                        selectedYearDays={[]}
+                        viewMode="year"
+                        toggleMode={() => {}}
+                        onSetMode={onSetMode}
+                        selectedCountriesCount={1}
+                    />
+                </LanguageProvider>
+            </MemoryRouter>
+        );
+
+        const trigger = screen.getByRole("button", { name: /View mode: Year view/i });
+        expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+        expect(screen.queryByRole("menu")).toBeNull();
+
+        fireEvent.click(trigger);
+        expect(trigger.getAttribute("aria-expanded")).toBe("true");
+
+        let menu = screen.getByRole("menu", { name: /View mode/i });
+        let items = within(menu).getAllByRole("menuitemradio");
+        expect(items.map(item => item.textContent)).toEqual([
+            expect.stringContaining("Year planner"),
+            expect.stringContaining("Year view"),
+            expect.stringContaining("Month view"),
+            expect.stringContaining("Countries view"),
+        ]);
+        expect(items[0]).toBeEnabled();
+        expect(items[1].getAttribute("aria-checked")).toBe("true");
+
+        fireEvent.click(items[2]);
+        expect(onSetMode).toHaveBeenCalledWith("month");
+        expect(screen.queryByRole("menu")).toBeNull();
+        expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+        onSetMode.mockClear();
+
+        rerender(
+            <MemoryRouter>
+                <LanguageProvider>
+                    <ActionButtons
+                        selectedYearDays={[]}
+                        viewMode="year"
+                        toggleMode={() => {}}
+                        onSetMode={onSetMode}
+                        selectedCountriesCount={2}
+                    />
+                </LanguageProvider>
+            </MemoryRouter>
+        );
+
+        fireEvent.click(screen.getByRole("button", { name: /View mode: Year view/i }));
+        menu = screen.getByRole("menu", { name: /View mode/i });
+        items = within(menu).getAllByRole("menuitemradio");
+        expect(items.map(item => item.textContent)).toEqual([
+            expect.stringContaining("Year planner"),
+            expect.stringContaining("Year view"),
+            expect.stringContaining("Month view"),
+            expect.stringContaining("Countries view"),
+        ]);
+        const plannerMenuItem = within(menu).getByRole("menuitemradio", { name: /Year planner/i });
+        expect(plannerMenuItem).toBeDisabled();
+        expect(plannerMenuItem.getAttribute("title")).toBe("Available only when 1 country is selected");
+        fireEvent.click(plannerMenuItem);
+        expect(onSetMode).not.toHaveBeenCalled();
+    });
+
+    it("limits weekday short labels to 2 letters", () => {
+        const currentDate = new UTCDate("2027-01-01");
+        const { container } = render(
+            <LanguageProvider>
+                <YearPlannerView
+                    shouldAnimate={false}
+                    selectedDays={[]}
+                    onModeChange={() => {}}
+                    currentDate={currentDate}
+                    dateForPopup={null}
+                    setDateForPopup={() => {}}
+                    isEditable={false}
+                    setSelectedDay={() => {}}
+                    countryData={{}}
+                />
+            </LanguageProvider>
+        );
+
+        const dayCells = Array.from(container.querySelectorAll("tbody td:not([aria-hidden='true'])"));
+        expect(dayCells.length).toBe(365);
+
+        const weekdayLabels = dayCells.map((cell) => {
+            const spans = cell.querySelectorAll("span");
+            return spans[1]?.textContent ?? "";
+        });
+
+        weekdayLabels.forEach((label) => {
+            expect(Array.from(label).length).toBe(2);
+        });
+        expect(weekdayLabels).toContain("Fr");
+        expect(weekdayLabels).toContain("Mo");
+        expect(weekdayLabels).not.toContain("Fri");
+        expect(weekdayLabels).not.toContain("Mon");
+    });
+
+    it("omits week number on a Monday with a holiday label while showing it on a Monday without one", () => {
+        const currentDate = new UTCDate("2027-01-01");
+        const selectedDays = [
+            {
+                date: new UTCDate("2027-03-29"),
+                events: [
+                    { kind: "publicHoliday", name: "Easter Monday", country: "United Kingdom", countryCode: "GB", date: "2027-03-29" }
+                ],
+                isWeekend: false,
+                isToday: false,
+            }
+        ];
+
+        const { container } = render(
+            <LanguageProvider>
+                <YearPlannerView
+                    shouldAnimate={false}
+                    selectedDays={selectedDays as any}
+                    onModeChange={() => {}}
+                    currentDate={currentDate}
+                    dateForPopup={null}
+                    setDateForPopup={() => {}}
+                    isEditable={false}
+                    setSelectedDay={() => {}}
+                    countryData={{}}
+                />
+            </LanguageProvider>
+        );
+
+        const bodyRows = container.querySelectorAll("tbody tr");
+        // 2027-03-29: day 29 (row index 28), March (col index 2)
+        const easterMondayCell = bodyRows[28]?.querySelectorAll("td")[2] as HTMLElement;
+        expect(easterMondayCell).toBeDefined();
+        expect(easterMondayCell.textContent).toContain("Easter Monday");
+        expect(within(easterMondayCell).queryByText("13")).toBeNull();
+
+        // 2027-01-04: day 4 (row index 3), January (col index 0)
+        const jan4MondayCell = bodyRows[3]?.querySelectorAll("td")[0] as HTMLElement;
+        expect(jan4MondayCell).toBeDefined();
+        expect(within(jan4MondayCell).getByText("1")).toBeDefined();
     });
 });

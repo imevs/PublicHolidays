@@ -908,8 +908,8 @@ dialog.popup .closeBtn:focus-visible {
 }
 
 .plannerCell, .plannerEmptyCell {
-    padding: 2px 4px;
-    block-size: 23px;
+    padding: 1px 2px;
+    block-size: 24px;
     border-inline-end: 1px solid var(--day-border);
     border-block-end: 1px solid var(--day-border);
     background: var(--day-cell-bg);
@@ -927,13 +927,14 @@ dialog.popup .closeBtn:focus-visible {
 .plannerCellInner {
     display: flex;
     align-items: center;
-    gap: 3px;
+    gap: 2px;
     min-inline-size: 0;
     line-height: 1.2;
 }
 
 .plannerDayNum {
-    min-inline-size: 1.45em;
+    min-inline-size: 1.15em;
+    font-size: 0.68rem;
     text-align: end;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -941,19 +942,25 @@ dialog.popup .closeBtn:focus-visible {
 }
 
 .plannerWeekday {
-    font-size: 0.68rem;
+    font-size: 0.62rem;
     opacity: 0.78;
     flex-shrink: 0;
-    min-inline-size: 1.6em;
+    min-inline-size: 1.25em;
 }
 
 .plannerEventLabel {
     flex: 1 1 auto;
     min-inline-size: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
     overflow: clip;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 0.66rem;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    font-size: 0.56rem;
+    line-height: 1.05;
     font-weight: 500;
 }
 

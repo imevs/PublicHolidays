@@ -96,7 +96,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                                         const currentDay = daysByDate.get(dateStr);
                                         const date = currentDay?.date ?? new UTCDate(dateStr);
                                         const euDay = convertDayToEUFormat(date.getDay());
-                                        const weekdayShort = t.dates.weekdaysShort[euDay - 1];
+                                        const weekdayShort = Array.from(t.dates.weekdaysShort[euDay - 1]).slice(0, 2).join("");
                                         const isMonday = date.getDay() === DayIndexes.Monday;
                                         const weekNumber = isMonday ? getISOWeekNumber(date) : null;
 
@@ -200,7 +200,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                                                     <span className={styles.plannerDayNum}>{dayNum}</span>
                                                     <span className={styles.plannerWeekday}>{weekdayShort}</span>
                                                     {cellLabel && <span className={styles.plannerEventLabel}>{cellLabel}</span>}
-                                                    {weekNumber !== null && <span className={styles.plannerWeekNum}>{weekNumber}</span>}
+                                                    {weekNumber !== null && !cellLabel && <span className={styles.plannerWeekNum}>{weekNumber}</span>}
                                                 </div>
                                             </td>
                                         );

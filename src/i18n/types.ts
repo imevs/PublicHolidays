@@ -111,10 +111,14 @@ export interface TranslationDictionary {
         addEvent: string;
         longHolidayTooltip: string;
         longHolidayTooltipCustom: string;
+        showSingleDayHolidayNames: string;
     };
     actionButtons: {
     plannerShort: string;
     plannerView: string;
+    plannerSingleCountryOnly: string;
+    monthCountriesView: string;
+    monthCountriesShort: string;
         combinedIcsDownloaded: string;
         separateIcsDownloaded: string;
         calendarImageSaved: string;

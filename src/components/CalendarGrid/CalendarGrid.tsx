@@ -10,9 +10,11 @@ import { usePrevious } from "./UsePrevious.tsx";
 import type { Description } from "../../data/holidays_descriptions/all.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import { getLocalizedHolidayName } from "../../i18n/holidayNames.ts";
+import type { CountryCode } from "../../data/countryNames.ts";
 import { MonthView } from "./MonthView.tsx";
 import { YearView } from "./YearView.tsx";
 import { YearPlannerView } from "./YearPlannerView.tsx";
+import { MonthCountriesView } from "./MonthCountriesView.tsx";
 
 interface CalendarGridProps {
     onNewEvent?: (date: OtherEvent) => void; // if not defined will not show popup for new event
@@ -27,6 +29,7 @@ interface CalendarGridProps {
     shouldScrollToMonth?: boolean;
     onScrolledToMonth?: () => void;
     highlightLongHolidays?: boolean;
+    selectedCountries?: CountryCode[];
 }
 
 const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
@@ -140,7 +143,22 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
 
     return (
         <div id="calendar-grid-capture-container" className={styles.calendarGridContainer}>
-            {mode === "month" ? (
+            {mode === "monthCountries" ? (
+                <MonthCountriesView
+                    shouldAnimate={canAnimate}
+                    selectedDays={selectedYearDays}
+                    selectedCountries={props.selectedCountries}
+                    currentDate={currentDate}
+                    dateForPopup={dateForPopup}
+                    setDateForPopup={handleOpenNewForDate}
+                    setSelectedDay={setSelectedDay}
+                    onSelectEvent={isEditable ? handleStartEditEvent : undefined}
+                    isEditable={isEditable}
+                    countryData={countryData}
+                    onModeChange={onModeChange}
+                    highlightLongHolidays={props.highlightLongHolidays}
+                />
+            ) : mode === "month" ? (
                 <MonthView
                     shouldAnimate={canAnimate}
                     selectedDays={selectedMonthDays}
