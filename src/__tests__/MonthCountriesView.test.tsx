@@ -43,7 +43,7 @@ describe("MonthCountriesView component", () => {
             />
         );
 
-        const region = container.querySelector('[role="region"][tabindex="0"]');
+        const region = container.querySelector("[role=\"region\"][tabindex=\"0\"]");
         expect(region).not.toBeNull();
 
         const monthHeaders = container.querySelectorAll("th[data-month]");
