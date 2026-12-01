@@ -1,7 +1,7 @@
 import { TextEncoder, TextDecoder } from "util";
 if (typeof global.TextEncoder === "undefined") {
-    global.TextEncoder = TextEncoder as any;
-    global.TextDecoder = TextDecoder as any;
+    global.TextEncoder = TextEncoder as unknown as typeof global.TextEncoder;
+    global.TextDecoder = TextDecoder as unknown as typeof global.TextDecoder;
 }
 
 import { render, screen, fireEvent, within } from "@testing-library/react";
@@ -12,6 +12,7 @@ import { LanguageProvider } from "../i18n/LanguageContext.tsx";
 import { MemoryRouter } from "react-router";
 import { UTCDate } from "../utils/UTCDate.ts";
 import { getISOWeekNumber } from "../utils/dateUtils.ts";
+import type { CalendarDay } from "../types/index.ts";
 
 describe("YearPlannerView & ISO Week", () => {
     it("renders print style tag for A4 landscape", () => {
@@ -114,27 +115,39 @@ describe("YearPlannerView & ISO Week", () => {
 
     it("public holiday name is displayed, and school holiday label shown once", () => {
         const currentDate = new UTCDate("2027-01-01");
-        const selectedDays = [
+        const selectedDays: CalendarDay[] = [
             {
                 date: new UTCDate("2027-01-01"),
+                dayNumber: 1,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
                 events: [
-                    { kind: "publicHoliday", name: "New Year's Day", country: "United States", countryCode: "US", date: "2027-01-01" }
+                    { kind: "publicHoliday", name: "New Year's Day", localName: "New Year's Day", country: "United States", countryCode: "US", date: "2027-01-01" }
                 ],
                 isWeekend: false,
                 isToday: false,
             },
             {
                 date: new UTCDate("2027-01-02"),
+                dayNumber: 2,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
                 events: [
-                    { kind: "publicHoliday", name: "Winter Break", country: "United States", countryCode: "US", type: ["School Holiday"], date: "2027-01-02" }
+                    { kind: "publicHoliday", name: "Winter Break", localName: "Winter Break", country: "United States", countryCode: "US", type: ["School Holiday"], date: "2027-01-02" }
                 ],
                 isWeekend: false,
                 isToday: false,
             },
             {
                 date: new UTCDate("2027-01-03"),
+                dayNumber: 3,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
                 events: [
-                    { kind: "publicHoliday", name: "Winter Break", country: "United States", countryCode: "US", type: ["School Holiday"], date: "2027-01-03" }
+                    { kind: "publicHoliday", name: "Winter Break", localName: "Winter Break", country: "United States", countryCode: "US", type: ["School Holiday"], date: "2027-01-03" }
                 ],
                 isWeekend: false,
                 isToday: false,
@@ -145,7 +158,7 @@ describe("YearPlannerView & ISO Week", () => {
             <LanguageProvider>
                 <YearPlannerView
                     shouldAnimate={false}
-                    selectedDays={selectedDays as any}
+                    selectedDays={selectedDays}
                     onModeChange={() => {}}
                     currentDate={currentDate}
                     dateForPopup={null}
@@ -187,11 +200,15 @@ describe("YearPlannerView & ISO Week", () => {
 
     it("CalendarGrid with mode=planner renders planner table and opens dialog on holiday click", () => {
         const currentDate = new UTCDate("2027-01-01");
-        const selectedDays = [
+        const selectedDays: CalendarDay[] = [
             {
                 date: new UTCDate("2027-01-01"),
+                dayNumber: 1,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
                 events: [
-                    { kind: "publicHoliday", name: "New Year's Day", country: "United States", countryCode: "US", date: "2027-01-01" }
+                    { kind: "publicHoliday", name: "New Year's Day", localName: "New Year's Day", country: "United States", countryCode: "US", date: "2027-01-01" }
                 ],
                 isWeekend: false,
                 isToday: false,
@@ -201,8 +218,8 @@ describe("YearPlannerView & ISO Week", () => {
         const { container } = render(
             <LanguageProvider>
                 <CalendarGrid
-                    mode={"planner" as any}
-                    selectedYearDays={selectedDays as any}
+                    mode="planner"
+                    selectedYearDays={selectedDays}
                     selectedMonthDays={[]}
                     currentDate={currentDate}
                     onModeChange={() => {}}
@@ -226,7 +243,7 @@ describe("YearPlannerView & ISO Week", () => {
                 <LanguageProvider>
                     <ActionButtons
                         selectedYearDays={[]}
-                        viewMode={"planner" as any}
+                        viewMode="planner"
                         toggleMode={() => {}}
                         onSetMode={onSetMode}
                     />
@@ -420,11 +437,15 @@ describe("YearPlannerView & ISO Week", () => {
 
     it("omits week number on a Monday with a holiday label while showing it on a Monday without one", () => {
         const currentDate = new UTCDate("2027-01-01");
-        const selectedDays = [
+        const selectedDays: CalendarDay[] = [
             {
                 date: new UTCDate("2027-03-29"),
+                dayNumber: 29,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
                 events: [
-                    { kind: "publicHoliday", name: "Easter Monday", country: "United Kingdom", countryCode: "GB", date: "2027-03-29" }
+                    { kind: "publicHoliday", name: "Easter Monday", localName: "Easter Monday", country: "United Kingdom", countryCode: "GB", date: "2027-03-29" }
                 ],
                 isWeekend: false,
                 isToday: false,
@@ -435,7 +456,7 @@ describe("YearPlannerView & ISO Week", () => {
             <LanguageProvider>
                 <YearPlannerView
                     shouldAnimate={false}
-                    selectedDays={selectedDays as any}
+                    selectedDays={selectedDays}
                     onModeChange={() => {}}
                     currentDate={currentDate}
                     dateForPopup={null}

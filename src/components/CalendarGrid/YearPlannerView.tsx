@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import styles from "./CalendarGrid.module.css";
-import { CalendarDay as CalendarDayType } from "../../types/index.ts";
+import { CalendarDay as CalendarDayType, CalendarEvent, HolidayWithCountry, OtherEvent } from "../../types/index.ts";
 import { UTCDate, DateString } from "../../utils/UTCDate.ts";
 import { getDaysInMonth, getISOWeekNumber, convertDayToEUFormat, isWeekend } from "../../utils/dateUtils.ts";
 import { getLocalizedHolidayName } from "../../i18n/holidayNames.ts";
@@ -45,7 +45,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                     if (ev.type?.includes("School Holiday")) {
                         schoolHolidayCount++;
                     } else {
-                        uniquePublicHolidays.add((ev as any).countryCode);
+                        uniquePublicHolidays.add(ev.countryCode);
                     }
                 }
             }
@@ -56,7 +56,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
 
     return (
         <>
-            <style media="print">{`@page { size: A4 landscape; margin: 8mm; }`}</style>
+            <style media="print">{"@page { size: A4 landscape; margin: 8mm; }"}</style>
             <h1 style={{ textAlign: "center", fontSize: "2rem" }}>{currentYear}</h1>
             <div
                 tabIndex={0}
@@ -101,39 +101,44 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                                         const weekNumber = isMonday ? getISOWeekNumber(date) : null;
 
                                         const dayEvents = currentDay?.events ?? [];
-                                        const isSchoolHoliday = (h: any) => h.kind === "publicHoliday" && h.type?.includes("School Holiday") === true;
-                                        const publicHolidays = dayEvents.filter((h: any) => h.kind === "publicHoliday" && !isSchoolHoliday(h));
-                                        const schoolHolidays = dayEvents.filter((h: any) => isSchoolHoliday(h));
-                                        const customEvents = dayEvents.filter((h: any) => h.kind === "other");
-                                        const firstCustomRangeEvent = customEvents.find((h: any) => Boolean(h.isRange));
+                                        const isSchoolHoliday = (h: CalendarEvent): h is HolidayWithCountry =>
+                                            h.kind === "publicHoliday" && h.type?.includes("School Holiday") === true;
+                                        const publicHolidays = dayEvents.filter(
+                                            (h: CalendarEvent): h is HolidayWithCountry => h.kind === "publicHoliday" && !isSchoolHoliday(h)
+                                        );
+                                        const schoolHolidays = dayEvents.filter(isSchoolHoliday);
+                                        const customEvents = dayEvents.filter(
+                                            (h: CalendarEvent): h is OtherEvent => h.kind === "other"
+                                        );
+                                        const firstCustomRangeEvent = customEvents.find((h) => Boolean(h.isRange));
 
-                                        let prevDayEvents: any[] = [];
+                                        let prevDayEvents: CalendarEvent[] = [];
                                         if (dayNum > 1) {
                                             const prevDateStr = `${currentYear}-${String(month + 1).padStart(2, "0")}-${String(dayNum - 1).padStart(2, "0")}` as DateString;
                                             prevDayEvents = daysByDate.get(prevDateStr)?.events ?? [];
                                         }
 
-                                        const shouldShowEvent = (ev: any) => {
+                                        const shouldShowEvent = (ev: CalendarEvent) => {
                                             if (dayNum === 1) return true;
                                             return !prevDayEvents.some(p => p.kind === ev.kind && p.name === ev.name && ("countryCode" in p && "countryCode" in ev ? p.countryCode === ev.countryCode : true));
                                         };
 
                                         const visiblePublicHolidays = publicHolidays.filter(shouldShowEvent);
-                                        const visibleCustomEvents = customEvents.filter((h: any) => !h.isRange || shouldShowEvent(h));
+                                        const visibleCustomEvents = customEvents.filter((h) => !h.isRange || shouldShowEvent(h));
                                         const visibleSchoolHolidays = schoolHolidays.filter(shouldShowEvent);
 
                                         let cellLabel = "";
                                         if (visiblePublicHolidays.length > 0) {
                                             cellLabel = visiblePublicHolidays
-                                                .map((h: any) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
+                                                .map((h) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
                                                 .join(", ");
                                         } else if (visibleCustomEvents.length > 0) {
                                             cellLabel = visibleCustomEvents
-                                                .map((e: any) => `${e.icon ? e.icon + " " : ""}${e.name}`)
+                                                .map((e) => `${e.icon ? e.icon + " " : ""}${e.name}`)
                                                 .join(", ");
                                         } else if (visibleSchoolHolidays.length > 0) {
                                             cellLabel = visibleSchoolHolidays
-                                                .map((h: any) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
+                                                .map((h) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
                                                 .join(", ");
                                         }
 
@@ -174,9 +179,9 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                                             highlightLongHolidays && currentDay?.isLongHoliday ? styles.plannerLongHoliday : "",
                                         ].filter(Boolean).join(" ");
 
-                                        const rangeColor = (firstCustomRangeEvent as any)?.color;
-                                        const cellStyle: React.CSSProperties = {
-                                            ...(rangeColor ? { "--range-color": rangeColor } as any : {}),
+                                        const rangeColor = firstCustomRangeEvent?.color;
+                                        const cellStyle: React.CSSProperties & Record<string, string | number | undefined> = {
+                                            ...(rangeColor ? { "--range-color": rangeColor } : {}),
                                             ...(highlightLongHolidays && currentDay?.isLongHoliday ? getLongHolidayStyle(currentDay.longHolidayColors, true) : {}),
                                         };
 
