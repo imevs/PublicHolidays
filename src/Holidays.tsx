@@ -77,6 +77,12 @@ export const Holidays: React.FC = () => {
         });
     }, []);
 
+    useEffect(() => {
+        if (mode === "planner" && selectedCountries.length !== 1) {
+            handleModeChange("year", currentDate.getMonth());
+        }
+    }, [mode, selectedCountries.length, handleModeChange, currentDate]);
+
     const handleHighlightLongHolidays = () => {
         setHighlightLongHolidays(true);
         document.getElementById("calendar-grid-print-container")?.scrollIntoView?.({ behavior: "smooth" });
@@ -112,6 +118,7 @@ export const Holidays: React.FC = () => {
                 viewMode={mode}
                 toggleMode={() => handleModeChange(mode === "month" ? "year" : "month", currentDate.getMonth())}
                 onSetMode={(newMode) => handleModeChange(newMode, currentDate.getMonth())}
+                selectedCountriesCount={selectedCountries.length}
             />
 
             <div id="calendar-grid-print-container">
@@ -125,6 +132,7 @@ export const Holidays: React.FC = () => {
                     shouldScrollToMonth={shouldScrollToMonth}
                     onScrolledToMonth={clearShouldScrollToMonth}
                     highlightLongHolidays={highlightLongHolidays}
+                    selectedCountries={selectedCountries}
                 />
 
                 <EventsList

@@ -297,7 +297,7 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
             }
         }
         const urlMode = urlSearchParams.get("mode") as CalendarMode;
-        if (urlMode === "month" || urlMode === "year" || urlMode === "planner") {
+        if (urlMode === "month" || urlMode === "year" || urlMode === "planner" || urlMode === "monthCountries") {
             setMode(urlMode);
         }
         const showAll = urlSearchParams.get("all") as "1" | "0";

@@ -1,0 +1,314 @@
+.monthCountriesContainer {
+    width: 100%;
+    padding: 0 8px 10px;
+    box-sizing: border-box;
+}
+
+.viewTopBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 6px;
+}
+
+.yearHeading {
+    margin: 0;
+    font-size: 1.4rem;
+    line-height: 1.2;
+    color: var(--text-main);
+}
+
+.singleDayToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--text-main);
+    cursor: pointer;
+    user-select: none;
+}
+
+.tableWrapper {
+    width: 100%;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior-x: contain;
+    border-radius: 12px;
+    border: 1px solid var(--day-border);
+    background: var(--grid-bg);
+    box-shadow: 0 4px 12px var(--container-shadow);
+}
+
+.matrixTable {
+    width: max-content;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    --day-col-width: 28px;
+    --row-height: 36px;
+}
+
+.matrixTable.showDescriptions {
+    --day-col-width: 44px;
+    --row-height: 46px;
+}
+
+.matrixTable thead {
+    position: relative;
+    z-index: 3;
+}
+
+.stickyCornerCell {
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    width: 130px;
+    min-width: 130px;
+    max-width: 130px;
+    text-align: left;
+    padding: 4px 6px;
+    font-size: 0.76rem;
+    background: var(--grid-header-bg);
+    color: var(--grid-header-text);
+    border-right: 2px solid var(--day-border);
+    border-bottom: 1px solid var(--day-border);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.monthGroupHeader {
+    background: var(--grid-header-bg);
+    color: var(--grid-header-text);
+    border-right: 1px solid var(--day-border);
+    border-bottom: 1px solid var(--day-border);
+    padding: 0;
+    text-align: left;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.matrixTable th.monthGroupHeader button.monthGroupBtn {
+    display: block;
+    width: 100%;
+    padding: 4px 6px;
+    margin: 0;
+    background: transparent !important;
+    background-image: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    color: var(--grid-header-text) !important;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+}
+
+.matrixTable th.monthGroupHeader button.monthGroupBtn:hover {
+    background: color-mix(in srgb, var(--grid-header-text) 14%, transparent) !important;
+    background-image: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+    color: var(--grid-header-text) !important;
+}
+
+.matrixTable th.monthGroupHeader button.monthGroupBtn:focus-visible {
+    outline: 2px solid var(--grid-header-text);
+    outline-offset: -2px;
+}
+
+.monthStartCell {
+    border-left: 2px solid var(--input-focus-border, var(--day-border));
+}
+
+.countryRowHeader {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    width: 130px;
+    min-width: 130px;
+    max-width: 130px;
+    text-align: left;
+    padding: 3px 6px;
+    font-size: 0.78rem;
+    background: var(--day-cell-bg);
+    color: var(--text-main);
+    border-right: 2px solid var(--day-border);
+    border-bottom: 1px solid var(--day-border);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: var(--row-height, 36px);
+}
+
+.countryFlag {
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.countryName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dayColumnHeader {
+    background: var(--grid-header-bg);
+    color: var(--grid-header-text);
+    padding: 3px 1px;
+    text-align: center;
+    font-size: 0.65rem;
+    border-right: 1px solid var(--day-border);
+    border-bottom: 1px solid var(--day-border);
+    width: var(--day-col-width, 28px);
+    min-width: var(--day-col-width, 28px);
+    max-width: var(--day-col-width, 28px);
+    box-sizing: border-box;
+}
+
+.weekdayLabel {
+    font-size: 0.56rem;
+    opacity: 0.85;
+    text-transform: uppercase;
+}
+
+.dayNumberLabel {
+    font-weight: 700;
+    font-size: 0.7rem;
+    margin-top: 1px;
+}
+
+.weekendHeader {
+    background: var(--weekend-bg);
+    color: var(--text-main);
+}
+
+.todayHeader {
+    background: var(--primary-gradient);
+    color: var(--text-white);
+}
+
+.countryRow {
+    height: var(--row-height, 36px);
+}
+
+.dayCell {
+    background: var(--day-cell-bg);
+    border-right: 1px solid var(--day-border);
+    border-bottom: 1px solid var(--day-border);
+    padding: 2px 1px;
+    text-align: center;
+    vertical-align: top;
+    height: var(--row-height, 36px);
+    width: var(--day-col-width, 28px);
+    min-width: var(--day-col-width, 28px);
+    max-width: var(--day-col-width, 28px);
+    font-size: 0.66rem;
+    position: relative;
+    box-sizing: border-box;
+    overflow: visible;
+}
+
+.weekendCell {
+    background: var(--holiday-bg);
+}
+
+.todayCell {
+    border: 2px solid var(--primary-blue, #3b82f6);
+}
+
+.holidayCell {
+    background: color-mix(in srgb, var(--primary-blue, #3b82f6) 18%, var(--day-cell-bg));
+    cursor: pointer;
+}
+
+.schoolHolidayCell {
+    background: color-mix(in srgb, #22c55e 24%, var(--day-cell-bg));
+    cursor: pointer;
+}
+
+.longHolidayCell {
+    background: color-mix(in srgb, var(--long-holiday-color, #f59e0b) 22%, var(--day-cell-bg));
+    box-shadow: inset 0 -3px 0 var(--long-holiday-color, #f59e0b);
+}
+
+.holidayBadge {
+    display: -webkit-box;
+    background: var(--event-bg-gradient);
+    color: var(--text-white);
+    border-radius: 4px;
+    padding: 2px 3px;
+    font-size: 0.62rem;
+    line-height: 1.15;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+    position: relative;
+    z-index: 2;
+}
+
+.singleDayMarker {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    margin: 3px auto 0;
+    background: var(--event-bg-gradient);
+    position: relative;
+    z-index: 2;
+}
+
+.holidayBadgeSpan {
+    display: block;
+    -webkit-line-clamp: unset;
+    width: calc(var(--day-col-width, 28px) * var(--span-days, 1) - 6px);
+    white-space: nowrap;
+    text-align: left;
+    padding: 1px 4px;
+    font-size: 0.6rem;
+    box-sizing: border-box;
+    pointer-events: auto;
+}
+
+.schoolHolidayBadge {
+    background: #16a34a;
+    color: #ffffff;
+    z-index: 1;
+}
+
+.schoolHolidaySpan {
+    position: absolute;
+    left: 2px;
+    bottom: 2px;
+    z-index: 1;
+}
+
+.pageFlipAnim {
+    animation: pageFlip 0.4s ease-in-out;
+}
+
+@keyframes pageFlip {
+    0% {
+        opacity: 0.3;
+        transform: translateY(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
