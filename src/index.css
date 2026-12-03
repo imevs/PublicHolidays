@@ -1665,12 +1665,14 @@ a:hover {
   width: 28px;
   pointer-events: none;
   z-index: 2;
-  background: linear-gradient(to right,
-      transparent 0%,
-      rgba(72, 48, 22, 0.08) 38%,
-      rgba(54, 34, 14, 0.22) 50%,
-      rgba(72, 48, 22, 0.08) 62%,
-      transparent 100%);
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(72, 48, 22, 0.08) 38%,
+    rgba(54, 34, 14, 0.22) 50%,
+    rgba(72, 48, 22, 0.08) 62%,
+    transparent 100%
+  );
 }
 
 [data-theme='book'] [class*="calendarGrid"],
@@ -1689,10 +1691,7 @@ a:hover {
 }
 
 @media print {
-
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }
@@ -1702,10 +1701,7 @@ a:hover {
     margin: 10mm;
   }
 
-  #root::before,
-  #root::after,
-  body::before,
-  body::after,
+  #root::before, #root::after, body::before, body::after,
   [data-theme='book'] [class*="flipStage"]::before {
     display: none !important;
     content: none !important;
