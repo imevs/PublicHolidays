@@ -133,6 +133,7 @@ export const Holidays: React.FC = () => {
                     shouldScrollToMonth={shouldScrollToMonth}
                     onScrolledToMonth={clearShouldScrollToMonth}
                     highlightLongHolidays={highlightLongHolidays}
+                    showSchoolHolidays={showSchoolHolidays}
                     selectedCountries={selectedCountries}
                 />
 

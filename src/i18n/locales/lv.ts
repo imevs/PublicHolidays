@@ -148,6 +148,8 @@ export const lv = {
         longHolidayTooltip: "{country}: garās brīvdienas ({days} d.)",
         longHolidayTooltipCustom: "Garās brīvdienas ({days} d.)",
         showSingleDayHolidayNames: "Rādīt vienas dienas svētku nosaukumus",
+        schoolHolidaysCount: "Skolēnu brīvlaiks: {days}d",
+        extraDaysOffCount: "Papildu brīvdienas: {days}d",
     },
     actionButtons: {
         plannerShort: "Plānotājs",

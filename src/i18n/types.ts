@@ -112,6 +112,8 @@ export interface TranslationDictionary {
         longHolidayTooltip: string;
         longHolidayTooltipCustom: string;
         showSingleDayHolidayNames: string;
+        schoolHolidaysCount: string;
+        extraDaysOffCount: string;
     };
     actionButtons: {
         plannerShort: string;
