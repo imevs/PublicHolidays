@@ -1547,6 +1547,60 @@ export const holidays_ME: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-29",
+            "endDate": "2026-01-18",
+            "localName": "Nationwide",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-06",
+            "endDate": "2026-04-13",
+            "localName": "Nationwide",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-19",
+            "endDate": "2026-08-31",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-30",
+            "endDate": "2027-01-17",
+            "localName": "Nationwide",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-04-30",
+            "endDate": "2027-05-03",
+            "localName": "Nationwide",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-18",
+            "endDate": "2027-08-31",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

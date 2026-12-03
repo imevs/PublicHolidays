@@ -928,6 +928,87 @@ export const holidays_FI: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-06",
+            "localName": "Helsinki (2025/2026)",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-20",
+            "localName": "Week 8 (Helsinki)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-06",
+            "localName": "Helsinki",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-01",
+            "endDate": "2026-08-11",
+            "localName": "Helsinki (2025/2026)",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-12",
+            "endDate": "2026-10-16",
+            "localName": "Week 42 (Helsinki)",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2027-01-06",
+            "localName": "Helsinki (2026/2027)",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-22",
+            "endDate": "2027-02-26",
+            "localName": "Week 8 (Helsinki)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-26",
+            "endDate": "2027-03-29",
+            "localName": "Helsinki",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-07",
+            "endDate": "2027-08-10",
+            "localName": "Helsinki (2026/2027)",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

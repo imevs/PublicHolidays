@@ -1510,6 +1510,42 @@ export const holidays_BA: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2026-01-01",
+            "endDate": "2026-01-28",
+            "localName": "Sarajevo Canton",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-13",
+            "endDate": "2026-08-31",
+            "localName": "Sarajevo Canton",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-31",
+            "endDate": "2027-01-24",
+            "localName": "Sarajevo Canton",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-14",
+            "endDate": "2027-08-31",
+            "localName": "Sarajevo Canton",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

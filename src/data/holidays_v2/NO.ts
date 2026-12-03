@@ -1926,6 +1926,96 @@ export const holidays_NO: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-02",
+            "localName": "Oslo",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-20",
+            "localName": "Week 8 (Oslo)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-30",
+            "endDate": "2026-04-06",
+            "localName": "Oslo",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-19",
+            "endDate": "2026-08-16",
+            "localName": "Oslo",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-09-28",
+            "endDate": "2026-10-02",
+            "localName": "Week 40 (Oslo)",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2027-01-01",
+            "localName": "Oslo",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-22",
+            "endDate": "2027-02-26",
+            "localName": "Week 8 (Oslo)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-22",
+            "endDate": "2027-03-30",
+            "localName": "Oslo",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-19",
+            "endDate": "2027-08-15",
+            "localName": "Oslo",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-10-04",
+            "endDate": "2027-10-08",
+            "localName": "Week 40 (Oslo, provisional)",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

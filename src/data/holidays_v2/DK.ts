@@ -1131,6 +1131,105 @@ export const holidays_DK: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-24",
+            "endDate": "2026-01-02",
+            "localName": "2025/2026 school year",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-09",
+            "endDate": "2026-02-13",
+            "localName": "Week 7 (Copenhagen)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-30",
+            "endDate": "2026-04-06",
+            "localName": "2025/2026 school year",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-05-14",
+            "endDate": "2026-05-15",
+            "localName": "2025/2026 school year",
+            "name": "Ascension holiday",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-29",
+            "endDate": "2026-08-10",
+            "localName": "2025/2026 school year",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-12",
+            "endDate": "2026-10-16",
+            "localName": "Week 42",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2027-01-01",
+            "localName": "2026/2027 school year",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-15",
+            "endDate": "2027-02-19",
+            "localName": "Week 7 (Copenhagen)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-22",
+            "endDate": "2027-03-29",
+            "localName": "2026/2027 school year",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-05-06",
+            "endDate": "2027-05-07",
+            "localName": "2026/2027 school year",
+            "name": "Ascension holiday",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-28",
+            "endDate": "2027-08-06",
+            "localName": "2026/2027 school year",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

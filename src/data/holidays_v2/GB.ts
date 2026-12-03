@@ -4001,6 +4001,123 @@ export const holidays_GB: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-05",
+            "localName": "England standard",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-20",
+            "localName": "England standard",
+            "name": "Spring half-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-30",
+            "endDate": "2026-04-10",
+            "localName": "England standard",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-05-25",
+            "endDate": "2026-05-29",
+            "localName": "England standard",
+            "name": "Summer half-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-07-22",
+            "endDate": "2026-09-01",
+            "localName": "England standard",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-26",
+            "endDate": "2026-10-30",
+            "localName": "England standard",
+            "name": "Autumn half-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2027-01-01",
+            "localName": "England standard",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-15",
+            "endDate": "2027-02-19",
+            "localName": "England standard",
+            "name": "Spring half-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-26",
+            "endDate": "2027-04-09",
+            "localName": "England standard",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-05-31",
+            "endDate": "2027-06-04",
+            "localName": "England standard",
+            "name": "Summer half-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-07-24",
+            "endDate": "2027-08-31",
+            "localName": "England standard",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-10-25",
+            "endDate": "2027-10-29",
+            "localName": "England standard",
+            "name": "Autumn half-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-12-20",
+            "endDate": "2028-01-03",
+            "localName": "England standard",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

@@ -1051,6 +1051,60 @@ export const holidays_GR: CountryHolidays = {
             "type": [
                 "National holiday"
             ]
+        },
+        {
+            "date": "2025-12-24",
+            "endDate": "2026-01-07",
+            "localName": "Nationwide",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-06",
+            "endDate": "2026-04-19",
+            "localName": "Orthodox Easter (Nationwide)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-15",
+            "endDate": "2026-09-10",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-07",
+            "localName": "Nationwide",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-04-26",
+            "endDate": "2027-05-09",
+            "localName": "Orthodox Easter (Nationwide)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-16",
+            "endDate": "2027-09-10",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

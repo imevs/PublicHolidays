@@ -1123,6 +1123,78 @@ export const holidays_IS: CountryHolidays = {
             "type": [
                 "Half-day holiday"
             ]
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Reykjavik",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-19",
+            "endDate": "2026-02-22",
+            "localName": "Reykjavik",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-28",
+            "endDate": "2026-04-06",
+            "localName": "Reykjavik",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-11",
+            "endDate": "2026-08-21",
+            "localName": "Reykjavik",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-06",
+            "localName": "Reykjavik",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-18",
+            "endDate": "2027-02-21",
+            "localName": "Reykjavik",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-22",
+            "endDate": "2027-03-29",
+            "localName": "Reykjavik",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-10",
+            "endDate": "2027-08-22",
+            "localName": "Reykjavik",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;
