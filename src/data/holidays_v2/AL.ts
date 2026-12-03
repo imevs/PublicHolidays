@@ -1623,6 +1623,60 @@ export const holidays_AL: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-02",
+            "localName": "2025/2026 school year",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-30",
+            "endDate": "2026-04-03",
+            "localName": "2025/2026 school year",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-15",
+            "endDate": "2026-09-13",
+            "localName": "2025/2026 school year",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-23",
+            "endDate": "2027-01-03",
+            "localName": "2026/2027 school year",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-04-05",
+            "endDate": "2027-04-09",
+            "localName": "2026/2027 school year",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-14",
+            "endDate": "2027-09-12",
+            "localName": "2026/2027 school year",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

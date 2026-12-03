@@ -1483,6 +1483,87 @@ export const holidays_RO: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-07",
+            "localName": "Nationwide",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-22",
+            "localName": "County-scheduled week in Feb 9 - Mar 1",
+            "name": "Ski / mobile holiday",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-04",
+            "endDate": "2026-04-14",
+            "localName": "Nationwide",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-20",
+            "endDate": "2026-09-06",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-24",
+            "endDate": "2026-11-01",
+            "localName": "Nationwide",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-23",
+            "endDate": "2027-01-10",
+            "localName": "Nationwide",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-15",
+            "endDate": "2027-02-21",
+            "localName": "County-scheduled week in Feb 13 - Mar 7",
+            "name": "Ski / mobile holiday",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-04-24",
+            "endDate": "2027-05-04",
+            "localName": "Nationwide",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-19",
+            "endDate": "2027-09-05",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

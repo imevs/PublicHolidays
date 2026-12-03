@@ -1916,6 +1916,60 @@ export const holidays_MK: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-31",
+            "endDate": "2026-01-19",
+            "localName": "Nationwide",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-10",
+            "endDate": "2026-04-13",
+            "localName": "Orthodox Easter (Nationwide)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-11",
+            "endDate": "2026-08-31",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-31",
+            "endDate": "2027-01-19",
+            "localName": "Nationwide",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-04-30",
+            "endDate": "2027-05-03",
+            "localName": "Orthodox Easter (Nationwide)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-11",
+            "endDate": "2027-08-31",
+            "localName": "Nationwide",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

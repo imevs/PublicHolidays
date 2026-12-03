@@ -1349,6 +1349,69 @@ export const holidays_RU: CountryHolidays = {
             "type": [
                 "Season"
             ]
+        },
+        {
+            "date": "2025-12-31",
+            "endDate": "2026-01-11",
+            "localName": "Quarter system",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-28",
+            "endDate": "2026-04-05",
+            "localName": "Quarter system",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-05-27",
+            "endDate": "2026-08-31",
+            "localName": "Quarter system",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-26",
+            "endDate": "2026-11-03",
+            "localName": "Quarter system",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-31",
+            "endDate": "2027-01-10",
+            "localName": "Quarter system",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-27",
+            "endDate": "2027-04-04",
+            "localName": "Quarter system",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-05-27",
+            "endDate": "2027-08-31",
+            "localName": "Quarter system",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

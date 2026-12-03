@@ -1115,6 +1115,87 @@ export const holidays_IE: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Nationwide",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-20",
+            "localName": "Post-primary / full week",
+            "name": "Spring mid-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-30",
+            "endDate": "2026-04-10",
+            "localName": "Nationwide",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Typical primary dates; varies by school",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-26",
+            "endDate": "2026-10-30",
+            "localName": "Nationwide",
+            "name": "Autumn mid-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-23",
+            "endDate": "2027-01-05",
+            "localName": "Nationwide",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-15",
+            "endDate": "2027-02-19",
+            "localName": "Post-primary / full week",
+            "name": "Spring mid-term",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-20",
+            "endDate": "2027-04-04",
+            "localName": "Nationwide",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-26",
+            "endDate": "2027-08-31",
+            "localName": "Typical primary dates; varies by school",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

@@ -1033,6 +1033,60 @@ export const holidays_CY: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-23",
+            "endDate": "2026-01-06",
+            "localName": "2025/2026 school year",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-06",
+            "endDate": "2026-04-17",
+            "localName": "Orthodox Easter (2025/2026)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-19",
+            "endDate": "2026-09-04",
+            "localName": "2025/2026 school year",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-23",
+            "endDate": "2027-01-06",
+            "localName": "2026/2027 school year",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-04-26",
+            "endDate": "2027-05-07",
+            "localName": "Orthodox Easter (2026/2027)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-25",
+            "endDate": "2027-09-05",
+            "localName": "2026/2027 school year",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;
