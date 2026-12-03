@@ -148,6 +148,8 @@ export const de = {
         longHolidayTooltip: "{country}: {days}-tägiges langes Wochenende",
         longHolidayTooltipCustom: "{days}-tägiges langes Wochenende",
         showSingleDayHolidayNames: "Namen eintägiger Feiertage anzeigen",
+        schoolHolidaysCount: "Schulferien: {days}T",
+        extraDaysOffCount: "Zusätzliche freie Tage: {days}T",
     },
     actionButtons: {
         plannerShort: "Planer",

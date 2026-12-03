@@ -94,6 +94,8 @@ export const en = {
         longHolidayTooltip: "{country}: {days}-day long holiday",
         longHolidayTooltipCustom: "{days}-day long holiday",
         showSingleDayHolidayNames: "Show 1-day holiday names",
+        schoolHolidaysCount: "School holidays: {days}d",
+        extraDaysOffCount: "Extra days off: {days}d",
     },
     actionButtons: {
         plannerShort: "Planner",
