@@ -78,18 +78,18 @@ export const holidays_LI: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2024-03-31",
             "localName": "Daylight Saving Time starts in Liechtenstein",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2024-03-31",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -286,18 +286,18 @@ export const holidays_LI: CountryHolidays = {
         },
         {
             "date": "2025-03-19",
-            "localName": "St Joseph's Day is a national holiday in Liechtenstein",
-            "name": "St Joseph's Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2025-03-19",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-03-19",
+            "localName": "St Joseph's Day is a national holiday in Liechtenstein",
+            "name": "St Joseph's Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -526,18 +526,18 @@ export const holidays_LI: CountryHolidays = {
         },
         {
             "date": "2026-03-19",
-            "localName": "St Joseph's Day is a national holiday in Liechtenstein",
-            "name": "St Joseph's Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2026-03-19",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2026-03-19",
+            "localName": "St Joseph's Day is a national holiday in Liechtenstein",
+            "name": "St Joseph's Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -814,18 +814,18 @@ export const holidays_LI: CountryHolidays = {
         },
         {
             "date": "2027-03-28",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2027-03-28",
             "localName": "Daylight Saving Time starts in Liechtenstein",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-03-28",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -1218,6 +1218,84 @@ export const holidays_LI: CountryHolidays = {
             "name": "New Year's Eve",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-12-24",
+            "endDate": "2026-01-06",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-14",
+            "endDate": "2026-02-22",
+            "localName": "Sport holidays",
+            "name": "Sport holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-02",
+            "localName": "From noon",
+            "name": "No lessons",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Spring holidays",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-05-15",
+            "localName": "No lessons",
+            "name": "No lessons",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-05",
+            "localName": "No lessons",
+            "name": "No lessons",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-16",
+            "localName": "Summer holidays",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-03",
+            "endDate": "2026-10-18",
+            "localName": "Autumn holidays",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-06",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
             ]
         }
     ]

@@ -38,18 +38,18 @@ export const holidays_FR: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
-            "localName": "Many Christians in France celebrate Jesus Christ's resurrection on Easter Sunday.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2024-03-31",
             "localName": "Daylight Saving Time starts in France",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2024-03-31",
+            "localName": "Many Christians in France celebrate Jesus Christ's resurrection on Easter Sunday.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -246,18 +246,18 @@ export const holidays_FR: CountryHolidays = {
         },
         {
             "date": "2025-03-30",
-            "localName": "Eid al-Fitr is a holiday to mark the end of the Islamic month of Ramadan, during which Muslims fast during the hours of daylight.",
-            "name": "Eid al-Fitr",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2025-03-30",
             "localName": "Daylight Saving Time starts in France",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2025-03-30",
+            "localName": "Eid al-Fitr is a holiday to mark the end of the Islamic month of Ramadan, during which Muslims fast during the hours of daylight.",
+            "name": "Eid al-Fitr",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -694,18 +694,18 @@ export const holidays_FR: CountryHolidays = {
         },
         {
             "date": "2027-03-28",
-            "localName": "Many Christians in France celebrate Jesus Christ's resurrection on Easter Sunday.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2027-03-28",
             "localName": "Daylight Saving Time starts in France",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-03-28",
+            "localName": "Many Christians in France celebrate Jesus Christ's resurrection on Easter Sunday.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {

@@ -41,9 +41,22 @@
   border-color: var(--input-focus-border);
 }
 
+.countryChip.disabled,
+.continentTag.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.countryChip.disabled:hover,
+.continentTag.disabled:hover {
+  border-color: var(--input-border);
+}
+
 .checkboxContainer {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  row-gap: 6px;
   margin-top: calc(-0.9rem - 9px);
   margin-bottom: 9px;
   margin-left: 2px;

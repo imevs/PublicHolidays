@@ -214,18 +214,18 @@ export const holidays_BG: CountryHolidays = {
         },
         {
             "date": "2024-12-26",
-            "localName": "Second day of Christmas is a national holiday in Bulgaria",
-            "name": "Second day of Christmas",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2024-12-26",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2024-12-26",
+            "localName": "Second day of Christmas is a national holiday in Bulgaria",
+            "name": "Second day of Christmas",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -438,18 +438,18 @@ export const holidays_BG: CountryHolidays = {
         },
         {
             "date": "2025-12-26",
-            "localName": "Second day of Christmas is a national holiday in Bulgaria",
-            "name": "Second day of Christmas",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2025-12-26",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-12-26",
+            "localName": "Second day of Christmas is a national holiday in Bulgaria",
+            "name": "Second day of Christmas",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -678,18 +678,18 @@ export const holidays_BG: CountryHolidays = {
         },
         {
             "date": "2026-12-26",
-            "localName": "Second day of Christmas is a national holiday in Bulgaria",
-            "name": "Second day of Christmas",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2026-12-26",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2026-12-26",
+            "localName": "Second day of Christmas is a national holiday in Bulgaria",
+            "name": "Second day of Christmas",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -902,18 +902,18 @@ export const holidays_BG: CountryHolidays = {
         },
         {
             "date": "2027-12-26",
-            "localName": "Second day of Christmas is a national holiday in Bulgaria",
-            "name": "Second day of Christmas",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2027-12-26",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2027-12-26",
+            "localName": "Second day of Christmas is a national holiday in Bulgaria",
+            "name": "Second day of Christmas",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1142,18 +1142,18 @@ export const holidays_BG: CountryHolidays = {
         },
         {
             "date": "2028-12-26",
-            "localName": "Second day of Christmas is a national holiday in Bulgaria",
-            "name": "Second day of Christmas",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2028-12-26",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2028-12-26",
+            "localName": "Second day of Christmas is a national holiday in Bulgaria",
+            "name": "Second day of Christmas",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1162,6 +1162,86 @@ export const holidays_BG: CountryHolidays = {
             "name": "Christmas holiday",
             "type": [
                 "National holiday"
+            ]
+        },
+        {
+            "date": "2025-12-24",
+            "endDate": "2026-01-04",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-01-31",
+            "endDate": "2026-02-02",
+            "localName": "Winter holidays",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-02",
+            "localName": "No school",
+            "name": "No school",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-04",
+            "endDate": "2026-04-13",
+            "localName": "Grade 1-11",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-08",
+            "endDate": "2026-04-13",
+            "localName": "Grade 12",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-05-16",
+            "endDate": "2026-09-14",
+            "localName": "Grade 12",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-05-30",
+            "endDate": "2026-09-14",
+            "localName": "Grade 1-3",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-13",
+            "endDate": "2026-09-14",
+            "localName": "Grade 4-6",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-07-01",
+            "endDate": "2026-09-14",
+            "localName": "Grade 5-6 (sports schools)",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
             ]
         }
     ]

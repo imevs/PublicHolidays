@@ -5,6 +5,7 @@
     padding: 10px 20px;
     box-sizing: border-box;
     max-width: 100%;
+    container: toolbar / inline-size;
 }
 
 .actionButtonContainer {
@@ -59,6 +60,47 @@
     border-color: var(--input-focus-border);
     box-shadow: 0 2px 6px var(--button-shadow) !important;
     justify-content: center;
+}
+
+.actionButtonContainer .modeButton:disabled,
+.dropdownItem:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.viewModeDropdownWrapper {
+    display: none;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.actionButtonContainer .modeDropdownTrigger {
+    background: var(--button-bg) !important;
+    color: var(--button-text) !important;
+    border-color: var(--input-focus-border);
+    box-shadow: 0 2px 6px var(--button-shadow) !important;
+}
+
+.dropdownCaret {
+    margin-inline-start: 6px;
+    font-size: 0.75em;
+    opacity: 0.9;
+}
+
+@container toolbar (inline-size >= 1180px) {
+    .actionButtonContainer {
+        flex-wrap: nowrap;
+    }
+}
+
+@container toolbar (inline-size < 1180px) {
+    .viewModeGroup {
+        display: none;
+    }
+
+    .viewModeDropdownWrapper {
+        display: inline-flex;
+    }
 }
 
 .separator {
@@ -137,10 +179,23 @@
     background: transparent !important;
     color: var(--popup-text) !important;
     border-radius: 8px !important;
+    border: none;
+    cursor: pointer;
     font-size: 0.9rem;
     display: flex;
     align-items: center;
     box-shadow: none !important;
+}
+
+.dropdownItemActive {
+    font-weight: 700;
+    background: var(--day-hover) !important;
+}
+
+.dropdownCheck {
+    margin-inline-start: auto;
+    padding-inline-start: 10px;
+    font-weight: 700;
 }
 
 .buttonIcon {
@@ -398,6 +453,10 @@
         display: none;
     }
 
+    .modeDropdownTrigger .modeLabel {
+        display: inline;
+    }
+
     .modeButton[aria-pressed="true"] .buttonIcon {
         margin-inline-end: 0;
     }
@@ -422,7 +481,8 @@
 }
 
 @media (forced-colors: active) {
-    .modeButton[aria-pressed="true"] {
+    .modeButton[aria-pressed="true"],
+    .modeDropdownTrigger {
         outline: 2px solid Highlight;
         color: ButtonText !important;
     }

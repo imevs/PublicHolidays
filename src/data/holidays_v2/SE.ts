@@ -62,18 +62,18 @@ export const holidays_SE: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2024-03-31",
             "localName": "Daylight Saving Time starts in Sweden",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2024-03-31",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -426,18 +426,18 @@ export const holidays_SE: CountryHolidays = {
         },
         {
             "date": "2025-06-21",
-            "localName": "Midsummer Day is a public holiday in Sweden",
-            "name": "Midsummer Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2025-06-21",
             "localName": "June Solstice in Sweden (Stockholm)",
             "name": "June Solstice",
             "type": [
                 "Season"
+            ]
+        },
+        {
+            "date": "2025-06-21",
+            "localName": "Midsummer Day is a public holiday in Sweden",
+            "name": "Midsummer Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -509,19 +509,19 @@ export const holidays_SE: CountryHolidays = {
         },
         {
             "date": "2025-12-21",
+            "localName": "December Solstice in Sweden (Stockholm)",
+            "name": "December Solstice",
+            "type": [
+                "Season"
+            ]
+        },
+        {
+            "date": "2025-12-21",
             "localName": "Fourth Advent Sunday is an observance and Christian holiday in Sweden",
             "name": "Fourth Advent Sunday",
             "type": [
                 "Observance",
                 "Christian"
-            ]
-        },
-        {
-            "date": "2025-12-21",
-            "localName": "December Solstice in Sweden (Stockholm)",
-            "name": "December Solstice",
-            "type": [
-                "Season"
             ]
         },
         {
@@ -890,18 +890,18 @@ export const holidays_SE: CountryHolidays = {
         },
         {
             "date": "2027-03-28",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2027-03-28",
             "localName": "Daylight Saving Time starts in Sweden",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-03-28",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1382,6 +1382,87 @@ export const holidays_SE: CountryHolidays = {
             "name": "New Year's Eve",
             "type": [
                 "De facto holiday"
+            ]
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-07",
+            "localName": "Stockholm (Jullov)",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-23",
+            "endDate": "2026-02-27",
+            "localName": "Week 9, Stockholm (Sportlov)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-07",
+            "endDate": "2026-04-10",
+            "localName": "Week 15, Stockholm (Påsklov)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-12",
+            "endDate": "2026-08-16",
+            "localName": "Stockholm (Sommarlov)",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-10-26",
+            "endDate": "2026-10-30",
+            "localName": "Week 44 (Höstlov)",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-10",
+            "localName": "Stockholm (Jullov)",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-01",
+            "endDate": "2027-03-05",
+            "localName": "Week 9, Stockholm (Sportlov)",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-30",
+            "endDate": "2027-04-02",
+            "localName": "Week 13, Stockholm (Påsklov)",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-12",
+            "endDate": "2027-08-15",
+            "localName": "Stockholm (Sommarlov)",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
             ]
         }
     ]

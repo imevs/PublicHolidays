@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDay as CalendarDayType, type OtherEvent } from "../../types/index.ts";
+import { CalendarDay as CalendarDayType, type CalendarMode, type OtherEvent } from "../../types/index.ts";
 import { formatDateString } from "../../utils/dateUtils.ts";
 import styles from "./CalendarGrid.module.css";
 import { getFlagEmoji } from "../../utils/countryFlags.ts";
@@ -10,8 +10,11 @@ import { usePrevious } from "./UsePrevious.tsx";
 import type { Description } from "../../data/holidays_descriptions/all.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import { getLocalizedHolidayName } from "../../i18n/holidayNames.ts";
+import type { CountryCode } from "../../data/countryNames.ts";
 import { MonthView } from "./MonthView.tsx";
 import { YearView } from "./YearView.tsx";
+import { YearPlannerView } from "./YearPlannerView.tsx";
+import { MonthCountriesView } from "./MonthCountriesView.tsx";
 
 interface CalendarGridProps {
     onNewEvent?: (date: OtherEvent) => void; // if not defined will not show popup for new event
@@ -20,12 +23,14 @@ interface CalendarGridProps {
     selectedYearDays: CalendarDayType[];
     selectedMonthDays: CalendarDayType[];
     currentDate: UTCDate;
-    mode: "month" | "year";
+    mode: CalendarMode;
     countryData: Record<string, Description>;
-    onModeChange: (mode: "month" | "year", month: number) => void;
+    onModeChange: (mode: CalendarMode, month: number) => void;
     shouldScrollToMonth?: boolean;
     onScrolledToMonth?: () => void;
     highlightLongHolidays?: boolean;
+    showSchoolHolidays?: boolean;
+    selectedCountries?: CountryCode[];
 }
 
 const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
@@ -139,8 +144,24 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
 
     return (
         <div id="calendar-grid-capture-container" className={styles.calendarGridContainer}>
-            {mode === "month"
-                ? <MonthView
+            {mode === "monthCountries" ? (
+                <MonthCountriesView
+                    shouldAnimate={canAnimate}
+                    selectedDays={selectedYearDays}
+                    selectedCountries={props.selectedCountries}
+                    currentDate={currentDate}
+                    dateForPopup={dateForPopup}
+                    setDateForPopup={handleOpenNewForDate}
+                    setSelectedDay={setSelectedDay}
+                    onSelectEvent={isEditable ? handleStartEditEvent : undefined}
+                    isEditable={isEditable}
+                    countryData={countryData}
+                    onModeChange={onModeChange}
+                    highlightLongHolidays={props.highlightLongHolidays}
+                    showSchoolHolidays={props.showSchoolHolidays}
+                />
+            ) : mode === "month" ? (
+                <MonthView
                     shouldAnimate={canAnimate}
                     selectedDays={selectedMonthDays}
                     onModeChange={onModeChange}
@@ -152,7 +173,21 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     countryData={countryData}
                     highlightLongHolidays={props.highlightLongHolidays}
                 />
-                : <YearView
+            ) : mode === "planner" ? (
+                <YearPlannerView
+                    shouldAnimate={canAnimate}
+                    selectedDays={selectedYearDays}
+                    onModeChange={onModeChange}
+                    currentDate={currentDate}
+                    dateForPopup={dateForPopup}
+                    setDateForPopup={handleOpenNewForDate}
+                    isEditable={isEditable}
+                    setSelectedDay={setSelectedDay}
+                    countryData={countryData}
+                    highlightLongHolidays={props.highlightLongHolidays}
+                />
+            ) : (
+                <YearView
                     shouldAnimate={canAnimate}
                     selectedDays={selectedYearDays}
                     onModeChange={onModeChange}
@@ -165,7 +200,8 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     shouldScrollToMonth={props.shouldScrollToMonth}
                     onScrolledToMonth={props.onScrolledToMonth}
                     highlightLongHolidays={props.highlightLongHolidays}
-                />}
+                />
+            )}
             {dateForPopup && onNewEvent && (
                 <EventPopup
                     initialDate={formatDateString(dateForPopup)}
@@ -223,6 +259,9 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                                                     <strong>{getCountryName(holiday.countryCode, holiday.country)}</strong>
                                                 </a>:{" "}
                                                 <a target="_blank" href={getLink(holiday.date, holiday.country, holiday.name, countryData)}>{getLocalizedHolidayName(holiday.name, holiday.countryCode, language)}</a>
+                                                {holiday.isRange && holiday.rangeStart && holiday.endDate && (
+                                                    <span className={styles.rangeSpan}> ({holiday.rangeStart} → {holiday.endDate})</span>
+                                                )}
                                             </span>
                                         </li>
                                     ))}

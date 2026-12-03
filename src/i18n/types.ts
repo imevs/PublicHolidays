@@ -76,11 +76,13 @@ export interface TranslationDictionary {
     countryFilter: {
         selectCountries: string;
         highlightLongHolidays: string;
+        showSchoolHolidays: string;
         showTimezones: string;
         showLocalTime: string;
         currentTimePrefix: string;
         hideInactive: string;
         showAll: string;
+        noSchoolHolidayData: string;
     };
     continents: Record<ContinentId, string>;
     countries: Record<CountryCode, string>;
@@ -95,6 +97,10 @@ export interface TranslationDictionary {
         clickToSeeWholeYear: string;
     };
     calendarGrid: {
+        plannerRegionAria: string;
+        legendHoliday: string;
+        legendSchoolHoliday: string;
+        legendWeekend: string;
         clickToSwitchMonthView: string;
         eventsOnDate: string;
         close: string;
@@ -105,8 +111,16 @@ export interface TranslationDictionary {
         addEvent: string;
         longHolidayTooltip: string;
         longHolidayTooltipCustom: string;
+        showSingleDayHolidayNames: string;
+        schoolHolidaysCount: string;
+        extraDaysOffCount: string;
     };
     actionButtons: {
+        plannerShort: string;
+        plannerView: string;
+        plannerSingleCountryOnly: string;
+        monthCountriesView: string;
+        monthCountriesShort: string;
         combinedIcsDownloaded: string;
         separateIcsDownloaded: string;
         calendarImageSaved: string;

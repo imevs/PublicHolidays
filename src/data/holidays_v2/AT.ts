@@ -56,19 +56,19 @@ export const holidays_AT: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
+            "localName": "Daylight Saving Time starts in Austria",
+            "name": "Daylight Saving Time starts",
+            "type": [
+                "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2024-03-31",
             "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
             "name": "Easter Sunday",
             "type": [
                 "Observance",
                 "Christian"
-            ]
-        },
-        {
-            "date": "2024-03-31",
-            "localName": "Daylight Saving Time starts in Austria",
-            "name": "Daylight Saving Time starts",
-            "type": [
-                "Clock change/Daylight Saving Time"
             ]
         },
         {
@@ -514,18 +514,18 @@ export const holidays_AT: CountryHolidays = {
         },
         {
             "date": "2025-10-26",
-            "localName": "National Day on October 26 is a public holiday in Austria.",
-            "name": "National Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2025-10-26",
             "localName": "Daylight Saving Time ends in Austria",
             "name": "Daylight Saving Time ends",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2025-10-26",
+            "localName": "National Day on October 26 is a public holiday in Austria.",
+            "name": "National Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -660,19 +660,19 @@ export const holidays_AT: CountryHolidays = {
         },
         {
             "date": "2026-03-29",
+            "localName": "Daylight Saving Time starts in Austria",
+            "name": "Daylight Saving Time starts",
+            "type": [
+                "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2026-03-29",
             "localName": "Palm Sunday is a Christian feast that commemorates Jesus Christ's entry into Jerusalem. It is also the start of Holy Week.",
             "name": "Palm Sunday",
             "type": [
                 "Observance",
                 "Christian"
-            ]
-        },
-        {
-            "date": "2026-03-29",
-            "localName": "Daylight Saving Time starts in Austria",
-            "name": "Daylight Saving Time starts",
-            "type": [
-                "Clock change/Daylight Saving Time"
             ]
         },
         {
@@ -989,19 +989,19 @@ export const holidays_AT: CountryHolidays = {
         },
         {
             "date": "2027-03-28",
+            "localName": "Daylight Saving Time starts in Austria",
+            "name": "Daylight Saving Time starts",
+            "type": [
+                "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-03-28",
             "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
             "name": "Easter Sunday",
             "type": [
                 "Observance",
                 "Christian"
-            ]
-        },
-        {
-            "date": "2027-03-28",
-            "localName": "Daylight Saving Time starts in Austria",
-            "name": "Daylight Saving Time starts",
-            "type": [
-                "Clock change/Daylight Saving Time"
             ]
         },
         {
@@ -1144,18 +1144,18 @@ export const holidays_AT: CountryHolidays = {
         },
         {
             "date": "2027-10-31",
-            "localName": "Reformation Day is a observance in Austria",
-            "name": "Reformation Day",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2027-10-31",
             "localName": "Daylight Saving Time ends in Austria",
             "name": "Daylight Saving Time ends",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-10-31",
+            "localName": "Reformation Day is a observance in Austria",
+            "name": "Reformation Day",
+            "type": [
+                "Observance"
             ]
         },
         {

@@ -414,18 +414,18 @@ export const holidays_CZ: CountryHolidays = {
         },
         {
             "date": "2025-06-15",
-            "localName": "Trinity Sunday is the first Sunday after Pentecost.",
-            "name": "Trinity",
-            "type": [
-                "Christian"
-            ]
-        },
-        {
-            "date": "2025-06-15",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-06-15",
+            "localName": "Trinity Sunday is the first Sunday after Pentecost.",
+            "name": "Trinity",
+            "type": [
+                "Christian"
             ]
         },
         {

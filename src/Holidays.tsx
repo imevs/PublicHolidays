@@ -36,6 +36,8 @@ export const Holidays: React.FC = () => {
         handleModeChange,
         showAllCountries,
         setShowAllCountries,
+        showSchoolHolidays,
+        setShowSchoolHolidays,
         shouldScrollToMonth,
         clearShouldScrollToMonth,
     } = useCalendar(holidaysData);
@@ -75,6 +77,12 @@ export const Holidays: React.FC = () => {
         });
     }, []);
 
+    useEffect(() => {
+        if (mode === "planner" && selectedCountries.length !== 1) {
+            handleModeChange("year", currentDate.getMonth());
+        }
+    }, [mode, selectedCountries.length, handleModeChange, currentDate]);
+
     const handleHighlightLongHolidays = () => {
         setHighlightLongHolidays(true);
         document.getElementById("calendar-grid-print-container")?.scrollIntoView?.({ behavior: "smooth" });
@@ -101,6 +109,9 @@ export const Holidays: React.FC = () => {
                     onToggleCountry={toggleCountry}
                     highlightLongHolidays={highlightLongHolidays}
                     setHighlightLongHolidays={setHighlightLongHolidays}
+                    showSchoolHolidays={showSchoolHolidays}
+                    setShowSchoolHolidays={setShowSchoolHolidays}
+                    year={year}
                 />}
             />
             <ActionButtons
@@ -108,6 +119,7 @@ export const Holidays: React.FC = () => {
                 viewMode={mode}
                 toggleMode={() => handleModeChange(mode === "month" ? "year" : "month", currentDate.getMonth())}
                 onSetMode={(newMode) => handleModeChange(newMode, currentDate.getMonth())}
+                selectedCountriesCount={selectedCountries.length}
             />
 
             <div id="calendar-grid-print-container">
@@ -121,6 +133,8 @@ export const Holidays: React.FC = () => {
                     shouldScrollToMonth={shouldScrollToMonth}
                     onScrolledToMonth={clearShouldScrollToMonth}
                     highlightLongHolidays={highlightLongHolidays}
+                    showSchoolHolidays={showSchoolHolidays}
+                    selectedCountries={selectedCountries}
                 />
 
                 <EventsList

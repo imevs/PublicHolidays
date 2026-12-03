@@ -46,18 +46,18 @@ export const holidays_MC: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2024-03-31",
             "localName": "Daylight Saving Time starts in Monaco",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2024-03-31",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -782,18 +782,18 @@ export const holidays_MC: CountryHolidays = {
         },
         {
             "date": "2027-03-28",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2027-03-28",
             "localName": "Daylight Saving Time starts in Monaco",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-03-28",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -1234,6 +1234,51 @@ export const holidays_MC: CountryHolidays = {
             "name": "New Year's Eve",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-14",
+            "endDate": "2026-03-01",
+            "localName": "Winter half-term-holidays",
+            "name": "Winter half-term-holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-11",
+            "endDate": "2026-04-26",
+            "localName": "Spring half-term-holidays",
+            "name": "Spring half-term-holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-05-21",
+            "endDate": "2026-05-25",
+            "localName": "Grand Prix and Whit Monday",
+            "name": "Grand Prix and Whit Monday",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-09-06",
+            "localName": "Summer holidays",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
             ]
         }
     ]

@@ -38,14 +38,6 @@ export const holidays_MT: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
-            "localName": "Freedom Day is a national holiday in Malta",
-            "name": "Freedom Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2024-03-31",
             "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
             "name": "Easter Sunday",
             "type": [
@@ -53,11 +45,11 @@ export const holidays_MT: CountryHolidays = {
             ]
         },
         {
-            "date": "2024-04-01",
-            "localName": "Easter Monday is the day after Easter Sunday.",
-            "name": "Easter Monday",
+            "date": "2024-03-31",
+            "localName": "Freedom Day is a national holiday in Malta",
+            "name": "Freedom Day",
             "type": [
-                "Observance"
+                "National holiday"
             ]
         },
         {
@@ -66,6 +58,14 @@ export const holidays_MT: CountryHolidays = {
             "name": "Bank Holiday",
             "type": [
                 "National holiday"
+            ]
+        },
+        {
+            "date": "2024-04-01",
+            "localName": "Easter Monday is the day after Easter Sunday.",
+            "name": "Easter Monday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -166,18 +166,18 @@ export const holidays_MT: CountryHolidays = {
         },
         {
             "date": "2024-12-26",
-            "localName": "Boxing Day is a observance in Malta",
-            "name": "Boxing Day",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2024-12-26",
             "localName": "Bank Holiday is a bank holiday in Malta",
             "name": "Bank Holiday",
             "type": [
                 "National holiday"
+            ]
+        },
+        {
+            "date": "2024-12-26",
+            "localName": "Boxing Day is a observance in Malta",
+            "name": "Boxing Day",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -239,17 +239,17 @@ export const holidays_MT: CountryHolidays = {
         {
             "date": "2025-04-21",
             "localName": "Easter Monday is the day after Easter Sunday.",
-            "name": "Easter Monday",
+            "name": "Bank Holiday",
             "type": [
-                "Observance"
+                "National holiday"
             ]
         },
         {
             "date": "2025-04-21",
             "localName": "Easter Monday is the day after Easter Sunday.",
-            "name": "Bank Holiday",
+            "name": "Easter Monday",
             "type": [
-                "National holiday"
+                "Observance"
             ]
         },
         {
@@ -350,18 +350,18 @@ export const holidays_MT: CountryHolidays = {
         },
         {
             "date": "2025-12-26",
-            "localName": "Boxing Day is a observance in Malta",
-            "name": "Boxing Day",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2025-12-26",
             "localName": "Bank Holiday is a bank holiday in Malta",
             "name": "Bank Holiday",
             "type": [
                 "National holiday"
+            ]
+        },
+        {
+            "date": "2025-12-26",
+            "localName": "Boxing Day is a observance in Malta",
+            "name": "Boxing Day",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -874,6 +874,59 @@ export const holidays_MT: CountryHolidays = {
             "name": "New Year's Eve",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-12-23",
+            "endDate": "2026-01-06",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-17",
+            "localName": "Carnival holidays",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-18",
+            "localName": "Compensation for holidays at weekends",
+            "name": "Compensation for holidays at weekends",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-01",
+            "endDate": "2026-04-08",
+            "localName": "Easter holidays",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-04-09",
+            "endDate": "2026-04-10",
+            "localName": "Compensation for holidays at weekends",
+            "name": "Compensation for holidays at weekends",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-07-01",
+            "endDate": "2026-09-29",
+            "localName": "Summer holidays",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
             ]
         }
     ]

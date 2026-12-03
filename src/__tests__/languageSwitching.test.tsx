@@ -147,7 +147,8 @@ describe("UI language selection and multi-language switching", () => {
             // ActionButtons toolbar & Subscribe modal
             expect(screen.getByRole("toolbar", { name: dict.actionButtons.calendarActionsAria })).toBeInTheDocument();
             expect(screen.getByRole("button", { name: dict.actionButtons.yearView })).toBeInTheDocument();
-            expect(screen.getByRole("button", { name: dict.actionButtons.monthView })).toBeInTheDocument();
+            expect(screen.getAllByRole("button", { name: dict.actionButtons.monthView })[0]).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: dict.actionButtons.monthCountriesView })).toBeInTheDocument();
             expect(screen.getByRole("button", { name: dict.actionButtons.saveAsImage })).toBeInTheDocument();
             expect(screen.getByRole("button", { name: dict.actionButtons.createCustomCalendar })).toBeInTheDocument();
 

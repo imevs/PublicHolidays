@@ -71,18 +71,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2024-05-01",
-            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
-            "name": "Labor Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2024-05-01",
             "localName": "Accession to the European Union Day is an observance in Slovakia",
             "name": "Accession to the European Union Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2024-05-01",
+            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
+            "name": "Labor Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -151,18 +151,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2024-07-05",
-            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
-            "name": "St. Cyril & St. Methodius Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2024-07-05",
             "localName": "Foreign Slovaks Day is an observance in Slovakia",
             "name": "Foreign Slovaks Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2024-07-05",
+            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
+            "name": "St. Cyril & St. Methodius Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -424,18 +424,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2025-05-01",
-            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
-            "name": "Labor Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2025-05-01",
             "localName": "Accession to the European Union Day is an observance in Slovakia",
             "name": "Accession to the European Union Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-05-01",
+            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
+            "name": "Labor Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -504,18 +504,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2025-07-05",
-            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
-            "name": "St. Cyril & St. Methodius Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2025-07-05",
             "localName": "Foreign Slovaks Day is an observance in Slovakia",
             "name": "Foreign Slovaks Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-07-05",
+            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
+            "name": "St. Cyril & St. Methodius Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -777,18 +777,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2026-05-01",
-            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
-            "name": "Labor Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2026-05-01",
             "localName": "Accession to the European Union Day is an observance in Slovakia",
             "name": "Accession to the European Union Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2026-05-01",
+            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
+            "name": "Labor Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -857,18 +857,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2026-07-05",
-            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
-            "name": "St. Cyril & St. Methodius Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2026-07-05",
             "localName": "Day of Slovaks Abroad is an observance in Slovakia",
             "name": "Foreign Slovaks Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2026-07-05",
+            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
+            "name": "St. Cyril & St. Methodius Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1130,18 +1130,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2027-05-01",
-            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
-            "name": "Labor Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2027-05-01",
             "localName": "Accession to the European Union Day is an observance in Slovakia",
             "name": "Accession to the European Union Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2027-05-01",
+            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
+            "name": "Labor Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1210,18 +1210,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2027-07-05",
-            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
-            "name": "St. Cyril & St. Methodius Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2027-07-05",
             "localName": "Foreign Slovaks Day is an observance in Slovakia",
             "name": "Foreign Slovaks Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2027-07-05",
+            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
+            "name": "St. Cyril & St. Methodius Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1483,18 +1483,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2028-05-01",
-            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
-            "name": "Labor Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2028-05-01",
             "localName": "Accession to the European Union Day is an observance in Slovakia",
             "name": "Accession to the European Union Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2028-05-01",
+            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
+            "name": "Labor Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1563,18 +1563,18 @@ export const holidays_SK: CountryHolidays = {
         },
         {
             "date": "2028-07-05",
-            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
-            "name": "St. Cyril & St. Methodius Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2028-07-05",
             "localName": "Foreign Slovaks Day is an observance in Slovakia",
             "name": "Foreign Slovaks Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2028-07-05",
+            "localName": "St. Cyril & St. Methodius Day is a national holiday in Slovakia",
+            "name": "St. Cyril & St. Methodius Day",
+            "type": [
+                "National holiday"
             ]
         },
         {

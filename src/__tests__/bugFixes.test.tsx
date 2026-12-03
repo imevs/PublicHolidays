@@ -30,7 +30,12 @@ import type { CalendarDay, CalendarEvent } from "../types/index.ts";
 import { buildHolidaysIndex, getHolidaysForDate, useCalendar } from "../hooks/useCalendar.ts";
 import { allHolidays } from "../data/holidays_v2/index.ts";
 import { convertEvents } from "../utils/convertEvents.ts";
-import { transformNationalHolidays, transformEuropeYearModule } from "../utils/filterNationalHolidays.ts";
+import {
+    transformNationalHolidays,
+    transformEuropeYearModule,
+    transformSchoolHolidayCountries,
+} from "../utils/filterNationalHolidays.ts";
+import { hasSchoolHolidayData } from "../data/schoolHolidayCountries.ts";
 import { isDateInYearOrBoundary, filterByYear } from "../data/holidays_v2/continents/filterByYear.ts";
 import { getContinentCacheKey, getMissingContinents } from "../data/holidays_v2/continents/index.ts";
 import { Holidays } from "../Holidays.tsx";
@@ -546,7 +551,7 @@ describe("Performance & Bundle optimizations (Section 3)", () => {
         }
     });
 
-    it("transformNationalHolidays filters country holiday files to only National holiday entries", () => {
+    it("transformNationalHolidays filters country holiday files to only National holiday and School Holiday entries", () => {
         const sampleModule = [
             "import type { CountryHolidays } from \"./types\";",
             "",
@@ -565,6 +570,12 @@ describe("Performance & Bundle optimizations (Section 3)", () => {
             "            \"localName\": \"Local New Year\",",
             "            \"name\": \"Local New Year\",",
             "            \"type\": [\"Local holiday\"]",
+            "        },",
+            "        {",
+            "            \"date\": \"2025-10-20\",",
+            "            \"localName\": \"Autumn Break\",",
+            "            \"name\": \"Autumn Break\",",
+            "            \"type\": [\"School Holiday\"]",
             "        },",
             "        {",
             "            \"date\": \"2025-12-25\",",
@@ -591,6 +602,7 @@ describe("Performance & Bundle optimizations (Section 3)", () => {
         expect(posixResult).not.toBeNull();
         expect(posixResult?.map).toBeNull();
         expect(posixResult?.code).toContain("\"New Year's Day\"");
+        expect(posixResult?.code).toContain("\"Autumn Break\"");
         expect(posixResult?.code).toContain("\"Christmas $100\"");
         expect(posixResult?.code).not.toContain("\"Local New Year\"");
         expect(posixResult?.code).not.toContain("\"Valentine's Day\"");
@@ -1058,8 +1070,9 @@ describe("Cross-year boundary holidays & Europe continent cache keys", () => {
             "    countryName: \"Latvia\",",
             "    holidays: [",
             "        { \"date\": \"2024-12-24\", \"name\": \"Christmas Eve\", \"type\": [\"National holiday\"] },",
-            "        { \"date\": \"2024-12-25\", \"name\": \"Christmas Day\", \"type\": [\"National holiday\"] },",
+            "        { \"date\": \"2024-12-22\", \"endDate\": \"2025-01-04\", \"name\": \"Christmas Holidays\", \"type\": [\"School Holiday\"] },",
             "        { \"date\": \"2025-11-18\", \"name\": \"Proclamation Day\", \"type\": [\"National holiday\"] },",
+            "        { \"date\": \"2025-10-20\", \"name\": \"Autumn Break\", \"type\": [\"School Holiday\"] },",
             "        { \"date\": \"2026-01-01\", \"name\": \"New Year's Day\", \"type\": [\"National holiday\"] },",
             "        { \"date\": \"2026-01-08\", \"name\": \"Outside Window\", \"type\": [\"National holiday\"] },",
             "        { \"date\": \"2025-05-04\", \"name\": \"Observance\", \"type\": [\"Observance\"] }",
@@ -1070,6 +1083,7 @@ describe("Cross-year boundary holidays & Europe continent cache keys", () => {
         const mockFs = {
             existsSync: (p: string) => p.endsWith("LV.ts"),
             readFileSync: () => sampleLV,
+            readdirSync: () => [],
         };
         const mockPath = {
             join: (...parts: string[]) => parts.join("/"),
@@ -1086,9 +1100,167 @@ describe("Cross-year boundary holidays & Europe continent cache keys", () => {
         const jsonStr = out!.code.replace(/^export const holidays = /, "").replace(/;$/, "");
         const parsed = JSON.parse(jsonStr);
         expect(parsed.LV.holidays.map((h: { date: string }) => h.date)).toEqual([
-            "2024-12-25",
+            "2024-12-22",
             "2025-11-18",
+            "2025-10-20",
             "2026-01-01",
         ]);
+    });
+});
+
+describe("CountryFilter inactive state for school holidays", () => {
+    it("disables countries and continents without school holiday data when showSchoolHolidays is true", async () => {
+        const onToggleCountry = jest.fn();
+        const { rerender } = render(
+            <CountryFilter
+                selectedCountries={["LV"]}
+                onToggleCountry={onToggleCountry}
+                showAllCountries={true}
+                setShowAllCountries={jest.fn()}
+                showSchoolHolidays={true}
+                setShowSchoolHolidays={jest.fn()}
+                year={2026}
+            />
+        );
+
+        // Latvia (LV) and Belgium (BE) have school holiday data in 2026
+        const latviaChip = await screen.findByRole("button", { name: /Latvia/ });
+        expect(latviaChip).not.toHaveAttribute("aria-disabled");
+
+        const belgiumChip = await screen.findByRole("button", { name: /Belgium/ });
+        expect(belgiumChip).not.toHaveAttribute("aria-disabled");
+        fireEvent.click(belgiumChip);
+        expect(onToggleCountry).toHaveBeenCalledWith("BE");
+
+        onToggleCountry.mockClear();
+
+        // Germany (DE) has no school holiday data
+        const germanyChip = await screen.findByRole("button", { name: /Germany/ });
+        expect(germanyChip).toHaveAttribute("aria-disabled", "true");
+        fireEvent.click(germanyChip);
+        expect(onToggleCountry).not.toHaveBeenCalled();
+
+        // Asia continent tag has no school holiday data
+        const asiaTag = screen.getByText(/Asia/);
+        expect(asiaTag.closest("div")).toHaveAttribute("aria-disabled", "true");
+        fireEvent.click(asiaTag.closest("div")!);
+
+        // Year-awareness: in 2028, Belgium (BE) is enabled while Latvia (LV) is disabled
+        rerender(
+            <CountryFilter
+                selectedCountries={[]}
+                onToggleCountry={onToggleCountry}
+                showAllCountries={true}
+                setShowAllCountries={jest.fn()}
+                showSchoolHolidays={true}
+                setShowSchoolHolidays={jest.fn()}
+                year={2028}
+            />
+        );
+
+        const belgium2028 = await screen.findByRole("button", { name: /Belgium/ });
+        expect(belgium2028).not.toHaveAttribute("aria-disabled");
+        fireEvent.click(belgium2028);
+        expect(onToggleCountry).toHaveBeenCalledWith("BE");
+
+        onToggleCountry.mockClear();
+
+        const latvia2028 = await screen.findByRole("button", { name: /Latvia/ });
+        expect(latvia2028).toHaveAttribute("aria-disabled", "true");
+        fireEvent.click(latvia2028);
+        expect(onToggleCountry).not.toHaveBeenCalled();
+    });
+
+    it("hasSchoolHolidayData checks per-year and all-years availability accurately", () => {
+        expect(hasSchoolHolidayData("LV")).toBe(true);
+        expect(hasSchoolHolidayData("BE")).toBe(true);
+        expect(hasSchoolHolidayData("DE")).toBe(false);
+
+        expect(hasSchoolHolidayData("LV", 2026)).toBe(true);
+        expect(hasSchoolHolidayData("LV", 2028)).toBe(false);
+        expect(hasSchoolHolidayData("BE", 2028)).toBe(true);
+        expect(hasSchoolHolidayData("BE", 2029)).toBe(true);
+        expect(hasSchoolHolidayData("BE", 2030)).toBe(false);
+        expect(hasSchoolHolidayData("DE", 2026)).toBe(false);
+    });
+
+    it("transformSchoolHolidayCountries computes year-indexed school holiday countries including cross-year spans", () => {
+        const sampleModule = [
+            "import type { CountryCode } from \"./countryNames.ts\";",
+            "",
+            "export const SCHOOL_HOLIDAY_COUNTRIES_BY_YEAR: Readonly<Record<number, readonly CountryCode[]>> = {",
+            "    2025: [\"DE\"],",
+            "};",
+            "",
+            "export function hasSchoolHolidayData(code: CountryCode): boolean { return Boolean(code); }",
+        ].join("\n");
+
+        expect(transformSchoolHolidayCountries(sampleModule, "/app/src/data/countryNames.ts", {
+            existsSync: () => false,
+            readFileSync: () => "",
+            readdirSync: () => [],
+        }, { join: (...parts) => parts.join("/") })).toBeNull();
+
+        const files: Record<string, string> = {
+            "LV.ts": [
+                "export const holidays_LV = {",
+                "    countryCode: \"LV\",",
+                "    holidays: [",
+                "        { \"date\": \"2025-12-22\", \"endDate\": \"2026-01-02\", \"type\": [\"School Holiday\"] },",
+                "        { \"date\": \"2027-01-01\", \"type\": [\"National holiday\"] }",
+                "    ]",
+                "} as const;",
+            ].join("\n"),
+            "BE.ts": [
+                "export const holidays_BE = {",
+                "    countryCode: \"BE\",",
+                "    holidays: [",
+                "        { \"date\": \"2028-07-01\", \"type\": [\"School Holiday\"] }",
+                "    ]",
+                "} as const;",
+            ].join("\n"),
+            "DE.ts": [
+                "export const holidays_DE = {",
+                "    countryCode: \"DE\",",
+                "    holidays: [",
+                "        { \"date\": \"2026-01-01\", \"type\": [\"National holiday\"] }",
+                "    ]",
+                "} as const;",
+            ].join("\n"),
+        };
+
+        const mockFs = {
+            existsSync: () => true,
+            readdirSync: () => ["index.ts", "LV.ts", "DE.ts", "BE.ts", "types.ts"],
+            readFileSync: (p: string) => {
+                const name = p.split("/").pop()!;
+                return files[name] ?? "";
+            },
+        };
+        const mockPath = {
+            join: (...parts: string[]) => parts.join("/"),
+        };
+
+        const posixResult = transformSchoolHolidayCountries(
+            sampleModule,
+            "/app/src/data/schoolHolidayCountries.ts",
+            mockFs,
+            mockPath
+        );
+        expect(posixResult).not.toBeNull();
+        expect(posixResult?.map).toBeNull();
+        expect(posixResult?.code).toContain(
+            "export const SCHOOL_HOLIDAY_COUNTRIES_BY_YEAR: Readonly<Record<number, readonly CountryCode[]>> = " +
+            JSON.stringify({ 2025: ["LV"], 2026: ["LV"], 2028: ["BE"] }) +
+            ";"
+        );
+
+        const winResult = transformSchoolHolidayCountries(
+            sampleModule,
+            "C:\\repo\\src\\data\\schoolHolidayCountries.ts",
+            mockFs,
+            mockPath
+        );
+        expect(winResult).toEqual(posixResult);
     });
 });

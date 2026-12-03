@@ -573,6 +573,14 @@ export const holidays_PL: CountryHolidays = {
             ]
         },
         {
+            "date": "2026-08-14",
+            "localName": "Prime Minister Order 2 of January 5, 2026 appoints August 14 and December 28 as days off for members of the civil service corps, compensating the statutory holidays on Saturday August 15 and December 26. Other employers determine their own compensatory leave arrangements.",
+            "name": "Civil Service Compensatory Holiday (2026-08-14)",
+            "type": [
+                "National holiday"
+            ]
+        },
+        {
             "date": "2026-08-15",
             "localName": "The Day of Assumption, also known as the Miracle upon the Vistula, is a national holiday in Poland on August 15 each year.",
             "name": "Assumption of Mary",
@@ -645,27 +653,19 @@ export const holidays_PL: CountryHolidays = {
             ]
         },
         {
-            "date": "2026-12-31",
-            "localName": "Many people in Poland celebrate New Year's Eve, which is the last day of the year in the Gregorian calendar, on December 31.",
-            "name": "New Year's Eve",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2026-08-14",
-            "localName": "Prime Minister Order 2 of January 5, 2026 appoints August 14 and December 28 as days off for members of the civil service corps, compensating the statutory holidays on Saturday August 15 and December 26. Other employers determine their own compensatory leave arrangements.",
-            "name": "Civil Service Compensatory Holiday (2026-08-14)",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
             "date": "2026-12-28",
             "localName": "Prime Minister Order 2 of January 5, 2026 appoints August 14 and December 28 as days off for members of the civil service corps, compensating the statutory holidays on Saturday August 15 and December 26. Other employers determine their own compensatory leave arrangements.",
             "name": "Civil Service Compensatory Holiday (2026-12-28)",
             "type": [
                 "National holiday"
+            ]
+        },
+        {
+            "date": "2026-12-31",
+            "localName": "Many people in Poland celebrate New Year's Eve, which is the last day of the year in the Gregorian calendar, on December 31.",
+            "name": "New Year's Eve",
+            "type": [
+                "Observance"
             ]
         },
         {

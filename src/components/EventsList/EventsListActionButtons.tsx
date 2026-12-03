@@ -1,4 +1,5 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import html2canvas from "html2canvas";
 import { useNavigate } from "react-router";
@@ -6,7 +7,7 @@ import { formatDateString } from "../../utils/dateUtils.ts";
 import { getFlagEmoji } from "../../utils/countryFlags.ts";
 import { exportCalendarToFile } from "../../utils/generateICS.ts";
 import { APP_BASE_NAME, STORAGE_KEY } from "../../consts.ts";
-import type { CalendarDay as CalendarDayType, CalendarEvent } from "../../types/index.ts";
+import type { CalendarDay as CalendarDayType, CalendarEvent, CalendarMode } from "../../types/index.ts";
 import styles from "./EventsListActionButtons.module.css";
 import { UTCDate } from "../../utils/UTCDate.ts";
 import { EventListInputButtons } from "../EventListInput/EventListInputButtons.tsx";
@@ -15,10 +16,11 @@ import { SubscribeModal } from "./SubscribeModal.tsx";
 
 interface ActionButtonsProps {
     selectedYearDays: CalendarDayType[];
-    viewMode: "month" | "year";
+    viewMode: CalendarMode;
     toggleMode(): void;
-    onSetMode?: (mode: "month" | "year") => void;
+    onSetMode?: (mode: CalendarMode) => void;
     isCustomEditor?: boolean;
+    selectedCountriesCount?: number;
     setDataText?: (text: string) => void;
     setHolidaysData?: (data: CalendarEvent[]) => void;
 }
@@ -42,6 +44,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     toggleMode,
     onSetMode,
     isCustomEditor = false,
+    selectedCountriesCount,
     setDataText,
     setHolidaysData,
 }) => {
@@ -50,9 +53,119 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     const [subscribeModalOpen, setSubscribeModalOpen] = useState(false);
     const [includeAlarm, setIncludeAlarm] = useState(true);
     const [statusMessage, setStatusMessage] = useState("");
+    const [modeMenuOpen, setModeMenuOpen] = useState(false);
+    const [modeMenuPos, setModeMenuPos] = useState<{ top: number; left: number } | null>(null);
 
     const toolbarRef = useRef<HTMLDivElement | null>(null);
     const subscribeDialogRef = useRef<HTMLDivElement | null>(null);
+    const modeTriggerRef = useRef<HTMLButtonElement | null>(null);
+    const modeMenuRef = useRef<HTMLDivElement | null>(null);
+    const modeDropdownWrapperRef = useRef<HTMLDivElement | null>(null);
+
+    const isPlannerAvailable = isCustomEditor || selectedCountriesCount === undefined || selectedCountriesCount === 1;
+
+    const modeOptions = useMemo(() => {
+        const options: {
+            id: CalendarMode;
+            icon: string;
+            label: string;
+            shortLabel: string;
+            disabled?: boolean;
+            tooltip: string;
+        }[] = [
+            {
+                id: "planner",
+                icon: "📋",
+                label: t.actionButtons.plannerView,
+                shortLabel: t.actionButtons.plannerShort,
+                disabled: !isPlannerAvailable,
+                tooltip: isPlannerAvailable
+                    ? t.actionButtons.plannerView
+                    : t.actionButtons.plannerSingleCountryOnly,
+            },
+            {
+                id: "year",
+                icon: "🗓️",
+                label: t.actionButtons.yearView,
+                shortLabel: t.actionButtons.yearShort,
+                tooltip: t.actionButtons.yearView,
+            },
+            {
+                id: "month",
+                icon: "📅",
+                label: t.actionButtons.monthView,
+                shortLabel: t.actionButtons.monthShort,
+                tooltip: t.actionButtons.monthView,
+            },
+            {
+                id: "monthCountries",
+                icon: "🌍",
+                label: t.actionButtons.monthCountriesView,
+                shortLabel: t.actionButtons.monthCountriesShort,
+                tooltip: t.actionButtons.monthCountriesView,
+            },
+        ];
+        return options;
+    }, [isPlannerAvailable, t.actionButtons]);
+
+    const activeModeOption =
+        modeOptions.find(m => m.id === viewMode) ??
+        modeOptions.find(m => !m.disabled) ??
+        modeOptions[0];
+
+    useLayoutEffect(() => {
+        if (!modeMenuOpen) {
+            setModeMenuPos(null);
+            return;
+        }
+        const updatePos = () => {
+            if (!modeTriggerRef.current) return;
+            const rect = modeTriggerRef.current.getBoundingClientRect();
+            const menuWidth = modeMenuRef.current?.offsetWidth || 240;
+            const menuHeight = modeMenuRef.current?.offsetHeight || 180;
+            const vw = document.documentElement.clientWidth;
+            const vh = window.innerHeight;
+
+            let left = rect.left;
+            left = Math.max(10, Math.min(left, vw - menuWidth - 10));
+
+            let top = rect.bottom + 6;
+            if (top + menuHeight > vh - 10 && rect.top - menuHeight - 6 >= 10) {
+                top = rect.top - menuHeight - 6;
+            }
+            top = Math.max(10, Math.min(top, vh - menuHeight - 10));
+
+            setModeMenuPos({ top, left });
+        };
+        updatePos();
+
+        const onMouseDown = (e: MouseEvent) => {
+            const target = e.target as Node;
+            if (
+                !(modeMenuRef.current && modeMenuRef.current.contains(target)) &&
+                !(modeDropdownWrapperRef.current && modeDropdownWrapperRef.current.contains(target))
+            ) {
+                setModeMenuOpen(false);
+            }
+        };
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setModeMenuOpen(false);
+            }
+        };
+        const closeMenu = () => setModeMenuOpen(false);
+
+        window.addEventListener("resize", closeMenu);
+        window.addEventListener("scroll", closeMenu, true);
+        document.addEventListener("mousedown", onMouseDown);
+        document.addEventListener("keydown", onKeyDown);
+        return () => {
+            window.removeEventListener("resize", closeMenu);
+            window.removeEventListener("scroll", closeMenu, true);
+            document.removeEventListener("mousedown", onMouseDown);
+            document.removeEventListener("keydown", onKeyDown);
+        };
+    }, [modeMenuOpen]);
 
     const allEvents = useMemo((): CalendarEvent[] => {
         return (selectedYearDays ?? []).flatMap(d => d.events);
@@ -66,7 +179,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 
     useToolbarRovingTabIndex(toolbarRef);
 
-    const handleSelectMode = (targetMode: "month" | "year") => {
+    const handleSelectMode = (targetMode: "month" | "year" | "planner" | "monthCountries") => {
         if (onSetMode) {
             onSetMode(targetMode);
         } else if (viewMode !== targetMode) {
@@ -177,34 +290,78 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                     className={styles.actionButtonContainer}
                 >
                     <div role="group" aria-label={t.actionButtons.viewModeAria} className={styles.viewModeGroup}>
+                        {modeOptions.map((opt) => (
+                            <button
+                                key={opt.id}
+                                type="button"
+                                className={styles.modeButton}
+                                aria-pressed={viewMode === opt.id}
+                                aria-label={opt.label}
+                                title={opt.tooltip}
+                                disabled={Boolean(opt.disabled)}
+                                onClick={() => {
+                                    if (opt.disabled) return;
+                                    handleSelectMode(opt.id);
+                                }}
+                            >
+                                <span className={styles.buttonIcon} aria-hidden="true">{opt.icon}</span>
+                                <span className={styles.modeLabel}>
+                                    <span className={styles.mobileLabel}>{opt.shortLabel}</span>
+                                    <span className={styles.desktopLabel}>{opt.label}</span>
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div ref={modeDropdownWrapperRef} className={styles.viewModeDropdownWrapper}>
                         <button
+                            ref={modeTriggerRef}
                             type="button"
-                            className={styles.modeButton}
-                            aria-pressed={viewMode === "year"}
-                            aria-label={t.actionButtons.yearView}
-                            title={t.actionButtons.yearView}
-                            onClick={() => handleSelectMode("year")}
+                            className={`${styles.modeButton} ${styles.modeDropdownTrigger}`}
+                            aria-haspopup="menu"
+                            aria-expanded={modeMenuOpen}
+                            aria-label={`${t.actionButtons.viewModeAria}: ${activeModeOption.label}`}
+                            title={activeModeOption.label}
+                            onClick={() => setModeMenuOpen(prev => !prev)}
                         >
-                            <span className={styles.buttonIcon} aria-hidden="true">🗓️</span>
+                            <span className={styles.buttonIcon} aria-hidden="true">{activeModeOption.icon}</span>
                             <span className={styles.modeLabel}>
-                                <span className={styles.mobileLabel}>{t.actionButtons.yearShort}</span>
-                                <span className={styles.desktopLabel}>{t.actionButtons.yearView}</span>
+                                <span className={styles.mobileLabel}>{activeModeOption.shortLabel}</span>
+                                <span className={styles.desktopLabel}>{activeModeOption.label}</span>
                             </span>
+                            <span className={styles.dropdownCaret} aria-hidden="true">▾</span>
                         </button>
-                        <button
-                            type="button"
-                            className={styles.modeButton}
-                            aria-pressed={viewMode === "month"}
-                            aria-label={t.actionButtons.monthView}
-                            title={t.actionButtons.monthView}
-                            onClick={() => handleSelectMode("month")}
-                        >
-                            <span className={styles.buttonIcon} aria-hidden="true">📅</span>
-                            <span className={styles.modeLabel}>
-                                <span className={styles.mobileLabel}>{t.actionButtons.monthShort}</span>
-                                <span className={styles.desktopLabel}>{t.actionButtons.monthView}</span>
-                            </span>
-                        </button>
+                        {modeMenuOpen && typeof document !== "undefined" && createPortal(
+                            <div
+                                ref={modeMenuRef}
+                                role="menu"
+                                aria-label={t.actionButtons.viewModeAria}
+                                className={styles.dropdownMenu}
+                                style={modeMenuPos ? { top: modeMenuPos.top, left: modeMenuPos.left } : { visibility: "hidden" }}
+                            >
+                                {modeOptions.map((opt) => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        role="menuitemradio"
+                                        aria-checked={viewMode === opt.id}
+                                        className={`${styles.dropdownItem} ${viewMode === opt.id ? styles.dropdownItemActive : ""}`}
+                                        title={opt.tooltip}
+                                        disabled={Boolean(opt.disabled)}
+                                        onClick={() => {
+                                            if (opt.disabled) return;
+                                            handleSelectMode(opt.id);
+                                            setModeMenuOpen(false);
+                                        }}
+                                    >
+                                        <span className={styles.buttonIcon} aria-hidden="true">{opt.icon}</span>
+                                        <span>{opt.label}</span>
+                                        {viewMode === opt.id && <span className={styles.dropdownCheck} aria-hidden="true">✓</span>}
+                                    </button>
+                                ))}
+                            </div>,
+                            document.body
+                        )}
                     </div>
 
                     <span role="separator" aria-orientation="vertical" className={styles.separator} />

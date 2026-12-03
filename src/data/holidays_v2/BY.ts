@@ -354,16 +354,16 @@ export const holidays_BY: CountryHolidays = {
         },
         {
             "date": "2025-04-26",
-            "localName": "Special Working Day is a working day on weekend in Belarus",
-            "name": "Special Working Day",
+            "localName": "Day of Remembrance of the Chernobyl Tragedy is an observance in Belarus",
+            "name": "Day of Remembrance of the Chernobyl Tragedy",
             "type": [
                 "Observance"
             ]
         },
         {
             "date": "2025-04-26",
-            "localName": "Day of Remembrance of the Chernobyl Tragedy is an observance in Belarus",
-            "name": "Day of Remembrance of the Chernobyl Tragedy",
+            "localName": "Special Working Day is a working day on weekend in Belarus",
+            "name": "Special Working Day",
             "type": [
                 "Observance"
             ]
@@ -918,18 +918,18 @@ export const holidays_BY: CountryHolidays = {
         },
         {
             "date": "2027-05-09",
-            "localName": "Victory Day is a national holiday in Belarus",
-            "name": "Victory Day",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2027-05-09",
             "localName": "Day of the National Emblem and Flag of Belarus is an observance in Belarus",
             "name": "Day of the National Emblem and Flag of Belarus",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2027-05-09",
+            "localName": "Victory Day is a national holiday in Belarus",
+            "name": "Victory Day",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1292,6 +1292,33 @@ export const holidays_BY: CountryHolidays = {
             "name": "New Year's Eve",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-12-25",
+            "endDate": "2026-01-07",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-22",
+            "endDate": "2026-03-29",
+            "localName": "Spring holidays",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-01",
+            "endDate": "2026-08-31",
+            "localName": "Summer holidays",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
             ]
         }
     ]

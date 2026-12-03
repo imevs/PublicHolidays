@@ -734,18 +734,18 @@ export const holidays_IT: CountryHolidays = {
         },
         {
             "date": "2027-04-25",
-            "localName": "The Italian city of Venice has its own local public holiday, St Mark's Day (Festa di San Marco) on April 25 each year.",
-            "name": "The Feast of St Mark (Venice)",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2027-04-25",
             "localName": "Celebrated on April 25 each year, Italy's Liberation Day commemorates when the Allied troops liberated the country from the Nazi occupation during World War II.",
             "name": "Liberation Day",
             "type": [
                 "National holiday"
+            ]
+        },
+        {
+            "date": "2027-04-25",
+            "localName": "The Italian city of Venice has its own local public holiday, St Mark's Day (Festa di San Marco) on April 25 each year.",
+            "name": "The Feast of St Mark (Venice)",
+            "type": [
+                "Local holiday"
             ]
         },
         {
@@ -958,18 +958,18 @@ export const holidays_IT: CountryHolidays = {
         },
         {
             "date": "2028-04-25",
-            "localName": "The Italian city of Venice has its own local public holiday, St Mark's Day (Festa di San Marco) on April 25 each year.",
-            "name": "The Feast of St Mark (Venice)",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2028-04-25",
             "localName": "Celebrated on April 25 each year, Italy's Liberation Day commemorates when the Allied troops liberated the country from the Nazi occupation during World War II.",
             "name": "Liberation Day",
             "type": [
                 "National holiday"
+            ]
+        },
+        {
+            "date": "2028-04-25",
+            "localName": "The Italian city of Venice has its own local public holiday, St Mark's Day (Festa di San Marco) on April 25 each year.",
+            "name": "The Feast of St Mark (Venice)",
+            "type": [
+                "Local holiday"
             ]
         },
         {

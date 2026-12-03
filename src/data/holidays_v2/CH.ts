@@ -78,18 +78,18 @@ export const holidays_CH: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2024-03-31",
             "localName": "Daylight Saving Time starts in Switzerland",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2024-03-31",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -122,14 +122,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "May Day",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2024-05-01",
-            "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
-            "name": "May Day (Half-Day)",
-            "type": [
-                "Observance"
             ]
         },
         {
@@ -337,14 +329,6 @@ export const holidays_CH: CountryHolidays = {
             "localName": "Christmas Eve is the day before Christmas Day and falls on December 24 in the Gregorian calendar.",
             "name": "Christmas Eve",
             "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2024-12-24",
-            "localName": "Christmas Eve is the day before Christmas Day and falls on December 24 in the Gregorian calendar.",
-            "name": "Christmas Eve",
-            "type": [
                 "Common local holiday"
             ]
         },
@@ -370,14 +354,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "New Year's Eve",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2024-12-31",
-            "localName": "New Year's Eve is the last day of the year, December 31, in the Gregorian calendar.",
-            "name": "New Year's Eve",
-            "type": [
-                "Observance"
             ]
         },
         {
@@ -489,14 +465,6 @@ export const holidays_CH: CountryHolidays = {
             "localName": "Easter Monday is the day after Easter Sunday.",
             "name": "Easter Monday",
             "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2025-04-21",
-            "localName": "Easter Monday is the day after Easter Sunday.",
-            "name": "Easter Monday",
-            "type": [
                 "Common local holiday"
             ]
         },
@@ -565,22 +533,6 @@ export const holidays_CH: CountryHolidays = {
             ]
         },
         {
-            "date": "2025-06-09",
-            "localName": "Whit Monday, or Pentecost Monday, is a Christian holiday that falls on the day after Pentecost, which is also known as Whit Sunday or Whitsunday.",
-            "name": "Pentecost Monday",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2025-06-19",
-            "localName": "Corpus Christi is a public holiday in a number of Switzerland's cantons.",
-            "name": "Corpus Christi",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
             "date": "2025-06-19",
             "localName": "Corpus Christi is a public holiday in a number of Switzerland's cantons.",
             "name": "Corpus Christi",
@@ -626,14 +578,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Assumption of Mary",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2025-08-15",
-            "localName": "The Christian feast of the Assumption of Mary is on or around Aug 15 in most countries. A few celebrate Assumption Day at other times of the year.",
-            "name": "Assumption of Mary",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -721,14 +665,6 @@ export const holidays_CH: CountryHolidays = {
             "localName": "All Saints is a public holiday in some areas of Switzerland.",
             "name": "All Saints' Day",
             "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2025-11-01",
-            "localName": "All Saints is a public holiday in some areas of Switzerland.",
-            "name": "All Saints' Day",
-            "type": [
                 "Common local holiday"
             ]
         },
@@ -738,14 +674,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Immaculate Conception",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2025-12-08",
-            "localName": "The Feast of the Immaculate Conception is a Christian observance on December 8 each year.",
-            "name": "Immaculate Conception",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -778,14 +706,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "St. Stephen's Day",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2025-12-26",
-            "localName": "The Feast of Saint Stephen is a public holiday in large parts of Switzerland.",
-            "name": "St. Stephen's Day",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -897,14 +817,6 @@ export const holidays_CH: CountryHolidays = {
             "localName": "Easter Monday is the day after Easter Sunday.",
             "name": "Easter Monday",
             "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2026-04-06",
-            "localName": "Easter Monday is the day after Easter Sunday.",
-            "name": "Easter Monday",
-            "type": [
                 "Common local holiday"
             ]
         },
@@ -961,14 +873,6 @@ export const holidays_CH: CountryHolidays = {
             "localName": "Whit Monday, or Pentecost Monday, is a Christian holiday that falls on the day after Pentecost, which is also known as Whit Sunday or Whitsunday.",
             "name": "Pentecost Monday",
             "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2026-05-25",
-            "localName": "Whit Monday, or Pentecost Monday, is a Christian holiday that falls on the day after Pentecost, which is also known as Whit Sunday or Whitsunday.",
-            "name": "Pentecost Monday",
-            "type": [
                 "Common local holiday"
             ]
         },
@@ -978,14 +882,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Corpus Christi",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2026-06-04",
-            "localName": "Corpus Christi is a public holiday in a number of Switzerland's cantons.",
-            "name": "Corpus Christi",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1026,14 +922,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Swiss National Day",
             "type": [
                 "National holiday"
-            ]
-        },
-        {
-            "date": "2026-08-15",
-            "localName": "The Christian feast of the Assumption of Mary is on or around Aug 15 in most countries. A few celebrate Assumption Day at other times of the year.",
-            "name": "Assumption of Mary",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1133,22 +1021,6 @@ export const holidays_CH: CountryHolidays = {
             ]
         },
         {
-            "date": "2026-11-01",
-            "localName": "All Saints is a public holiday in some areas of Switzerland.",
-            "name": "All Saints' Day",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2026-12-08",
-            "localName": "The Feast of the Immaculate Conception is a Christian observance on December 8 each year.",
-            "name": "Immaculate Conception",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
             "date": "2026-12-08",
             "localName": "The Feast of the Immaculate Conception is a Christian observance on December 8 each year.",
             "name": "Immaculate Conception",
@@ -1186,14 +1058,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "St. Stephen's Day",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2026-12-26",
-            "localName": "The Feast of Saint Stephen is a public holiday in large parts of Switzerland.",
-            "name": "St. Stephen's Day",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1286,18 +1150,18 @@ export const holidays_CH: CountryHolidays = {
         },
         {
             "date": "2027-03-28",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2027-03-28",
             "localName": "Daylight Saving Time starts in Switzerland",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-03-28",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "Observance"
             ]
         },
         {
@@ -1306,14 +1170,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Easter Monday",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2027-03-29",
-            "localName": "Easter Monday is the day after Easter Sunday.",
-            "name": "Easter Monday",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1369,14 +1225,6 @@ export const holidays_CH: CountryHolidays = {
             "localName": "Whit Monday, or Pentecost Monday, is a Christian holiday that falls on the day after Pentecost, which is also known as Whit Sunday or Whitsunday.",
             "name": "Pentecost Monday",
             "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2027-05-17",
-            "localName": "Whit Monday, or Pentecost Monday, is a Christian holiday that falls on the day after Pentecost, which is also known as Whit Sunday or Whitsunday.",
-            "name": "Pentecost Monday",
-            "type": [
                 "Common local holiday"
             ]
         },
@@ -1386,14 +1234,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Corpus Christi",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2027-05-27",
-            "localName": "Corpus Christi is a public holiday in a number of Switzerland's cantons.",
-            "name": "Corpus Christi",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1434,14 +1274,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Swiss National Day",
             "type": [
                 "National holiday"
-            ]
-        },
-        {
-            "date": "2027-08-15",
-            "localName": "The Christian feast of the Assumption of Mary is on or around Aug 15 in most countries. A few celebrate Assumption Day at other times of the year.",
-            "name": "Assumption of Mary",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1537,14 +1369,6 @@ export const holidays_CH: CountryHolidays = {
             "localName": "All Saints is a public holiday in some areas of Switzerland.",
             "name": "All Saints' Day",
             "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2027-11-01",
-            "localName": "All Saints is a public holiday in some areas of Switzerland.",
-            "name": "All Saints' Day",
-            "type": [
                 "Common local holiday"
             ]
         },
@@ -1554,14 +1378,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Immaculate Conception",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2027-12-08",
-            "localName": "The Feast of the Immaculate Conception is a Christian observance on December 8 each year.",
-            "name": "Immaculate Conception",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1594,14 +1410,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "St. Stephen's Day",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2027-12-26",
-            "localName": "The Feast of Saint Stephen is a public holiday in large parts of Switzerland.",
-            "name": "St. Stephen's Day",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1725,14 +1533,6 @@ export const holidays_CH: CountryHolidays = {
             ]
         },
         {
-            "date": "2028-04-17",
-            "localName": "Easter Monday is the day after Easter Sunday.",
-            "name": "Easter Monday",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
             "date": "2028-05-01",
             "localName": "Labor Day, International Workers' Day, and May Day, is a day off for workers in many countries around the world.",
             "name": "May Day",
@@ -1766,14 +1566,6 @@ export const holidays_CH: CountryHolidays = {
         },
         {
             "date": "2028-06-04",
-            "localName": "Many Christians all over the world annually observe Pentecost, also known as Whitsunday or Whit Sunday.",
-            "name": "Pentecost",
-            "type": [
-                "Observance"
-            ]
-        },
-        {
-            "date": "2028-06-04",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
@@ -1781,25 +1573,17 @@ export const holidays_CH: CountryHolidays = {
             ]
         },
         {
-            "date": "2028-06-05",
-            "localName": "Whit Monday, or Pentecost Monday, is a Christian holiday that falls on the day after Pentecost, which is also known as Whit Sunday or Whitsunday.",
-            "name": "Pentecost Monday",
+            "date": "2028-06-04",
+            "localName": "Many Christians all over the world annually observe Pentecost, also known as Whitsunday or Whit Sunday.",
+            "name": "Pentecost",
             "type": [
-                "Common local holiday"
+                "Observance"
             ]
         },
         {
             "date": "2028-06-05",
             "localName": "Whit Monday, or Pentecost Monday, is a Christian holiday that falls on the day after Pentecost, which is also known as Whit Sunday or Whitsunday.",
             "name": "Pentecost Monday",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2028-06-15",
-            "localName": "Corpus Christi is a public holiday in a number of Switzerland's cantons.",
-            "name": "Corpus Christi",
             "type": [
                 "Common local holiday"
             ]
@@ -1809,7 +1593,7 @@ export const holidays_CH: CountryHolidays = {
             "localName": "Corpus Christi is a public holiday in a number of Switzerland's cantons.",
             "name": "Corpus Christi",
             "type": [
-                "Local holiday"
+                "Common local holiday"
             ]
         },
         {
@@ -1842,14 +1626,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "Swiss National Day",
             "type": [
                 "National holiday"
-            ]
-        },
-        {
-            "date": "2028-08-15",
-            "localName": "The Christian feast of the Assumption of Mary is on or around Aug 15 in most countries. A few celebrate Assumption Day at other times of the year.",
-            "name": "Assumption of Mary",
-            "type": [
-                "Local holiday"
             ]
         },
         {
@@ -1949,22 +1725,6 @@ export const holidays_CH: CountryHolidays = {
             ]
         },
         {
-            "date": "2028-11-01",
-            "localName": "All Saints is a public holiday in some areas of Switzerland.",
-            "name": "All Saints' Day",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2028-12-08",
-            "localName": "The Feast of the Immaculate Conception is a Christian observance on December 8 each year.",
-            "name": "Immaculate Conception",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
             "date": "2028-12-08",
             "localName": "The Feast of the Immaculate Conception is a Christian observance on December 8 each year.",
             "name": "Immaculate Conception",
@@ -2002,14 +1762,6 @@ export const holidays_CH: CountryHolidays = {
             "name": "St. Stephen's Day",
             "type": [
                 "Common local holiday"
-            ]
-        },
-        {
-            "date": "2028-12-26",
-            "localName": "The Feast of Saint Stephen is a public holiday in large parts of Switzerland.",
-            "name": "St. Stephen's Day",
-            "type": [
-                "Local holiday"
             ]
         },
         {

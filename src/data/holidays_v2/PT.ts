@@ -30,18 +30,18 @@ export const holidays_PT: CountryHolidays = {
         },
         {
             "date": "2024-03-19",
-            "localName": "St. Joseph's Day is a district holiday in Portugal",
-            "name": "St. Joseph's Day",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2024-03-19",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2024-03-19",
+            "localName": "St. Joseph's Day is a district holiday in Portugal",
+            "name": "St. Joseph's Day",
+            "type": [
+                "Local holiday"
             ]
         },
         {
@@ -62,18 +62,18 @@ export const holidays_PT: CountryHolidays = {
         },
         {
             "date": "2024-03-31",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2024-03-31",
             "localName": "Daylight Saving Time starts in Portugal",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2024-03-31",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -374,18 +374,18 @@ export const holidays_PT: CountryHolidays = {
         },
         {
             "date": "2025-03-19",
-            "localName": "St. Joseph's Day is a district holiday in Portugal",
-            "name": "St. Joseph's Day",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2025-03-19",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-03-19",
+            "localName": "St. Joseph's Day is a district holiday in Portugal",
+            "name": "St. Joseph's Day",
+            "type": [
+                "Local holiday"
             ]
         },
         {
@@ -718,18 +718,18 @@ export const holidays_PT: CountryHolidays = {
         },
         {
             "date": "2026-03-19",
-            "localName": "St. Joseph's Day is a district holiday in Portugal",
-            "name": "St. Joseph's Day",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2026-03-19",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2026-03-19",
+            "localName": "St. Joseph's Day is a district holiday in Portugal",
+            "name": "St. Joseph's Day",
+            "type": [
+                "Local holiday"
             ]
         },
         {
@@ -1070,18 +1070,18 @@ export const holidays_PT: CountryHolidays = {
         },
         {
             "date": "2027-03-19",
-            "localName": "St. Joseph's Day is a district holiday in Portugal",
-            "name": "St. Joseph's Day",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2027-03-19",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2027-03-19",
+            "localName": "St. Joseph's Day is a district holiday in Portugal",
+            "name": "St. Joseph's Day",
+            "type": [
+                "Local holiday"
             ]
         },
         {
@@ -1102,18 +1102,18 @@ export const holidays_PT: CountryHolidays = {
         },
         {
             "date": "2027-03-28",
-            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
-            "name": "Easter Sunday",
-            "type": [
-                "National holiday"
-            ]
-        },
-        {
-            "date": "2027-03-28",
             "localName": "Daylight Saving Time starts in Portugal",
             "name": "Daylight Saving Time starts",
             "type": [
                 "Clock change/Daylight Saving Time"
+            ]
+        },
+        {
+            "date": "2027-03-28",
+            "localName": "Easter Sunday commemorates Jesus Christ's resurrection, according to Christian belief.",
+            "name": "Easter Sunday",
+            "type": [
+                "National holiday"
             ]
         },
         {
@@ -1406,18 +1406,18 @@ export const holidays_PT: CountryHolidays = {
         },
         {
             "date": "2028-03-19",
-            "localName": "St. Joseph's Day is a district holiday in Portugal",
-            "name": "St. Joseph's Day",
-            "type": [
-                "Local holiday"
-            ]
-        },
-        {
-            "date": "2028-03-19",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2028-03-19",
+            "localName": "St. Joseph's Day is a district holiday in Portugal",
+            "name": "St. Joseph's Day",
+            "type": [
+                "Local holiday"
             ]
         },
         {
@@ -1714,6 +1714,123 @@ export const holidays_PT: CountryHolidays = {
             "name": "New Year's Eve",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2025-12-16",
+            "endDate": "2026-01-05",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-18",
+            "localName": "Carnival holidays",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-30",
+            "endDate": "2026-04-10",
+            "localName": "Easter holidays",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-06",
+            "endDate": "2026-09-10",
+            "localName": "9th, 11th and 12th grades",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-13",
+            "endDate": "2026-09-10",
+            "localName": "5th, 6th, 7th, 8th and 10th grades",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-07-01",
+            "endDate": "2026-09-10",
+            "localName": "Pre-school education and 1st, 2nd, 3rd and 4th grades",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-12-16",
+            "endDate": "2026-12-31",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-02-08",
+            "endDate": "2027-02-10",
+            "localName": "Carnival holidays",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-03-22",
+            "endDate": "2027-04-02",
+            "localName": "Easter holidays",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-05",
+            "endDate": "2027-09-12",
+            "localName": "9th, 11th and 12th grades",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-06-12",
+            "endDate": "2027-09-12",
+            "localName": "5th, 6th, 7th, 8th and 10th grades",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-07-01",
+            "endDate": "2027-09-12",
+            "localName": "Pre-school education and 1st, 2nd, 3rd and 4th grades",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2027-12-20",
+            "endDate": "2027-12-31",
+            "localName": "Christmas holidays",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
             ]
         }
     ]

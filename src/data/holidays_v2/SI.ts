@@ -534,18 +534,18 @@ export const holidays_SI: CountryHolidays = {
         },
         {
             "date": "2026-06-21",
-            "localName": "June Solstice in Slovenia (Ljubljana)",
-            "name": "June Solstice",
-            "type": [
-                "Season"
-            ]
-        },
-        {
-            "date": "2026-06-21",
             "localName": "Father's Day celebrates fatherhood and male parenting on different dates worldwide.",
             "name": "Father's Day",
             "type": [
                 "Observance"
+            ]
+        },
+        {
+            "date": "2026-06-21",
+            "localName": "June Solstice in Slovenia (Ljubljana)",
+            "name": "June Solstice",
+            "type": [
+                "Season"
             ]
         },
         {
