@@ -236,4 +236,197 @@ describe("Range Events Feature", () => {
         const textarea = screen.getByLabelText(/Calendar events/i) as HTMLTextAreaElement;
         expect(textarea.value).not.toContain("2025-09-02..2025-09-04");
     });
+
+    describe("convertEvents school holiday weekend extension", () => {
+        const makeHolidays = (holidays: {
+            date: string;
+            endDate?: string;
+            name: string;
+            type?: string[];
+        }[]) => [
+            {
+                countryCode: "DE" as CountryCode,
+                countryName: "Germany",
+                holidays: holidays.map(h => ({
+                    ...h,
+                    localName: h.name,
+                })),
+            },
+        ];
+
+        it("extends a multi-day School Holiday ending on Friday through Sunday", () => {
+            const converted = convertEvents(makeHolidays([
+                {
+                    date: "2026-03-09",
+                    endDate: "2026-03-13",
+                    name: "Spring Break",
+                    type: ["School Holiday"],
+                },
+            ]));
+
+            expect(converted).toHaveLength(7);
+            expect(converted.map(e => e.date)).toEqual([
+                "2026-03-09",
+                "2026-03-10",
+                "2026-03-11",
+                "2026-03-12",
+                "2026-03-13",
+                "2026-03-14",
+                "2026-03-15",
+            ]);
+            expect(converted[0]).toMatchObject({
+                date: "2026-03-09",
+                endDate: "2026-03-15",
+                rangeStart: "2026-03-09",
+                isRange: true,
+                rangePosition: "start",
+            });
+            expect(converted[4]).toMatchObject({
+                date: "2026-03-13",
+                endDate: "2026-03-15",
+                rangeStart: "2026-03-09",
+                rangePosition: "middle",
+            });
+            expect(converted[5]).toMatchObject({
+                date: "2026-03-14",
+                endDate: "2026-03-15",
+                rangeStart: "2026-03-09",
+                rangePosition: "middle",
+            });
+            expect(converted[6]).toMatchObject({
+                date: "2026-03-15",
+                endDate: "2026-03-15",
+                rangeStart: "2026-03-09",
+                rangePosition: "end",
+            });
+        });
+
+        it("extends a single-day School Holiday on Friday through Sunday", () => {
+            const converted = convertEvents(makeHolidays([
+                {
+                    date: "2026-03-13",
+                    name: "Bridge Day",
+                    type: ["School Holiday"],
+                },
+            ]));
+
+            expect(converted).toHaveLength(3);
+            expect(converted.map(e => e.date)).toEqual([
+                "2026-03-13",
+                "2026-03-14",
+                "2026-03-15",
+            ]);
+            expect(converted[0]).toMatchObject({
+                date: "2026-03-13",
+                endDate: "2026-03-15",
+                rangeStart: "2026-03-13",
+                isRange: true,
+                rangePosition: "start",
+            });
+            expect(converted[1]).toMatchObject({
+                date: "2026-03-14",
+                rangePosition: "middle",
+            });
+            expect(converted[2]).toMatchObject({
+                date: "2026-03-15",
+                endDate: "2026-03-15",
+                rangeStart: "2026-03-13",
+                rangePosition: "end",
+            });
+        });
+
+        it("extends a multi-day School Holiday including Friday and ending on Saturday through Sunday", () => {
+            const converted = convertEvents(makeHolidays([
+                {
+                    date: "2026-03-12",
+                    endDate: "2026-03-14",
+                    name: "Long Weekend",
+                    type: ["School Holiday"],
+                },
+            ]));
+
+            expect(converted).toHaveLength(4);
+            expect(converted.map(e => e.date)).toEqual([
+                "2026-03-12",
+                "2026-03-13",
+                "2026-03-14",
+                "2026-03-15",
+            ]);
+            expect(converted[3]).toMatchObject({
+                date: "2026-03-15",
+                endDate: "2026-03-15",
+                rangeStart: "2026-03-12",
+                rangePosition: "end",
+            });
+        });
+
+        it("does not extend a single-day School Holiday on Saturday", () => {
+            const converted = convertEvents(makeHolidays([
+                {
+                    date: "2026-03-14",
+                    name: "Saturday School Holiday",
+                    type: ["School Holiday"],
+                },
+            ]));
+
+            expect(converted).toHaveLength(1);
+            expect(converted[0]).toMatchObject({
+                date: "2026-03-14",
+                kind: "publicHoliday",
+            });
+            expect(converted[0].isRange).toBeUndefined();
+            expect(converted[0].endDate).toBeUndefined();
+        });
+
+        it("does not extend School Holidays ending on Wednesday or Sunday", () => {
+            const wednesday = convertEvents(makeHolidays([
+                {
+                    date: "2026-03-09",
+                    endDate: "2026-03-11",
+                    name: "Midweek Break",
+                    type: ["School Holiday"],
+                },
+            ]));
+            expect(wednesday).toHaveLength(3);
+            expect(wednesday[wednesday.length - 1]).toMatchObject({
+                date: "2026-03-11",
+                endDate: "2026-03-11",
+                rangePosition: "end",
+            });
+
+            const sunday = convertEvents(makeHolidays([
+                {
+                    date: "2026-03-09",
+                    endDate: "2026-03-15",
+                    name: "Full Week Break",
+                    type: ["School Holiday"],
+                },
+            ]));
+            expect(sunday).toHaveLength(7);
+            expect(sunday[sunday.length - 1]).toMatchObject({
+                date: "2026-03-15",
+                endDate: "2026-03-15",
+                rangePosition: "end",
+            });
+        });
+
+        it("does not extend a National holiday on Friday", () => {
+            const converted = convertEvents(makeHolidays([
+                {
+                    date: "2026-04-03",
+                    name: "Good Friday",
+                    type: ["National holiday"],
+                },
+            ]));
+
+            expect(converted).toHaveLength(1);
+            expect(converted[0]).toMatchObject({
+                date: "2026-04-03",
+                name: "Good Friday",
+                kind: "publicHoliday",
+            });
+            expect(converted[0].isRange).toBeUndefined();
+            expect(converted[0].endDate).toBeUndefined();
+        });
+    });
 });
