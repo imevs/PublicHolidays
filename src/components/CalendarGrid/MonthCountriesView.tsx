@@ -24,6 +24,7 @@ interface MonthCountriesViewProps {
     countryData: Record<string, Description>;
     onModeChange: (mode: CalendarMode, month: number) => void;
     highlightLongHolidays?: boolean;
+    showSchoolHolidays?: boolean;
 }
 
 function getPublicHolidaySpanKey(h: HolidayWithCountry): string {
@@ -71,6 +72,7 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
     isEditable,
     onModeChange,
     highlightLongHolidays = false,
+    showSchoolHolidays = false,
 }) => {
     const { t, getCountryName, getMonthName, language, format } = useTranslation();
     const isBookTheme = useIsBookTheme();
@@ -147,6 +149,34 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
     const customEventsPerDay = yearDays.map(day => day.events.filter((e): e is OtherEvent => e.kind === "other"));
     const spannedCustomPerDay = computeSpans(customEventsPerDay, getCustomEventSpanKey);
 
+    const countryRows = effectiveCountries.map((countryCode, countryIndex) => {
+        const countryColor = LONG_HOLIDAY_PALETTE[countryIndex % LONG_HOLIDAY_PALETTE.length];
+        const countryHolidaysPerDay = yearDays.map(day =>
+            day.events.filter((e): e is HolidayWithCountry => e.kind === "publicHoliday" && e.countryCode === countryCode)
+        );
+        const spannedPerDay = computeSpans(countryHolidaysPerDay, getPublicHolidaySpanKey);
+        let rowSummary = "";
+        if (showSchoolHolidays) {
+            const schoolDays = countryHolidaysPerDay.filter(dayHolidays =>
+                dayHolidays.some(h => h.type?.includes("School Holiday"))
+            ).length;
+            rowSummary = schoolDays > 0 ? format(t.calendarGrid.schoolHolidaysCount, { days: schoolDays }) : "";
+        } else {
+            const extraDaysOff = countryHolidaysPerDay.filter((dayHolidays, idx) =>
+                !yearDays[idx].isWeekend && dayHolidays.some(h => !h.type?.includes("School Holiday"))
+            ).length;
+            rowSummary = extraDaysOff > 0 ? format(t.calendarGrid.extraDaysOffCount, { days: extraDaysOff }) : "";
+        }
+        return {
+            countryCode,
+            countryColor,
+            countryHolidaysPerDay,
+            spannedPerDay,
+            rowSummary,
+        };
+    });
+    const hasAnyRowSummary = countryRows.some(row => row.rowSummary !== "");
+
     return (
         <div className={`${styles.monthCountriesContainer} ${isFlipped ? styles.pageFlipAnim : ""}`}>
             <div className={styles.viewTopBar}>
@@ -166,7 +196,13 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                 aria-label={`${year} ${t.actionButtons.monthCountriesView}`}
                 className={styles.tableWrapper}
             >
-                <table className={`${styles.matrixTable} ${showSingleDayDescriptions ? styles.showDescriptions : ""}`}>
+                <table
+                    className={[
+                        styles.matrixTable,
+                        hasAnyRowSummary ? styles.withRowSummary : "",
+                        showSingleDayDescriptions ? styles.showDescriptions : "",
+                    ].filter(Boolean).join(" ")}
+                >
                     <thead>
                         <tr>
                             <th scope="col" rowSpan={2} className={styles.stickyCornerCell}>
@@ -212,16 +248,22 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                         </tr>
                     </thead>
                     <tbody>
-                        {effectiveCountries.map((countryCode, countryIndex) => {
-                            const countryColor = LONG_HOLIDAY_PALETTE[countryIndex % LONG_HOLIDAY_PALETTE.length];
-                            const countryHolidaysPerDay = yearDays.map(day => day.events.filter((e): e is HolidayWithCountry => e.kind === "publicHoliday" && e.countryCode === countryCode));
-                            const spannedPerDay = computeSpans(countryHolidaysPerDay, getPublicHolidaySpanKey);
+                        {countryRows.map(({ countryCode, countryColor, countryHolidaysPerDay, spannedPerDay, rowSummary }) => {
+                            const countryDisplayName = getCountryName(countryCode, countryNames[countryCode]);
+                            const rowHeaderTitle = rowSummary
+                                ? `${countryDisplayName} — ${rowSummary}`
+                                : countryDisplayName;
 
                             return (
                                 <tr key={countryCode} data-country={countryCode} className={styles.countryRow}>
-                                    <th scope="row" className={styles.countryRowHeader} title={getCountryName(countryCode, countryNames[countryCode])}>
-                                        <span className={styles.countryFlag}>{getFlagEmoji(countryCode)}</span>{" "}
-                                        <span className={styles.countryName}>{getCountryName(countryCode, countryNames[countryCode])}</span>
+                                    <th scope="row" className={styles.countryRowHeader} title={rowHeaderTitle}>
+                                        <div className={styles.countryHeaderMain}>
+                                            <span className={styles.countryFlag}>{getFlagEmoji(countryCode)}</span>{" "}
+                                            <span className={styles.countryName}>{countryDisplayName}</span>
+                                        </div>
+                                        {rowSummary && (
+                                            <div className={styles.countrySummaryHint}>{rowSummary}</div>
+                                        )}
                                     </th>
                                     {yearDays.map((day, dayIdx) => {
                                         const dateStr = formatDateString(day.date);
@@ -295,8 +337,10 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                         {hasCustomEvents && (
                             <tr key="custom-events" data-country="custom" className={styles.countryRow}>
                                 <th scope="row" className={styles.countryRowHeader}>
-                                    <span className={styles.countryFlag}>✏️</span>{" "}
-                                    <span className={styles.countryName}>{t.app.navCustomEvents}</span>
+                                    <div className={styles.countryHeaderMain}>
+                                        <span className={styles.countryFlag}>✏️</span>{" "}
+                                        <span className={styles.countryName}>{t.app.navCustomEvents}</span>
+                                    </div>
                                 </th>
                                 {yearDays.map((day, dayIdx) => {
                                     const dateStr = formatDateString(day.date);

@@ -188,4 +188,248 @@ describe("MonthCountriesView component", () => {
 
         expect(cell16?.textContent?.trim()).toBe("");
     });
+
+    it("displays current-year school holidays count in the 1st column when showSchoolHolidays is true (deduplicating overlapping days and ignoring national holidays)", () => {
+        const currentDate = new UTCDate("2025-05-15");
+        const selectedDays: CalendarDayType[] = [
+            {
+                date: new UTCDate("2025-04-14"), // Monday
+                isCurrentYear: true,
+                isCurrentMonth: false,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: false,
+                dayNumber: 14,
+                events: [
+                    {
+                        date: "2025-04-14" as DateString,
+                        name: "Spring Break A",
+                        localName: "Spring Break A",
+                        kind: "publicHoliday",
+                        type: ["School Holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                    {
+                        date: "2025-04-14" as DateString,
+                        name: "Spring Break B (overlapping)",
+                        localName: "Spring Break B",
+                        kind: "publicHoliday",
+                        type: ["School Holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+            {
+                date: new UTCDate("2025-04-19"), // Saturday
+                isCurrentYear: true,
+                isCurrentMonth: false,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: true,
+                dayNumber: 19,
+                events: [
+                    {
+                        date: "2025-04-19" as DateString,
+                        name: "Weekend School Break",
+                        localName: "Weekend School Break",
+                        kind: "publicHoliday",
+                        type: ["School Holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+            {
+                date: new UTCDate("2025-05-01"), // Thursday
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: false,
+                dayNumber: 1,
+                events: [
+                    {
+                        date: "2025-05-01" as DateString,
+                        name: "Labor Day",
+                        localName: "Labor Day",
+                        kind: "publicHoliday",
+                        type: ["National holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+            {
+                date: new UTCDate("2024-12-30"), // Previous year - outside yearDays
+                isCurrentYear: false,
+                isCurrentMonth: false,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: false,
+                dayNumber: 30,
+                events: [
+                    {
+                        date: "2024-12-30" as DateString,
+                        name: "Winter Break 2024",
+                        localName: "Winter Break 2024",
+                        kind: "publicHoliday",
+                        type: ["School Holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+        ];
+
+        const { container } = render(
+            <MonthCountriesView
+                selectedDays={selectedDays}
+                selectedCountries={["LV", "DE"]}
+                currentDate={currentDate}
+                dateForPopup={null}
+                setDateForPopup={() => {}}
+                isEditable={false}
+                countryData={{}}
+                onModeChange={() => {}}
+                showSchoolHolidays={true}
+            />
+        );
+
+        const lvRowHeader = container.querySelector("tr[data-country='LV'] th[scope='row']");
+        expect(lvRowHeader).not.toBeNull();
+        expect(lvRowHeader?.textContent).toContain("School holidays: 2d");
+        expect(lvRowHeader?.getAttribute("title")).toBe("Latvia — School holidays: 2d");
+
+        const deRowHeader = container.querySelector("tr[data-country='DE'] th[scope='row']");
+        expect(deRowHeader?.textContent).not.toContain("School holidays:");
+        expect(deRowHeader?.getAttribute("title")).toBe("Germany");
+    });
+
+    it("displays current-year extra days off count in the 1st column when showSchoolHolidays is false or omitted (excluding weekend and school holidays)", () => {
+        const currentDate = new UTCDate("2025-05-15");
+        const selectedDays: CalendarDayType[] = [
+            {
+                date: new UTCDate("2025-05-01"), // Thursday (weekday)
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: false,
+                dayNumber: 1,
+                events: [
+                    {
+                        date: "2025-05-01" as DateString,
+                        name: "Labor Day",
+                        localName: "Labor Day",
+                        kind: "publicHoliday",
+                        type: ["National holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+            {
+                date: new UTCDate("2025-05-04"), // Sunday (weekend)
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: true,
+                dayNumber: 4,
+                events: [
+                    {
+                        date: "2025-05-04" as DateString,
+                        name: "Restoration of Independence",
+                        localName: "Restoration of Independence",
+                        kind: "publicHoliday",
+                        type: ["National holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+            {
+                date: new UTCDate("2025-06-23"), // Monday (weekday)
+                isCurrentYear: true,
+                isCurrentMonth: false,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: false,
+                dayNumber: 23,
+                events: [
+                    {
+                        date: "2025-06-23" as DateString,
+                        name: "Līgo Day",
+                        localName: "Līgo diena",
+                        kind: "publicHoliday",
+                        type: ["National holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+            {
+                date: new UTCDate("2025-10-20"), // Monday (school holiday - ignored when showSchoolHolidays is false)
+                isCurrentYear: true,
+                isCurrentMonth: false,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: false,
+                dayNumber: 20,
+                events: [
+                    {
+                        date: "2025-10-20" as DateString,
+                        name: "Autumn Break",
+                        localName: "Autumn Break",
+                        kind: "publicHoliday",
+                        type: ["School Holiday"],
+                        country: "Latvia" as CountryName,
+                        countryCode: "LV" as CountryCode,
+                    },
+                ],
+            },
+        ];
+
+        const { container, rerender } = render(
+            <MonthCountriesView
+                selectedDays={selectedDays}
+                selectedCountries={["LV", "DE"]}
+                currentDate={currentDate}
+                dateForPopup={null}
+                setDateForPopup={() => {}}
+                isEditable={false}
+                countryData={{}}
+                onModeChange={() => {}}
+                showSchoolHolidays={false}
+            />
+        );
+
+        const lvRowHeader = container.querySelector("tr[data-country='LV'] th[scope='row']");
+        expect(lvRowHeader?.textContent).toContain("Extra days off: 2d");
+        expect(lvRowHeader?.getAttribute("title")).toBe("Latvia — Extra days off: 2d");
+
+        const deRowHeader = container.querySelector("tr[data-country='DE'] th[scope='row']");
+        expect(deRowHeader?.textContent).not.toContain("Extra days off:");
+        expect(deRowHeader?.getAttribute("title")).toBe("Germany");
+
+        // When showSchoolHolidays is omitted
+        rerender(
+            <MonthCountriesView
+                selectedDays={selectedDays}
+                selectedCountries={["LV", "DE"]}
+                currentDate={currentDate}
+                dateForPopup={null}
+                setDateForPopup={() => {}}
+                isEditable={false}
+                countryData={{}}
+                onModeChange={() => {}}
+            />
+        );
+
+        const lvRowHeaderOmitted = container.querySelector("tr[data-country='LV'] th[scope='row']");
+        expect(lvRowHeaderOmitted?.textContent).toContain("Extra days off: 2d");
+        expect(lvRowHeaderOmitted?.getAttribute("title")).toBe("Latvia — Extra days off: 2d");
+    });
 });

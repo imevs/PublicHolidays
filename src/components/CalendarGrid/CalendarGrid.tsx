@@ -29,6 +29,7 @@ interface CalendarGridProps {
     shouldScrollToMonth?: boolean;
     onScrolledToMonth?: () => void;
     highlightLongHolidays?: boolean;
+    showSchoolHolidays?: boolean;
     selectedCountries?: CountryCode[];
 }
 
@@ -157,6 +158,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     countryData={countryData}
                     onModeChange={onModeChange}
                     highlightLongHolidays={props.highlightLongHolidays}
+                    showSchoolHolidays={props.showSchoolHolidays}
                 />
             ) : mode === "month" ? (
                 <MonthView

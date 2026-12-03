@@ -30,7 +30,12 @@ import type { CalendarDay, CalendarEvent } from "../types/index.ts";
 import { buildHolidaysIndex, getHolidaysForDate, useCalendar } from "../hooks/useCalendar.ts";
 import { allHolidays } from "../data/holidays_v2/index.ts";
 import { convertEvents } from "../utils/convertEvents.ts";
-import { transformNationalHolidays, transformEuropeYearModule } from "../utils/filterNationalHolidays.ts";
+import {
+    transformNationalHolidays,
+    transformEuropeYearModule,
+    transformSchoolHolidayCountries,
+} from "../utils/filterNationalHolidays.ts";
+import { hasSchoolHolidayData } from "../data/schoolHolidayCountries.ts";
 import { isDateInYearOrBoundary, filterByYear } from "../data/holidays_v2/continents/filterByYear.ts";
 import { getContinentCacheKey, getMissingContinents } from "../data/holidays_v2/continents/index.ts";
 import { Holidays } from "../Holidays.tsx";
@@ -1078,6 +1083,7 @@ describe("Cross-year boundary holidays & Europe continent cache keys", () => {
         const mockFs = {
             existsSync: (p: string) => p.endsWith("LV.ts"),
             readFileSync: () => sampleLV,
+            readdirSync: () => [],
         };
         const mockPath = {
             join: (...parts: string[]) => parts.join("/"),
@@ -1105,7 +1111,7 @@ describe("Cross-year boundary holidays & Europe continent cache keys", () => {
 describe("CountryFilter inactive state for school holidays", () => {
     it("disables countries and continents without school holiday data when showSchoolHolidays is true", async () => {
         const onToggleCountry = jest.fn();
-        render(
+        const { rerender } = render(
             <CountryFilter
                 selectedCountries={["LV"]}
                 onToggleCountry={onToggleCountry}
@@ -1113,23 +1119,148 @@ describe("CountryFilter inactive state for school holidays", () => {
                 setShowAllCountries={jest.fn()}
                 showSchoolHolidays={true}
                 setShowSchoolHolidays={jest.fn()}
+                year={2026}
             />
         );
 
-        // Germany (DE) has school holiday data
-        const germanyChip = await screen.findByText(/Germany/);
-        expect(germanyChip.closest("div")).not.toHaveAttribute("aria-disabled");
-        fireEvent.click(germanyChip.closest("div")!);
-        expect(onToggleCountry).toHaveBeenCalledWith("DE");
+        // Latvia (LV) and Belgium (BE) have school holiday data in 2026
+        const latviaChip = await screen.findByRole("button", { name: /Latvia/ });
+        expect(latviaChip).not.toHaveAttribute("aria-disabled");
+
+        const belgiumChip = await screen.findByRole("button", { name: /Belgium/ });
+        expect(belgiumChip).not.toHaveAttribute("aria-disabled");
+        fireEvent.click(belgiumChip);
+        expect(onToggleCountry).toHaveBeenCalledWith("BE");
 
         onToggleCountry.mockClear();
 
-        // United Kingdom or Norway or United States (Asia or North America continent / non-school-holiday country)
-        // Let's switch to Asia or check a country in Europe without school data like United Kingdom if present, or switch to Asia continent tag
+        // Germany (DE) has no school holiday data
+        const germanyChip = await screen.findByRole("button", { name: /Germany/ });
+        expect(germanyChip).toHaveAttribute("aria-disabled", "true");
+        fireEvent.click(germanyChip);
+        expect(onToggleCountry).not.toHaveBeenCalled();
+
+        // Asia continent tag has no school holiday data
         const asiaTag = screen.getByText(/Asia/);
         expect(asiaTag.closest("div")).toHaveAttribute("aria-disabled", "true");
         fireEvent.click(asiaTag.closest("div")!);
-        // setActiveContinent should not be called or click should be disabled
-        // In CountryFilter, click is undefined or doesn't change activeContinent
+
+        // Year-awareness: in 2028, Belgium (BE) is enabled while Latvia (LV) is disabled
+        rerender(
+            <CountryFilter
+                selectedCountries={[]}
+                onToggleCountry={onToggleCountry}
+                showAllCountries={true}
+                setShowAllCountries={jest.fn()}
+                showSchoolHolidays={true}
+                setShowSchoolHolidays={jest.fn()}
+                year={2028}
+            />
+        );
+
+        const belgium2028 = await screen.findByRole("button", { name: /Belgium/ });
+        expect(belgium2028).not.toHaveAttribute("aria-disabled");
+        fireEvent.click(belgium2028);
+        expect(onToggleCountry).toHaveBeenCalledWith("BE");
+
+        onToggleCountry.mockClear();
+
+        const latvia2028 = await screen.findByRole("button", { name: /Latvia/ });
+        expect(latvia2028).toHaveAttribute("aria-disabled", "true");
+        fireEvent.click(latvia2028);
+        expect(onToggleCountry).not.toHaveBeenCalled();
+    });
+
+    it("hasSchoolHolidayData checks per-year and all-years availability accurately", () => {
+        expect(hasSchoolHolidayData("LV")).toBe(true);
+        expect(hasSchoolHolidayData("BE")).toBe(true);
+        expect(hasSchoolHolidayData("DE")).toBe(false);
+
+        expect(hasSchoolHolidayData("LV", 2026)).toBe(true);
+        expect(hasSchoolHolidayData("LV", 2028)).toBe(false);
+        expect(hasSchoolHolidayData("BE", 2028)).toBe(true);
+        expect(hasSchoolHolidayData("BE", 2029)).toBe(true);
+        expect(hasSchoolHolidayData("BE", 2030)).toBe(false);
+        expect(hasSchoolHolidayData("DE", 2026)).toBe(false);
+    });
+
+    it("transformSchoolHolidayCountries computes year-indexed school holiday countries including cross-year spans", () => {
+        const sampleModule = [
+            "import type { CountryCode } from \"./countryNames.ts\";",
+            "",
+            "export const SCHOOL_HOLIDAY_COUNTRIES_BY_YEAR: Readonly<Record<number, readonly CountryCode[]>> = {",
+            "    2025: [\"DE\"],",
+            "};",
+            "",
+            "export function hasSchoolHolidayData(code: CountryCode): boolean { return Boolean(code); }",
+        ].join("\n");
+
+        expect(transformSchoolHolidayCountries(sampleModule, "/app/src/data/countryNames.ts", {
+            existsSync: () => false,
+            readFileSync: () => "",
+            readdirSync: () => [],
+        }, { join: (...parts) => parts.join("/") })).toBeNull();
+
+        const files: Record<string, string> = {
+            "LV.ts": [
+                "export const holidays_LV = {",
+                "    countryCode: \"LV\",",
+                "    holidays: [",
+                "        { \"date\": \"2025-12-22\", \"endDate\": \"2026-01-02\", \"type\": [\"School Holiday\"] },",
+                "        { \"date\": \"2027-01-01\", \"type\": [\"National holiday\"] }",
+                "    ]",
+                "} as const;",
+            ].join("\n"),
+            "BE.ts": [
+                "export const holidays_BE = {",
+                "    countryCode: \"BE\",",
+                "    holidays: [",
+                "        { \"date\": \"2028-07-01\", \"type\": [\"School Holiday\"] }",
+                "    ]",
+                "} as const;",
+            ].join("\n"),
+            "DE.ts": [
+                "export const holidays_DE = {",
+                "    countryCode: \"DE\",",
+                "    holidays: [",
+                "        { \"date\": \"2026-01-01\", \"type\": [\"National holiday\"] }",
+                "    ]",
+                "} as const;",
+            ].join("\n"),
+        };
+
+        const mockFs = {
+            existsSync: () => true,
+            readdirSync: () => ["index.ts", "LV.ts", "DE.ts", "BE.ts", "types.ts"],
+            readFileSync: (p: string) => {
+                const name = p.split("/").pop()!;
+                return files[name] ?? "";
+            },
+        };
+        const mockPath = {
+            join: (...parts: string[]) => parts.join("/"),
+        };
+
+        const posixResult = transformSchoolHolidayCountries(
+            sampleModule,
+            "/app/src/data/schoolHolidayCountries.ts",
+            mockFs,
+            mockPath
+        );
+        expect(posixResult).not.toBeNull();
+        expect(posixResult?.map).toBeNull();
+        expect(posixResult?.code).toContain(
+            "export const SCHOOL_HOLIDAY_COUNTRIES_BY_YEAR: Readonly<Record<number, readonly CountryCode[]>> = " +
+            JSON.stringify({ 2025: ["LV"], 2026: ["LV"], 2028: ["BE"] }) +
+            ";"
+        );
+
+        const winResult = transformSchoolHolidayCountries(
+            sampleModule,
+            "C:\\repo\\src\\data\\schoolHolidayCountries.ts",
+            mockFs,
+            mockPath
+        );
+        expect(winResult).toEqual(posixResult);
     });
 });

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Fragment } from "react";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import styles from "./CalendarGrid.module.css";
 import { CalendarDay as CalendarDayType, CalendarEvent, HolidayWithCountry, OtherEvent } from "../../types/index.ts";
@@ -54,6 +54,154 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
     const hasMultipleCountries = uniquePublicHolidays.size > 1;
     const hasAnySchoolHolidays = schoolHolidayCount > 0;
 
+    const monthMeta = Array.from({ length: 12 }, (_, month) => {
+        const daysInMonth = getDaysInMonth(currentYear, month);
+        const firstDay = new UTCDate(`${currentYear}-${String(month + 1).padStart(2, "0")}-01`);
+        const offset = convertDayToEUFormat(firstDay.getDay()) - 1; // Mon=0..Sun=6
+        return { month, daysInMonth, offset };
+    });
+    const totalRows = Math.max(...monthMeta.map((m) => m.offset + m.daysInMonth));
+
+    const renderMonthCell = (
+        { month, daysInMonth, offset }: { month: number; daysInMonth: number; offset: number },
+        rowIdx: number
+    ) => {
+        const dayNum = rowIdx - offset + 1;
+        if (dayNum < 1 || dayNum > daysInMonth) {
+            return <td key={month} className={styles.plannerEmptyCell} aria-hidden="true" />;
+        }
+
+        const dateStr = `${currentYear}-${String(month + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}` as DateString;
+        const currentDay = daysByDate.get(dateStr);
+        const date = currentDay?.date ?? new UTCDate(dateStr);
+        const isMonday = date.getDay() === DayIndexes.Monday;
+        const weekNumber = isMonday ? getISOWeekNumber(date) : null;
+
+        const dayEvents = currentDay?.events ?? [];
+        const isSchoolHoliday = (h: CalendarEvent): h is HolidayWithCountry =>
+            h.kind === "publicHoliday" && h.type?.includes("School Holiday") === true;
+        const publicHolidays = dayEvents.filter(
+            (h: CalendarEvent): h is HolidayWithCountry => h.kind === "publicHoliday" && !isSchoolHoliday(h)
+        );
+        const schoolHolidays = dayEvents.filter(isSchoolHoliday);
+        const customEvents = dayEvents.filter(
+            (h: CalendarEvent): h is OtherEvent => h.kind === "other"
+        );
+        const firstCustomRangeEvent = customEvents.find((h) => Boolean(h.isRange));
+
+        let prevDayEvents: CalendarEvent[] = [];
+        if (dayNum > 1) {
+            const prevDateStr = `${currentYear}-${String(month + 1).padStart(2, "0")}-${String(dayNum - 1).padStart(2, "0")}` as DateString;
+            prevDayEvents = daysByDate.get(prevDateStr)?.events ?? [];
+        }
+
+        const shouldShowEvent = (ev: CalendarEvent) => {
+            if (dayNum === 1) return true;
+            return !prevDayEvents.some(p => p.kind === ev.kind && p.name === ev.name && ("countryCode" in p && "countryCode" in ev ? p.countryCode === ev.countryCode : true));
+        };
+
+        const visiblePublicHolidays = publicHolidays.filter(shouldShowEvent);
+        const visibleCustomEvents = customEvents.filter((h) => !h.isRange || shouldShowEvent(h));
+        const visibleSchoolHolidays = schoolHolidays.filter(shouldShowEvent);
+
+        let cellLabel = "";
+        if (visiblePublicHolidays.length > 0) {
+            cellLabel = visiblePublicHolidays
+                .map((h) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
+                .join(", ");
+        } else if (visibleCustomEvents.length > 0) {
+            cellLabel = visibleCustomEvents
+                .map((e) => `${e.icon ? e.icon + " " : ""}${e.name}`)
+                .join(", ");
+        } else if (visibleSchoolHolidays.length > 0) {
+            cellLabel = visibleSchoolHolidays
+                .map((h) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
+                .join(", ");
+        }
+
+        const isDayClickable = dayEvents.length > 0 || isEditable;
+        const handleDaySelect = () => {
+            if (dayEvents.length > 0) {
+                setSelectedDay(date);
+            } else {
+                setDateForPopup(date);
+            }
+        };
+
+        const tooltipParts = dayEvents.map(e => e.name);
+        if (highlightLongHolidays && currentDay?.isLongHoliday && currentDay.longHolidayDetails) {
+            tooltipParts.push(getLongHolidayTooltip(currentDay.longHolidayDetails, getCountryName, format, t.calendarGrid.longHolidayTooltip, t.calendarGrid.longHolidayTooltipCustom)!);
+        }
+        const title = tooltipParts.join(", ");
+
+        const bgClass =
+            publicHolidays.length > 0
+                ? styles.plannerHoliday
+                : firstCustomRangeEvent
+                    ? styles.plannerRangeDay
+                    : customEvents.length > 0
+                        ? styles.plannerCustomEvent
+                        : schoolHolidays.length > 0
+                            ? styles.plannerSchoolHoliday
+                            : currentDay?.isWeekend || isWeekend(date.getDay())
+                                ? styles.plannerWeekend
+                                : "";
+
+        const cellClassName = [
+            styles.plannerCell,
+            bgClass,
+            dayNum === 1 && offset > 0 ? styles.plannerMonthStartCell : "",
+            currentDay?.isToday ? styles.plannerToday : "",
+            dateForPopupStr === dateStr ? styles.selectedDate : "",
+            isDayClickable ? styles.isClickable : "",
+            highlightLongHolidays && currentDay?.isLongHoliday ? styles.plannerLongHoliday : "",
+        ].filter(Boolean).join(" ");
+
+        const rangeColor = firstCustomRangeEvent?.color;
+        const cellStyle: React.CSSProperties & Record<string, string | number | undefined> = {
+            ...(rangeColor ? { "--range-color": rangeColor } : {}),
+            ...(highlightLongHolidays && currentDay?.isLongHoliday ? getLongHolidayStyle(currentDay.longHolidayColors, true) : {}),
+        };
+
+        return (
+            <td
+                key={month}
+                data-date={dateStr}
+                className={cellClassName}
+                style={Object.keys(cellStyle).length > 0 ? cellStyle : undefined}
+                title={title || undefined}
+                role={isDayClickable ? "button" : undefined}
+                tabIndex={isDayClickable ? 0 : undefined}
+                onClick={isDayClickable ? handleDaySelect : undefined}
+                onKeyDown={isDayClickable ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        handleDaySelect();
+                    }
+                } : undefined}
+            >
+                <div className={styles.plannerCellInner}>
+                    <span className={styles.plannerDayNum}>{dayNum}</span>
+                    {cellLabel && <span className={styles.plannerEventLabel}>{cellLabel}</span>}
+                    {weekNumber !== null && !cellLabel && <span className={styles.plannerWeekNum}>{weekNumber}</span>}
+                </div>
+            </td>
+        );
+    };
+
+    const renderMonthHeader = (month: number) => (
+        <th key={month} scope="col" className={styles.plannerMonthHeader}>
+            <button
+                type="button"
+                className={styles.plannerMonthBtn}
+                title={t.calendarGrid.clickToSwitchMonthView}
+                onClick={() => onModeChange("month", month)}
+            >
+                {getMonthName(month)}
+            </button>
+        </th>
+    );
+
     return (
         <>
             <style media="print">{"@page { size: A4 landscape; margin: 8mm; }"}</style>
@@ -67,152 +215,22 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                 <table className={styles.plannerTable}>
                     <thead>
                         <tr>
-                            {Array.from({ length: 12 }, (_, month) => (
-                                <th key={month} scope="col" className={styles.plannerMonthHeader}>
-                                    <button
-                                        type="button"
-                                        className={styles.plannerMonthBtn}
-                                        title={t.calendarGrid.clickToSwitchMonthView}
-                                        onClick={() => onModeChange("month", month)}
-                                    >
-                                        {getMonthName(month)}
-                                    </button>
-                                </th>
-                            ))}
+                            {Array.from({ length: 12 }, (_, month) => renderMonthHeader(month))}
                         </tr>
                     </thead>
                     <tbody>
-                        {Array.from({ length: 31 }, (_, rowIdx) => {
-                            const dayNum = rowIdx + 1;
-                            return (
-                                <tr key={dayNum}>
-                                    {Array.from({ length: 12 }, (_, month) => {
-                                        const daysInMonth = getDaysInMonth(currentYear, month);
-                                        if (dayNum > daysInMonth) {
-                                            return <td key={month} className={styles.plannerEmptyCell} aria-hidden="true" />;
-                                        }
-
-                                        const dateStr = `${currentYear}-${String(month + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}` as DateString;
-                                        const currentDay = daysByDate.get(dateStr);
-                                        const date = currentDay?.date ?? new UTCDate(dateStr);
-                                        const euDay = convertDayToEUFormat(date.getDay());
-                                        const weekdayShort = Array.from(t.dates.weekdaysShort[euDay - 1]).slice(0, 2).join("");
-                                        const isMonday = date.getDay() === DayIndexes.Monday;
-                                        const weekNumber = isMonday ? getISOWeekNumber(date) : null;
-
-                                        const dayEvents = currentDay?.events ?? [];
-                                        const isSchoolHoliday = (h: CalendarEvent): h is HolidayWithCountry =>
-                                            h.kind === "publicHoliday" && h.type?.includes("School Holiday") === true;
-                                        const publicHolidays = dayEvents.filter(
-                                            (h: CalendarEvent): h is HolidayWithCountry => h.kind === "publicHoliday" && !isSchoolHoliday(h)
-                                        );
-                                        const schoolHolidays = dayEvents.filter(isSchoolHoliday);
-                                        const customEvents = dayEvents.filter(
-                                            (h: CalendarEvent): h is OtherEvent => h.kind === "other"
-                                        );
-                                        const firstCustomRangeEvent = customEvents.find((h) => Boolean(h.isRange));
-
-                                        let prevDayEvents: CalendarEvent[] = [];
-                                        if (dayNum > 1) {
-                                            const prevDateStr = `${currentYear}-${String(month + 1).padStart(2, "0")}-${String(dayNum - 1).padStart(2, "0")}` as DateString;
-                                            prevDayEvents = daysByDate.get(prevDateStr)?.events ?? [];
-                                        }
-
-                                        const shouldShowEvent = (ev: CalendarEvent) => {
-                                            if (dayNum === 1) return true;
-                                            return !prevDayEvents.some(p => p.kind === ev.kind && p.name === ev.name && ("countryCode" in p && "countryCode" in ev ? p.countryCode === ev.countryCode : true));
-                                        };
-
-                                        const visiblePublicHolidays = publicHolidays.filter(shouldShowEvent);
-                                        const visibleCustomEvents = customEvents.filter((h) => !h.isRange || shouldShowEvent(h));
-                                        const visibleSchoolHolidays = schoolHolidays.filter(shouldShowEvent);
-
-                                        let cellLabel = "";
-                                        if (visiblePublicHolidays.length > 0) {
-                                            cellLabel = visiblePublicHolidays
-                                                .map((h) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
-                                                .join(", ");
-                                        } else if (visibleCustomEvents.length > 0) {
-                                            cellLabel = visibleCustomEvents
-                                                .map((e) => `${e.icon ? e.icon + " " : ""}${e.name}`)
-                                                .join(", ");
-                                        } else if (visibleSchoolHolidays.length > 0) {
-                                            cellLabel = visibleSchoolHolidays
-                                                .map((h) => `${hasMultipleCountries ? getFlagEmoji(h.countryCode) + " " : ""}${getLocalizedHolidayName(h.name, h.countryCode, language)}`)
-                                                .join(", ");
-                                        }
-
-                                        const isDayClickable = dayEvents.length > 0 || isEditable;
-                                        const handleDaySelect = () => {
-                                            if (dayEvents.length > 0) {
-                                                setSelectedDay(date);
-                                            } else {
-                                                setDateForPopup(date);
-                                            }
-                                        };
-
-                                        const tooltipParts = dayEvents.map(e => e.name);
-                                        if (highlightLongHolidays && currentDay?.isLongHoliday && currentDay.longHolidayDetails) {
-                                            tooltipParts.push(getLongHolidayTooltip(currentDay.longHolidayDetails, getCountryName, format, t.calendarGrid.longHolidayTooltip, t.calendarGrid.longHolidayTooltipCustom)!);
-                                        }
-                                        const title = tooltipParts.join(", ");
-
-                                        const bgClass =
-                                            publicHolidays.length > 0
-                                                ? styles.plannerHoliday
-                                                : firstCustomRangeEvent
-                                                    ? styles.plannerRangeDay
-                                                    : customEvents.length > 0
-                                                        ? styles.plannerCustomEvent
-                                                        : schoolHolidays.length > 0
-                                                            ? styles.plannerSchoolHoliday
-                                                            : currentDay?.isWeekend || isWeekend(date.getDay())
-                                                                ? styles.plannerWeekend
-                                                                : "";
-
-                                        const cellClassName = [
-                                            styles.plannerCell,
-                                            bgClass,
-                                            currentDay?.isToday ? styles.plannerToday : "",
-                                            dateForPopupStr === dateStr ? styles.selectedDate : "",
-                                            isDayClickable ? styles.isClickable : "",
-                                            highlightLongHolidays && currentDay?.isLongHoliday ? styles.plannerLongHoliday : "",
-                                        ].filter(Boolean).join(" ");
-
-                                        const rangeColor = firstCustomRangeEvent?.color;
-                                        const cellStyle: React.CSSProperties & Record<string, string | number | undefined> = {
-                                            ...(rangeColor ? { "--range-color": rangeColor } : {}),
-                                            ...(highlightLongHolidays && currentDay?.isLongHoliday ? getLongHolidayStyle(currentDay.longHolidayColors, true) : {}),
-                                        };
-
-                                        return (
-                                            <td
-                                                key={month}
-                                                className={cellClassName}
-                                                style={Object.keys(cellStyle).length > 0 ? cellStyle : undefined}
-                                                title={title || undefined}
-                                                role={isDayClickable ? "button" : undefined}
-                                                tabIndex={isDayClickable ? 0 : undefined}
-                                                onClick={isDayClickable ? handleDaySelect : undefined}
-                                                onKeyDown={isDayClickable ? (e) => {
-                                                    if (e.key === "Enter" || e.key === " ") {
-                                                        e.preventDefault();
-                                                        handleDaySelect();
-                                                    }
-                                                } : undefined}
-                                            >
-                                                <div className={styles.plannerCellInner}>
-                                                    <span className={styles.plannerDayNum}>{dayNum}</span>
-                                                    <span className={styles.plannerWeekday}>{weekdayShort}</span>
-                                                    {cellLabel && <span className={styles.plannerEventLabel}>{cellLabel}</span>}
-                                                    {weekNumber !== null && !cellLabel && <span className={styles.plannerWeekNum}>{weekNumber}</span>}
-                                                </div>
-                                            </td>
-                                        );
-                                    })}
+                        {Array.from({ length: totalRows }, (_, rowIdx) => (
+                            <Fragment key={rowIdx}>
+                                <tr>
+                                    {monthMeta.map((meta) => renderMonthCell(meta, rowIdx))}
                                 </tr>
-                            );
-                        })}
+                                {rowIdx % 7 === 6 && rowIdx < totalRows - 1 && (
+                                    <tr className={styles.plannerWeekGapRow} aria-hidden="true">
+                                        <td colSpan={12} className={styles.plannerWeekGapCell} />
+                                    </tr>
+                                )}
+                            </Fragment>
+                        ))}
                     </tbody>
                 </table>
             </div>

@@ -920,35 +920,6 @@ dialog.popup .closeBtn:focus-visible {
   outline-offset: -2px;
 }
 
-.plannerWeekdayCol {
-  inline-size: 28px;
-}
-
-.plannerWeekdayCorner {
-  background: var(--grid-header-bg);
-  color: var(--grid-header-text);
-  border-inline-end: 1px solid var(--day-border);
-  border-block-end: 1px solid var(--day-border);
-  padding: 0;
-}
-
-.plannerWeekdayAxisCell {
-  background: color-mix(in srgb, var(--grid-bg) 55%, var(--day-cell-bg));
-  color: var(--text-main);
-  font-size: 0.64rem;
-  font-weight: 700;
-  text-align: center;
-  padding: 1px 2px;
-  border-inline-end: 1px solid var(--day-border);
-  border-block-end: 1px solid var(--day-border);
-  vertical-align: middle;
-  user-select: none;
-}
-
-.plannerWeekdayAxisMiddle {
-  border-inline-start: 1px solid var(--day-border);
-}
-
 .plannerCell,
 .plannerEmptyCell {
   padding: 1px 2px;
@@ -964,7 +935,6 @@ dialog.popup .closeBtn:focus-visible {
   border-inline-end: none;
 }
 
-.plannerWeekGapRow + tr th,
 .plannerWeekGapRow + tr td {
   border-block-start: 1px solid var(--day-border);
 }
@@ -977,7 +947,21 @@ dialog.popup .closeBtn:focus-visible {
 }
 
 .plannerEmptyCell {
-  background: color-mix(in srgb, var(--grid-bg) 75%, var(--day-cell-bg));
+  background: var(--container-bg);
+  border-block-end-color: transparent;
+  border-inline-end-color: transparent;
+}
+
+.plannerWeekGapRow + tr td.plannerEmptyCell {
+  border-block-start-color: transparent;
+}
+
+.plannerEmptyCell + .plannerCell {
+  box-shadow: inset 1px 0 0 var(--day-border);
+}
+
+.plannerMonthStartCell {
+  border-block-start: 1px solid var(--day-border);
 }
 
 .plannerCellInner {
