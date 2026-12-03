@@ -47,8 +47,14 @@
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
+    --country-col-width: 130px;
     --day-col-width: 28px;
     --row-height: 36px;
+}
+
+.matrixTable.withRowSummary {
+    --country-col-width: 175px;
+    --row-height: 44px;
 }
 
 .matrixTable.showDescriptions {
@@ -65,9 +71,10 @@
     position: sticky;
     left: 0;
     z-index: 5;
-    width: 130px;
-    min-width: 130px;
-    max-width: 130px;
+    box-sizing: border-box;
+    width: var(--country-col-width);
+    min-width: var(--country-col-width);
+    max-width: var(--country-col-width);
     text-align: left;
     padding: 4px 6px;
     font-size: 0.76rem;
@@ -133,9 +140,9 @@
     position: sticky;
     left: 0;
     z-index: 4;
-    width: 130px;
-    min-width: 130px;
-    max-width: 130px;
+    width: var(--country-col-width);
+    min-width: var(--country-col-width);
+    max-width: var(--country-col-width);
     text-align: left;
     padding: 3px 6px;
     font-size: 0.78rem;
@@ -148,10 +155,31 @@
     overflow: hidden;
     text-overflow: ellipsis;
     display: flex;
-    align-items: center;
-    gap: 4px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1px;
     box-sizing: border-box;
     height: var(--row-height, 36px);
+}
+
+.countryHeaderMain {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+}
+
+.countrySummaryHint {
+    font-size: 0.62rem;
+    font-weight: 500;
+    opacity: 0.78;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    line-height: 1.15;
 }
 
 .countryFlag {

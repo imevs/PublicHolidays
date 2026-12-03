@@ -144,20 +144,21 @@ export function transformEuropeYearModule(
     };
 }
 
-/**
- * Computes a sorted map of year -> sorted country codes that have at least one "School Holiday" entry.
- */
-export function computeSchoolHolidayCountriesByYear(
+interface SchoolHolidayEntry {
+    date: string;
+    endDate?: string;
+}
+
+function forEachSchoolHolidayEntry(
     fsModule: FsLike,
-    pathModule: PathLike
-): Record<number, string[]> {
+    pathModule: PathLike,
+    callback: (countryCode: string, entry: SchoolHolidayEntry) => void,
+): void {
     const holidaysDir = pathModule.join(process.cwd(), "src/data/holidays_v2");
     const files = fsModule
         .readdirSync(holidaysDir)
         .filter((file) => COUNTRY_CODE_TS_FILE_RE.test(file))
         .sort();
-
-    const byYearMap = new Map<number, Set<string>>();
 
     for (const file of files) {
         const countryCode = file.slice(0, 2);
@@ -190,29 +191,44 @@ export function computeSchoolHolidayCountriesByYear(
             ) {
                 continue;
             }
-
-            const startYear = Number(h.date.slice(0, 4));
-            const endYear =
-                typeof h.endDate === "string" ? Number(h.endDate.slice(0, 4)) : startYear;
-
-            if (
-                !Number.isInteger(startYear) ||
-                !Number.isInteger(endYear) ||
-                startYear <= 0
-            ) {
-                continue;
-            }
-
-            for (let y = startYear; y <= endYear; y++) {
-                let set = byYearMap.get(y);
-                if (!set) {
-                    set = new Set<string>();
-                    byYearMap.set(y, set);
-                }
-                set.add(countryCode);
-            }
+            callback(countryCode, {
+                date: h.date,
+                endDate: typeof h.endDate === "string" ? h.endDate : undefined,
+            });
         }
     }
+}
+
+/**
+ * Computes a sorted map of year -> sorted country codes that have at least one "School Holiday" entry.
+ */
+export function computeSchoolHolidayCountriesByYear(
+    fsModule: FsLike,
+    pathModule: PathLike
+): Record<number, string[]> {
+    const byYearMap = new Map<number, Set<string>>();
+
+    forEachSchoolHolidayEntry(fsModule, pathModule, (countryCode, h) => {
+        const startYear = Number(h.date.slice(0, 4));
+        const endYear = h.endDate !== undefined ? Number(h.endDate.slice(0, 4)) : startYear;
+
+        if (
+            !Number.isInteger(startYear) ||
+            !Number.isInteger(endYear) ||
+            startYear <= 0
+        ) {
+            return;
+        }
+
+        for (let y = startYear; y <= endYear; y++) {
+            let set = byYearMap.get(y);
+            if (!set) {
+                set = new Set<string>();
+                byYearMap.set(y, set);
+            }
+            set.add(countryCode);
+        }
+    });
 
     const result: Record<number, string[]> = {};
     const sortedYears = Array.from(byYearMap.keys()).sort((a, b) => a - b);
@@ -245,11 +261,9 @@ export function transformSchoolHolidayCountries(
     const byYear = computeSchoolHolidayCountriesByYear(fsModule, pathModule);
     const start = match.index + match[1].length;
     const end = start + match[2].length;
-    const transformedCode =
-        code.slice(0, start) + JSON.stringify(byYear) + code.slice(end);
 
     return {
-        code: transformedCode,
+        code: code.slice(0, start) + JSON.stringify(byYear) + code.slice(end),
         map: null,
     };
 }
