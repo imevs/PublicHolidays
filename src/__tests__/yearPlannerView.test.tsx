@@ -10,7 +10,7 @@ import CalendarGrid from "../components/CalendarGrid/CalendarGrid.tsx";
 import { ActionButtons } from "../components/EventsList/EventsListActionButtons.tsx";
 import { LanguageProvider } from "../i18n/LanguageContext.tsx";
 import { MemoryRouter } from "react-router";
-import { UTCDate } from "../utils/UTCDate.ts";
+import { UTCDate, DateString } from "../utils/UTCDate.ts";
 import { getISOWeekNumber } from "../utils/dateUtils.ts";
 import type { CalendarDay } from "../types/index.ts";
 
@@ -44,7 +44,7 @@ describe("YearPlannerView & ISO Week", () => {
         expect(getISOWeekNumber(new UTCDate("2027-12-27"))).toBe(52);
     });
 
-    it("YearPlannerView renders 12 month headers and 31 body rows", () => {
+    it("YearPlannerView renders 12 month headers and weekday-aligned body rows", () => {
         const currentDate = new UTCDate("2027-01-01");
         render(
             <LanguageProvider>
@@ -66,7 +66,53 @@ describe("YearPlannerView & ISO Week", () => {
         expect(headers.length).toBe(12);
 
         const rows = screen.getAllByRole("row");
-        expect(rows.length).toBe(32);
+        // For 2027, August starts on Sunday (offset=6) with 31 days => 6 + 31 = 37 body rows + 1 header row = 38 rows
+        expect(rows.length).toBe(38);
+    });
+
+    it("aligns all 12 months to the weekly grid with Mondays in matching rows", () => {
+        const currentDate = new UTCDate("2027-01-01");
+        const { container } = render(
+            <LanguageProvider>
+                <YearPlannerView
+                    shouldAnimate={false}
+                    selectedDays={[]}
+                    onModeChange={() => {}}
+                    currentDate={currentDate}
+                    dateForPopup={null}
+                    setDateForPopup={() => {}}
+                    isEditable={false}
+                    setSelectedDay={() => {}}
+                    countryData={{}}
+                />
+            </LanguageProvider>
+        );
+
+        const bodyRows = Array.from(container.querySelectorAll("tbody tr:not([aria-hidden='true'])"));
+        expect(bodyRows.length).toBe(37);
+
+        // Jan 1, 2027 is Friday (rowIdx = 4), so rows 0..3 in January column (col 0) must be empty
+        for (let rowIdx = 0; rowIdx < 4; rowIdx++) {
+            const janCell = bodyRows[rowIdx].querySelectorAll("td:not([data-weekday-axis])")[0];
+            expect(janCell.getAttribute("aria-hidden")).toBe("true");
+        }
+        const jan1Cell = bodyRows[4].querySelectorAll("td:not([data-weekday-axis])")[0];
+        expect(jan1Cell.getAttribute("data-date")).toBe("2027-01-01");
+        expect(bodyRows[4].querySelector("[data-weekday-axis='left']")?.textContent).toBe("Fr");
+        expect(bodyRows[4].querySelector("[data-weekday-axis='middle']")?.textContent).toBe("Fr");
+
+        // Every Monday row (rowIdx % 7 === 0) shows "Mo" in both weekday axis cells and all day cells in that row are Mondays
+        for (const rowIdx of [0, 7, 14, 21, 28, 35]) {
+            const row = bodyRows[rowIdx];
+            expect(row.querySelector("[data-weekday-axis='left']")?.textContent).toBe("Mo");
+            expect(row.querySelector("[data-weekday-axis='middle']")?.textContent).toBe("Mo");
+            const dateCells = Array.from(row.querySelectorAll("td[data-date]"));
+            expect(dateCells.length).toBeGreaterThan(0);
+            for (const cell of dateCells) {
+                const dateStr = cell.getAttribute("data-date") as DateString;
+                expect(new UTCDate(dateStr).getDay()).toBe(1);
+            }
+        }
     });
 
     it("non-existent dates render empty cells with aria-hidden", () => {
@@ -418,21 +464,33 @@ describe("YearPlannerView & ISO Week", () => {
             </LanguageProvider>
         );
 
-        const dayCells = Array.from(container.querySelectorAll("tbody td:not([aria-hidden='true'])"));
+        const dayCells = Array.from(container.querySelectorAll("td[data-date]"));
         expect(dayCells.length).toBe(365);
 
-        const weekdayLabels = dayCells.map((cell) => {
-            const spans = cell.querySelectorAll("span");
-            return spans[1]?.textContent ?? "";
-        });
+        for (const cell of dayCells) {
+            const text = cell.textContent ?? "";
+            expect(text).not.toContain("Mo");
+            expect(text).not.toContain("Tu");
+            expect(text).not.toContain("Fr");
+            expect(text).not.toContain("Mon");
+            expect(text).not.toContain("Fri");
+        }
 
-        weekdayLabels.forEach((label) => {
-            expect(Array.from(label).length).toBe(2);
-        });
-        expect(weekdayLabels).toContain("Fr");
-        expect(weekdayLabels).toContain("Mo");
-        expect(weekdayLabels).not.toContain("Fri");
-        expect(weekdayLabels).not.toContain("Mon");
+        const leftAxisCells = Array.from(container.querySelectorAll("[data-weekday-axis='left']"));
+        const middleAxisCells = Array.from(container.querySelectorAll("[data-weekday-axis='middle']"));
+        expect(leftAxisCells.length).toBe(37);
+        expect(middleAxisCells.length).toBe(37);
+
+        for (const axisCells of [leftAxisCells, middleAxisCells]) {
+            const labels = axisCells.map((cell) => cell.textContent ?? "");
+            labels.forEach((label) => {
+                expect(Array.from(label).length).toBe(2);
+            });
+            expect(labels).toContain("Fr");
+            expect(labels).toContain("Mo");
+            expect(labels).not.toContain("Fri");
+            expect(labels).not.toContain("Mon");
+        }
     });
 
     it("omits week number on a Monday with a holiday label while showing it on a Monday without one", () => {
@@ -468,16 +526,23 @@ describe("YearPlannerView & ISO Week", () => {
             </LanguageProvider>
         );
 
-        const bodyRows = container.querySelectorAll("tbody tr");
-        // 2027-03-29: day 29 (row index 28), March (col index 2)
-        const easterMondayCell = bodyRows[28]?.querySelectorAll("td")[2] as HTMLElement;
-        expect(easterMondayCell).toBeDefined();
+        const bodyRows = Array.from(container.querySelectorAll("tbody tr:not([aria-hidden='true'])"));
+
+        // 2027-03-29: March 1 2027 is Monday (offset 0), so March 29 is at row index 28 (Monday row)
+        const easterMondayCell = container.querySelector("td[data-date=\"2027-03-29\"]") as HTMLElement;
+        expect(easterMondayCell).not.toBeNull();
+        const easterMondayRowIdx = bodyRows.indexOf(easterMondayCell.closest("tr") as HTMLTableRowElement);
+        expect(easterMondayRowIdx).toBe(28);
+        expect(easterMondayRowIdx % 7).toBe(0);
         expect(easterMondayCell.textContent).toContain("Easter Monday");
         expect(within(easterMondayCell).queryByText("13")).toBeNull();
 
-        // 2027-01-04: day 4 (row index 3), January (col index 0)
-        const jan4MondayCell = bodyRows[3]?.querySelectorAll("td")[0] as HTMLElement;
-        expect(jan4MondayCell).toBeDefined();
+        // 2027-01-04: Jan 1 2027 is Friday (offset 4), so Jan 4 is at row index 7 (Monday row)
+        const jan4MondayCell = container.querySelector("td[data-date=\"2027-01-04\"]") as HTMLElement;
+        expect(jan4MondayCell).not.toBeNull();
+        const jan4RowIdx = bodyRows.indexOf(jan4MondayCell.closest("tr") as HTMLTableRowElement);
+        expect(jan4RowIdx).toBe(7);
+        expect(jan4RowIdx % 7).toBe(0);
         expect(within(jan4MondayCell).getByText("1")).toBeDefined();
     });
 });

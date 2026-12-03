@@ -17,6 +17,7 @@ export interface CountryFilterProps {
     setHighlightLongHolidays?: (highlight: boolean) => void;
     showSchoolHolidays?: boolean;
     setShowSchoolHolidays?: (show: boolean) => void;
+    year?: number;
 }
 
 const CountryFilter: React.FC<CountryFilterProps> = ({
@@ -28,6 +29,7 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
     setHighlightLongHolidays,
     showSchoolHolidays,
     setShowSchoolHolidays,
+    year,
 }) => {
     const { t, getCountryName, getContinentName } = useTranslation();
     const [showTimezones, setShowTimezones] = useState(false);
@@ -114,7 +116,7 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
                                 const countryName = countryNames[code];
                                 if (!countryName) return null;
                                 const isSelected = selectedCountries.includes(code);
-                                const noSchoolData = Boolean(showSchoolHolidays) && !hasSchoolHolidayData(code);
+                                const noSchoolData = Boolean(showSchoolHolidays) && !hasSchoolHolidayData(code, year);
                                 const isDisabled = noSchoolData && !isSelected;
                                 return (
                                     <div
@@ -141,7 +143,7 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
                         {CONTINENTS.map((cont) => {
                             if (cont.id === activeContinent) return null;
                             const selectedCount = cont.countries.filter((c) => selectedCountries.includes(c)).length;
-                            const isContinentDisabled = Boolean(showSchoolHolidays) && !cont.countries.some(hasSchoolHolidayData);
+                            const isContinentDisabled = Boolean(showSchoolHolidays) && !cont.countries.some((c) => hasSchoolHolidayData(c, year));
                             return (
                                 <div
                                     key={cont.id}
@@ -166,7 +168,7 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
                     (Object.entries(countryNames) as [CountryCode, CountryName][])
                         .filter(([code]) => selectedCountries.includes(code))
                         .map(([code, countryName]) => {
-                            const noSchoolData = Boolean(showSchoolHolidays) && !hasSchoolHolidayData(code);
+                            const noSchoolData = Boolean(showSchoolHolidays) && !hasSchoolHolidayData(code, year);
                             return (
                                 <div
                                     key={code}

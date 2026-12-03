@@ -111,6 +111,7 @@ export const Holidays: React.FC = () => {
                     setHighlightLongHolidays={setHighlightLongHolidays}
                     showSchoolHolidays={showSchoolHolidays}
                     setShowSchoolHolidays={setShowSchoolHolidays}
+                    year={year}
                 />}
             />
             <ActionButtons
