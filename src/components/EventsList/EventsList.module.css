@@ -61,7 +61,8 @@
 }
 
 .dateEventsInline {
-    display: flex;
+    display: inline-flex;
+    width: 100%;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 8px;

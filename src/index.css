@@ -1852,6 +1852,7 @@ a:hover {
   }
 
   [class*="dateEvents"] {
+    -webkit-column-break-inside: avoid;
     break-inside: avoid;
     page-break-inside: avoid;
     font-size: 0.75rem !important;
