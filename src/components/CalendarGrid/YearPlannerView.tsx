@@ -184,12 +184,21 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                     }
                 } : undefined}
             >
-                <div className={cellLabel ? styles.plannerCellWithLabel : styles.plannerCellInner}>
-                    <span className={styles.plannerDayNum}>{dayNum}</span>
-                    {alignByTop && <span className={styles.plannerWeekday}>{weekdayShort}</span>}
-                    {cellLabel && <span className={styles.plannerEventLabel}>{cellLabel}</span>}
-                    {weekNumber !== null && !cellLabel && <span className={styles.plannerWeekNum}>{weekNumber}</span>}
-                </div>
+                {cellLabel ? (
+                    <div className={styles.plannerCellCenter}>
+                        <div className={styles.plannerCellWithLabel}>
+                            <span className={styles.plannerDayNum}>{dayNum}</span>
+                            {alignByTop && <span className={styles.plannerWeekday}>{weekdayShort}</span>}
+                            <span className={styles.plannerEventLabel}>{cellLabel}</span>
+                        </div>
+                    </div>
+                ) : (
+                    <div className={styles.plannerCellInner}>
+                        <span className={styles.plannerDayNum}>{dayNum}</span>
+                        {alignByTop && <span className={styles.plannerWeekday}>{weekdayShort}</span>}
+                        {weekNumber !== null && <span className={styles.plannerWeekNum}>{weekNumber}</span>}
+                    </div>
+                )}
             </td>
         );
     };
@@ -227,7 +236,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                 aria-label={format(t.calendarGrid.plannerRegionAria, { year: currentYear })}
                 className={styles.plannerWrapper}
             >
-                <table className={styles.plannerTable}>
+                <table className={styles.plannerTable} data-align-by-top={alignByTop ? "true" : undefined}>
                     <thead>
                         <tr>
                             {Array.from({ length: 12 }, (_, month) => renderMonthHeader(month))}
