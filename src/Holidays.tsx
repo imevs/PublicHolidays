@@ -142,6 +142,7 @@ export const Holidays: React.FC = () => {
                     currentDate={currentDate}
                     mode={mode}
                     countryData={countryData}
+                    selectedCountriesCount={selectedCountries.length}
                 />
             </div>
         </AppLayout>

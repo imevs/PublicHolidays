@@ -150,6 +150,7 @@ export const ru = {
         showSingleDayHolidayNames: "Показывать названия однодневных праздников",
         schoolHolidaysCount: "Школьные каникулы: {days}д",
         extraDaysOffCount: "Доп. выходные: {days}д",
+        alignByTop: "Выровнять по верху",
     },
     actionButtons: {
         plannerShort: "Планер",

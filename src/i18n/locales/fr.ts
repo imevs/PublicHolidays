@@ -150,6 +150,7 @@ export const fr = {
         showSingleDayHolidayNames: "Afficher les noms des jours fériés d'un jour",
         schoolHolidaysCount: "Vacances scolaires : {days}j",
         extraDaysOffCount: "Jours fériés ouvrés : {days}j",
+        alignByTop: "Aligner en haut",
     },
     actionButtons: {
         plannerShort: "Planning",

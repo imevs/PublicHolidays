@@ -1,4 +1,4 @@
-import { CalendarDay as CalendarDayType, CalendarMode } from "../../types/index.ts";
+import { CalendarDay as CalendarDayType, CalendarMode, HolidayWithCountry } from "../../types/index.ts";
 import { formatDateToReadable } from "../../utils/dateUtils.ts";
 
 import styles from "./EventsList.module.css";
@@ -14,6 +14,7 @@ export type EventsListProps = {
     currentDate: UTCDate;
     mode: CalendarMode;
     countryData: Record<string, Description>;
+    selectedCountriesCount?: number;
 }
 
 export function EventsList({
@@ -21,6 +22,7 @@ export function EventsList({
     currentDate,
     mode,
     countryData,
+    selectedCountriesCount,
 }: EventsListProps) {
     const { intlLocale, getCountryName, language } = useTranslation();
     const seenRanges = new Set<string>();
@@ -42,25 +44,52 @@ export function EventsList({
         })
         .filter(day => day.events.length > 0);
 
+    const publicHolidays = filteredDays.flatMap(d =>
+        d.events.filter((e): e is HolidayWithCountry => e.kind === "publicHoliday")
+    );
+    const uniqueCountryCodes = new Set(publicHolidays.map(h => h.countryCode));
+    const isSingleCountry =
+        (selectedCountriesCount !== undefined ? selectedCountriesCount === 1 : uniqueCountryCodes.size === 1)
+        && uniqueCountryCodes.size === 1;
+    const singleCountrySample = isSingleCountry ? publicHolidays[0] : null;
+    const eventClassName = isSingleCountry ? styles.eventsCompact : styles.events;
+
     return <div className={styles.eventsList}>
-        <div className={styles.eventsWrapper}>
+        {singleCountrySample && (
+            <div className={styles.singleCountryHeader} data-single-country-header="true">
+                <span>{getFlagEmoji(singleCountrySample.countryCode)}&nbsp;</span>
+                <strong>{getCountryName(singleCountrySample.countryCode, singleCountrySample.country)}</strong>
+            </div>
+        )}
+        <div className={[styles.eventsWrapper, isSingleCountry ? styles.eventsWrapperCompact : ""].filter(Boolean).join(" ")}>
             {filteredDays
                 .map(date => (
-                    <div className={styles.dateEvents} key={date.date.valueOf()}>
-                        <div className={styles.eventsDate}>
+                    <div
+                        className={[
+                            styles.dateEvents,
+                            isSingleCountry ? styles.dateEventsCompact : "",
+                            isSingleCountry && date.events.length === 1 ? styles.dateEventsInline : "",
+                        ].filter(Boolean).join(" ")}
+                        key={date.date.valueOf()}
+                    >
+                        <div className={[styles.eventsDate, isSingleCountry ? styles.eventsDateCompact : ""].filter(Boolean).join(" ")}>
                             <b>{formatDateToReadable(date.date, intlLocale)}</b>
                         </div>
                         {date.events.map(event => (
                             event.kind === "publicHoliday"
-                                ? <div className={styles.events} key={event.name + event.countryCode + (event.rangeStart ?? event.date)}>
-                                    <span>{getFlagEmoji(event.countryCode)}&nbsp;</span>
-                                    <strong>{getCountryName(event.countryCode, event.country)}&nbsp;</strong>
+                                ? <div className={eventClassName} key={event.name + event.countryCode + (event.rangeStart ?? event.date)}>
+                                    {!isSingleCountry && (
+                                        <>
+                                            <span>{getFlagEmoji(event.countryCode)}&nbsp;</span>
+                                            <strong>{getCountryName(event.countryCode, event.country)}&nbsp;</strong>
+                                        </>
+                                    )}
                                     <a target="_blank" href={getLink(event.date, event.country, event.name, countryData)}>{getLocalizedHolidayName(event.name, event.countryCode, language)}</a>
                                     {event.isRange && event.rangeStart && event.endDate && (
                                         <span> ({event.rangeStart} → {event.endDate})</span>
                                     )}
                                 </div>
-                                : <div className={styles.events} key={event.name + (event.rangeStart ?? event.date)}>
+                                : <div className={eventClassName} key={event.name + (event.rangeStart ?? event.date)}>
                                     {event.icon} {event.name}
                                     {event.isRange && event.rangeStart && event.endDate && (
                                         <span> ({event.rangeStart} → {event.endDate})</span>

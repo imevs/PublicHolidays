@@ -113,7 +113,7 @@ describe("i18n dictionaries and helpers", () => {
     });
 });
 
-import { getLocalizedHolidayName } from "../i18n/holidayNames.ts";
+import { getLocalizedHolidayName, SCHOOL_HOLIDAY_NAMES } from "../i18n/holidayNames.ts";
 
 describe("Holiday Name Localization", () => {
     test("getLocalizedHolidayName translates correctly for supported country/language pairs", () => {
@@ -127,5 +127,54 @@ describe("Holiday Name Localization", () => {
     test("getLocalizedHolidayName returns English name when non-matching language is active", () => {
         expect(getLocalizedHolidayName("New Year's Day", "LV", "de")).toBe("New Year's Day");
         expect(getLocalizedHolidayName("New Year's Day", "LV", "en" as unknown as Language)).toBe("New Year's Day");
+    });
+
+    test("getLocalizedHolidayName translates school holidays only when language matches country's native language", () => {
+        expect(getLocalizedHolidayName("Summer Holidays", "LV", "lv")).toBe("Vasaras brīvlaiks");
+        expect(getLocalizedHolidayName("Summer holidays", "LV", "lv")).toBe("Vasaras brīvlaiks");
+        expect(getLocalizedHolidayName("Summer Holidays", "DE", "de")).toBe("Sommerferien");
+        expect(getLocalizedHolidayName("Summer holidays", "DE", "de")).toBe("Sommerferien");
+        expect(getLocalizedHolidayName("Summer Holidays", "FR", "fr")).toBe("Vacances d'été");
+        expect(getLocalizedHolidayName("Summer holidays", "FR", "fr")).toBe("Vacances d'été");
+        expect(getLocalizedHolidayName("Summer Holidays", "ES", "es")).toBe("Vacaciones de verano");
+        expect(getLocalizedHolidayName("Summer holidays", "ES", "es")).toBe("Vacaciones de verano");
+        expect(getLocalizedHolidayName("Summer Holidays", "RU", "ru")).toBe("Летние каникулы");
+        expect(getLocalizedHolidayName("Summer holidays", "RU", "ru")).toBe("Летние каникулы");
+        expect(getLocalizedHolidayName("Summer Holidays", "LV", "en")).toBe("Summer Holidays");
+    });
+
+    test("getLocalizedHolidayName returns original school holiday title for non-matching country/language pairs", () => {
+        expect(getLocalizedHolidayName("Summer Holidays", "EE", "lv")).toBe("Summer Holidays");
+        expect(getLocalizedHolidayName("Summer holidays", "EE", "lv")).toBe("Summer holidays");
+        expect(getLocalizedHolidayName("Autumn Holidays", "LV", "de")).toBe("Autumn Holidays");
+        expect(getLocalizedHolidayName("Autumn Holidays", "DE", "fr")).toBe("Autumn Holidays");
+        expect(getLocalizedHolidayName("Autumn Holidays", "EE", "es")).toBe("Autumn Holidays");
+        expect(getLocalizedHolidayName("Autumn Holidays", "EE", "ru")).toBe("Autumn Holidays");
+    });
+
+    test("SCHOOL_HOLIDAY_NAMES has non-empty lowercase-keyed entries for lv, de, fr, es, ru and translates only matching country/language pairs", () => {
+        const schoolLangs: LanguageCode[] = ["lv", "de", "fr", "es", "ru"];
+        for (const lang of schoolLangs) {
+            const dict = SCHOOL_HOLIDAY_NAMES[lang];
+            expect(dict).toBeDefined();
+            const keys = Object.keys(dict ?? {});
+            expect(keys.length).toBeGreaterThan(0);
+            for (const key of keys) {
+                expect(key).toBe(key.toLowerCase());
+                expect((dict?.[key] ?? "").trim().length).toBeGreaterThan(0);
+            }
+        }
+
+        expect(getLocalizedHolidayName("Autumn holidays", "LV", "lv")).toBe("Rudens brīvlaiks");
+        expect(getLocalizedHolidayName("Autumn holidays", "DE", "de")).toBe("Herbstferien");
+        expect(getLocalizedHolidayName("All Saints Holidays", "FR", "fr")).toBe("Vacances de la Toussaint");
+        expect(getLocalizedHolidayName("Easter holidays", "ES", "es")).toBe("Vacaciones de Semana Santa");
+        expect(getLocalizedHolidayName("Winter holidays", "RU", "ru")).toBe("Зимние каникулы");
+
+        expect(getLocalizedHolidayName("Autumn holidays", "LV", "de")).toBe("Autumn holidays");
+        expect(getLocalizedHolidayName("Autumn holidays", "DE", "fr")).toBe("Autumn holidays");
+        expect(getLocalizedHolidayName("All Saints Holidays", "FR", "es")).toBe("All Saints Holidays");
+        expect(getLocalizedHolidayName("Easter holidays", "ES", "ru")).toBe("Easter holidays");
+        expect(getLocalizedHolidayName("Winter holidays", "RU", "lv")).toBe("Winter holidays");
     });
 });

@@ -150,6 +150,7 @@ export const lv = {
         showSingleDayHolidayNames: "Rādīt vienas dienas svētku nosaukumus",
         schoolHolidaysCount: "Skolēnu brīvlaiks: {days}d",
         extraDaysOffCount: "Papildu brīvdienas: {days}d",
+        alignByTop: "Līdzināt augšpusē",
     },
     actionButtons: {
         plannerShort: "Plānotājs",

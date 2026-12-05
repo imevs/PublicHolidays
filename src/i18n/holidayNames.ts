@@ -159,6 +159,53 @@ export const NATIVE_HOLIDAY_NAMES: Partial<Record<Language, Record<string, strin
     },
 };
 
+export const SCHOOL_HOLIDAY_NAMES: Partial<Record<Language, Record<string, string>>> = {
+    lv: {
+        "autumn holidays": "Rudens brīvlaiks",
+        "spring holidays": "Pavasara brīvlaiks",
+        "summer holidays": "Vasaras brīvlaiks",
+        "winter holidays": "Ziemas brīvlaiks",
+    },
+    de: {
+        "autumn holidays": "Herbstferien",
+        "christmas holidays": "Weihnachtsferien",
+        "no lessons": "Unterrichtsfrei",
+        "sport holidays": "Sportferien",
+        "spring holidays": "Frühlingsferien",
+        "summer holidays": "Sommerferien",
+    },
+    fr: {
+        "all saints day holidays": "Vacances de la Toussaint",
+        "all saints holidays": "Vacances de la Toussaint",
+        "carnival holidays": "Vacances de Carnaval",
+        "christmas holidays": "Vacances de Noël",
+        "easter holidays": "Vacances de Pâques",
+        "grand prix and whit monday": "Grand Prix et lundi de Pentecôte",
+        "pentecost holidays": "Vacances de Pentecôte",
+        "spring holidays": "Vacances de printemps",
+        "spring half-term-holidays": "Vacances de printemps",
+        "start of summer holidays": "Début des vacances d'été",
+        "summer holidays": "Vacances d'été",
+        "winter holidays": "Vacances d'hiver",
+        "winter half-term-holidays": "Vacances d'hiver",
+    },
+    es: {
+        "all saints holidays": "Vacaciones de Todos los Santos",
+        "carnival holidays": "Vacaciones de Carnaval",
+        "christmas holidays": "Vacaciones de Navidad",
+        "easter holidays": "Vacaciones de Semana Santa",
+        "pentecost holidays": "Vacaciones de Pentecostés",
+        "summer holidays": "Vacaciones de verano",
+    },
+    ru: {
+        "autumn holidays": "Осенние каникулы",
+        "christmas holidays": "Рождественские каникулы",
+        "spring holidays": "Весенние каникулы",
+        "summer holidays": "Летние каникулы",
+        "winter holidays": "Зимние каникулы",
+    },
+};
+
 export function getLocalizedHolidayName(
     name: string,
     countryCode: CountryCode,
@@ -169,6 +216,11 @@ export function getLocalizedHolidayName(
         const dict = NATIVE_HOLIDAY_NAMES[nativeLang];
         if (dict && dict[name]) {
             return dict[name];
+        }
+        const schoolDict = SCHOOL_HOLIDAY_NAMES[nativeLang];
+        const schoolMatch = schoolDict?.[name.toLowerCase()];
+        if (schoolMatch) {
+            return schoolMatch;
         }
     }
     return name;

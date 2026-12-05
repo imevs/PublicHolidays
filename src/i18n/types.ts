@@ -114,6 +114,7 @@ export interface TranslationDictionary {
         showSingleDayHolidayNames: string;
         schoolHolidaysCount: string;
         extraDaysOffCount: string;
+        alignByTop: string;
     };
     actionButtons: {
         plannerShort: string;
