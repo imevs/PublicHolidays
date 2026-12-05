@@ -528,4 +528,53 @@ describe("YearPlannerView & ISO Week", () => {
         expect(jan4RowIdx % 7).toBe(0);
         expect(within(jan4MondayCell).getByText("1")).toBeDefined();
     });
+
+    it("Align by top checkbox switches to 31 top-aligned rows with 2-letter weekday abbreviations and no week gaps", () => {
+        const currentDate = new UTCDate("2027-01-01");
+        const { container } = render(
+            <LanguageProvider>
+                <YearPlannerView
+                    shouldAnimate={false}
+                    selectedDays={[]}
+                    onModeChange={() => {}}
+                    currentDate={currentDate}
+                    dateForPopup={null}
+                    setDateForPopup={() => {}}
+                    isEditable={false}
+                    setSelectedDay={() => {}}
+                    countryData={{}}
+                />
+            </LanguageProvider>
+        );
+
+        const checkbox = screen.getByRole("checkbox", { name: /Align by top/i }) as HTMLInputElement;
+        expect(checkbox.checked).toBe(false);
+        expect(container.querySelectorAll("tbody tr:not([aria-hidden='true'])").length).toBe(37);
+        expect(container.querySelectorAll("tbody tr[aria-hidden='true']").length).toBeGreaterThan(0);
+
+        fireEvent.click(checkbox);
+        expect(checkbox.checked).toBe(true);
+
+        const bodyRows = Array.from(container.querySelectorAll("tbody tr:not([aria-hidden='true'])"));
+        expect(bodyRows.length).toBe(31);
+        expect(screen.getAllByRole("row").length).toBe(32);
+        expect(container.querySelectorAll("tbody tr[aria-hidden='true']").length).toBe(0);
+
+        const jan1Cell = container.querySelector("td[data-date=\"2027-01-01\"]") as HTMLElement;
+        expect(jan1Cell).not.toBeNull();
+        expect(jan1Cell.closest("tr")).toBe(bodyRows[0]);
+        expect(jan1Cell.textContent).toContain("Fr");
+
+        const jan4Cell = container.querySelector("td[data-date=\"2027-01-04\"]") as HTMLElement;
+        expect(jan4Cell).not.toBeNull();
+        expect(jan4Cell.closest("tr")).toBe(bodyRows[3]);
+        expect(jan4Cell.textContent).toContain("Mo");
+
+        const dayCells = Array.from(container.querySelectorAll("td[data-date]"));
+        expect(dayCells.length).toBe(365);
+        for (const cell of dayCells) {
+            const spans = cell.querySelectorAll("span");
+            expect(spans[1]?.textContent).toMatch(/^(Mo|Tu|We|Th|Fr|Sa|Su)$/);
+        }
+    });
 });

@@ -150,6 +150,7 @@ export const de = {
         showSingleDayHolidayNames: "Namen eintägiger Feiertage anzeigen",
         schoolHolidaysCount: "Schulferien: {days}T",
         extraDaysOffCount: "Zusätzliche freie Tage: {days}T",
+        alignByTop: "Oben ausrichten",
     },
     actionButtons: {
         plannerShort: "Planer",

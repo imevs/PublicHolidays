@@ -1752,6 +1752,7 @@ a:hover {
   [class*="hidden"],
   [class*="navButton"],
   [class*="EventListInput"],
+  [class*="plannerAlignToggle"],
   div:has(> label[for="events-data"]) {
     display: none !important;
   }
@@ -1837,15 +1838,25 @@ a:hover {
     background: var(--container-bg) !important;
   }
 
+  [class*="singleCountryHeader"] {
+    font-size: 0.78rem !important;
+    padding: 3px 0 !important;
+    margin-bottom: 3px !important;
+  }
+
   [class*="eventsWrapper"] {
     column-count: 2 !important;
     column-gap: 16px !important;
+    font-size: 0.68rem !important;
+    line-height: 1.25 !important;
   }
 
   [class*="dateEvents"] {
     break-inside: avoid;
     page-break-inside: avoid;
-    margin-bottom: 10px !important;
+    font-size: 0.68rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 6px !important;
   }
 
   /* Year Planner A4 landscape single-page fitting */
@@ -1887,6 +1898,10 @@ a:hover {
     font-size: 0.48rem !important;
   }
 
+  [class*="plannerWeekday"] {
+    font-size: 0.5rem !important;
+  }
+
   [class*="plannerLegend"] {
     margin: 4px 0 0 0 !important;
     font-size: 0.62rem !important;
@@ -1898,16 +1913,22 @@ a:hover {
     margin: 0 !important;
   }
 
+  #calendar-grid-print-container:has([class*="plannerTable"]) [class*="singleCountryHeader"] {
+    font-size: 0.72rem !important;
+  }
+
   #calendar-grid-print-container:has([class*="plannerTable"]) [class*="eventsWrapper"] {
     column-count: 3 !important;
     column-gap: 14px !important;
-    font-size: 0.72rem !important;
-    line-height: 1.25 !important;
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
   }
 
   #calendar-grid-print-container:has([class*="plannerTable"]) [class*="dateEvents"] {
     padding-bottom: 4px !important;
     margin-bottom: 4px !important;
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
   }
 
   #calendar-grid-print-container:has([class*="plannerTable"]) [class*="eventsDate"] {
@@ -1918,6 +1939,10 @@ a:hover {
   #calendar-grid-print-container:has([class*="plannerTable"]) [class*="events"] {
     padding-left: 10px !important;
   }
+
+  #calendar-grid-print-container:has([class*="plannerTable"]) [class*="eventsCompact"] {
+    padding-left: 0 !important;
+  }
 }
 
 @media print and (orientation: landscape) {
@@ -1925,16 +1950,22 @@ a:hover {
     margin: 0 !important;
   }
 
+  [class*="singleCountryHeader"] {
+    font-size: 0.72rem !important;
+  }
+
   [class*="eventsWrapper"] {
     column-count: 3 !important;
     column-gap: 14px !important;
-    font-size: 0.72rem !important;
-    line-height: 1.25 !important;
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
   }
 
   [class*="dateEvents"] {
     padding-bottom: 4px !important;
     margin-bottom: 4px !important;
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
   }
 
   [class*="eventsDate"] {
@@ -1944,5 +1975,9 @@ a:hover {
 
   [class*="events"] {
     padding-left: 10px !important;
+  }
+
+  [class*="eventsCompact"] {
+    padding-left: 0 !important;
   }
 }

@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useState } from "react";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import styles from "./CalendarGrid.module.css";
 import { CalendarDay as CalendarDayType, CalendarEvent, HolidayWithCountry, OtherEvent } from "../../types/index.ts";
@@ -25,6 +25,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
     setSelectedDay,
 }) => {
     const { t, language, getMonthName, getCountryName, format } = useTranslation();
+    const [alignByTop, setAlignByTop] = useState(false);
     const currentYear = currentDate.getFullYear();
     const dateForPopupStr = dateForPopup ? `${dateForPopup.getFullYear()}-${String(dateForPopup.getMonth() + 1).padStart(2, "0")}-${String(dateForPopup.getDate()).padStart(2, "0")}` : null;
 
@@ -57,7 +58,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
     const monthMeta = Array.from({ length: 12 }, (_, month) => {
         const daysInMonth = getDaysInMonth(currentYear, month);
         const firstDay = new UTCDate(`${currentYear}-${String(month + 1).padStart(2, "0")}-01`);
-        const offset = convertDayToEUFormat(firstDay.getDay()) - 1; // Mon=0..Sun=6
+        const offset = alignByTop ? 0 : convertDayToEUFormat(firstDay.getDay()) - 1; // Mon=0..Sun=6
         return { month, daysInMonth, offset };
     });
     const totalRows = Math.max(...monthMeta.map((m) => m.offset + m.daysInMonth));
@@ -76,6 +77,9 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
         const date = currentDay?.date ?? new UTCDate(dateStr);
         const isMonday = date.getDay() === DayIndexes.Monday;
         const weekNumber = isMonday ? getISOWeekNumber(date) : null;
+        const weekdayShort = alignByTop
+            ? Array.from(t.dates.weekdaysShort[convertDayToEUFormat(date.getDay()) - 1]).slice(0, 2).join("")
+            : "";
 
         const dayEvents = currentDay?.events ?? [];
         const isSchoolHoliday = (h: CalendarEvent): h is HolidayWithCountry =>
@@ -180,8 +184,9 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                     }
                 } : undefined}
             >
-                <div className={styles.plannerCellInner}>
+                <div className={cellLabel ? styles.plannerCellWithLabel : styles.plannerCellInner}>
                     <span className={styles.plannerDayNum}>{dayNum}</span>
+                    {alignByTop && <span className={styles.plannerWeekday}>{weekdayShort}</span>}
                     {cellLabel && <span className={styles.plannerEventLabel}>{cellLabel}</span>}
                     {weekNumber !== null && !cellLabel && <span className={styles.plannerWeekNum}>{weekNumber}</span>}
                 </div>
@@ -205,7 +210,17 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
     return (
         <>
             <style media="print">{"@page { size: A4 landscape; margin: 8mm; }"}</style>
-            <h1 style={{ textAlign: "center", fontSize: "2rem" }}>{currentYear}</h1>
+            <div className={styles.plannerTopBar}>
+                <h1 className={styles.plannerYearHeading}>{currentYear}</h1>
+                <label className={styles.plannerAlignToggle}>
+                    <input
+                        type="checkbox"
+                        checked={alignByTop}
+                        onChange={(e) => setAlignByTop(e.target.checked)}
+                    />
+                    <span>{t.calendarGrid.alignByTop}</span>
+                </label>
+            </div>
             <div
                 tabIndex={0}
                 role="region"
@@ -224,7 +239,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
                                 <tr>
                                     {monthMeta.map((meta) => renderMonthCell(meta, rowIdx))}
                                 </tr>
-                                {rowIdx % 7 === 6 && rowIdx < totalRows - 1 && (
+                                {!alignByTop && rowIdx % 7 === 6 && rowIdx < totalRows - 1 && (
                                     <tr className={styles.plannerWeekGapRow} aria-hidden="true">
                                         <td colSpan={12} className={styles.plannerWeekGapCell} />
                                     </tr>

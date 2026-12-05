@@ -41,3 +41,36 @@
 .events {
     padding-left: 20px;
 }
+
+.singleCountryHeader {
+    padding: 8px 0 6px;
+    font-size: 0.95rem;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--day-border);
+    margin-bottom: 4px;
+}
+
+.eventsWrapperCompact {
+    column-gap: 20px;
+}
+
+.dateEventsCompact {
+    padding: 4px 0;
+    font-size: 0.9rem;
+    line-height: 1.3;
+}
+
+.dateEventsInline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+}
+
+.eventsDateCompact {
+    padding: 0;
+}
+
+.eventsCompact {
+    padding-left: 0;
+}

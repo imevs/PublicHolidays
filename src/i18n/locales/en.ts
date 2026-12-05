@@ -96,6 +96,7 @@ export const en = {
         showSingleDayHolidayNames: "Show 1-day holiday names",
         schoolHolidaysCount: "School holidays: {days}d",
         extraDaysOffCount: "Extra days off: {days}d",
+        alignByTop: "Align by top",
     },
     actionButtons: {
         plannerShort: "Planner",
