@@ -1028,6 +1028,7 @@ dialog.popup .closeBtn:focus-visible {
   text-align: start;
   word-break: break-word;
   overflow-wrap: anywhere;
+  -webkit-hyphens: auto;
   hyphens: auto;
 }
 
