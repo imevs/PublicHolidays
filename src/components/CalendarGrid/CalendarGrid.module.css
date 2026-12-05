@@ -889,6 +889,8 @@ dialog.popup .closeBtn:focus-visible {
 }
 
 .plannerTable {
+  --planner-label-size: 0.56rem;
+  --planner-row-height: calc(var(--planner-label-size) * 2.55);
   width: 100%;
   min-inline-size: 1080px;
   border-collapse: separate;
@@ -958,11 +960,12 @@ dialog.popup .closeBtn:focus-visible {
 .plannerCell,
 .plannerEmptyCell {
   padding: 1px 2px;
-  block-size: 24px;
+  block-size: var(--planner-row-height);
   border-inline-end: 1px solid var(--day-border);
   border-block-end: 1px solid var(--day-border);
   background: var(--day-cell-bg);
   vertical-align: middle;
+  text-align: start;
 }
 
 .plannerCell:last-child,
@@ -1002,18 +1005,27 @@ dialog.popup .closeBtn:focus-visible {
 .plannerCellInner {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 2px;
   min-inline-size: 0;
+  min-block-size: var(--planner-row-height);
   line-height: 1.2;
 }
 
+.plannerCellCenter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-block-size: var(--planner-row-height);
+}
+
 .plannerCellWithLabel {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  line-clamp: 2;
+  display: block;
+  width: 100%;
+  max-block-size: var(--planner-row-height);
   overflow: hidden;
   line-height: 1.08;
+  text-align: start;
   word-break: break-word;
   overflow-wrap: anywhere;
   hyphens: auto;
@@ -1022,17 +1034,22 @@ dialog.popup .closeBtn:focus-visible {
 .plannerCellWithLabel .plannerDayNum {
   display: inline-block;
   margin-inline-end: 2px;
+  vertical-align: middle;
 }
 
 .plannerCellWithLabel .plannerWeekday {
   display: inline-block;
   margin-inline-end: 3px;
+  vertical-align: middle;
+}
+
+.plannerCellWithLabel .plannerEventLabel {
+  vertical-align: middle;
 }
 
 .plannerDayNum {
-  min-inline-size: 1.15em;
   font-size: 0.68rem;
-  text-align: end;
+  text-align: start;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -1040,7 +1057,7 @@ dialog.popup .closeBtn:focus-visible {
 
 .plannerEventLabel {
   display: inline;
-  font-size: 0.56rem;
+  font-size: var(--planner-label-size);
   line-height: 1.05;
   font-weight: 500;
 }

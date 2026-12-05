@@ -53,8 +53,10 @@ export function EventsList({
         && uniqueCountryCodes.size === 1;
     const singleCountrySample = isSingleCountry ? publicHolidays[0] : null;
     const eventClassName = isSingleCountry ? styles.eventsCompact : styles.events;
+    const totalEventsCount = filteredDays.reduce((sum, d) => sum + d.events.length, 0);
+    const density = totalEventsCount > 28 ? "ultra" : totalEventsCount > 16 ? "dense" : "normal";
 
-    return <div className={styles.eventsList}>
+    return <div className={styles.eventsList} data-density={density}>
         {singleCountrySample && (
             <div className={styles.singleCountryHeader} data-single-country-header="true">
                 <span>{getFlagEmoji(singleCountrySample.countryCode)}&nbsp;</span>

@@ -1839,7 +1839,7 @@ a:hover {
   }
 
   [class*="singleCountryHeader"] {
-    font-size: 0.78rem !important;
+    font-size: 0.86rem !important;
     padding: 3px 0 !important;
     margin-bottom: 3px !important;
   }
@@ -1847,14 +1847,14 @@ a:hover {
   [class*="eventsWrapper"] {
     column-count: 2 !important;
     column-gap: 16px !important;
-    font-size: 0.68rem !important;
+    font-size: 0.75rem !important;
     line-height: 1.25 !important;
   }
 
   [class*="dateEvents"] {
     break-inside: avoid;
     page-break-inside: avoid;
-    font-size: 0.68rem !important;
+    font-size: 0.75rem !important;
     line-height: 1.25 !important;
     margin-bottom: 6px !important;
   }
@@ -1869,6 +1869,8 @@ a:hover {
   }
 
   [class*="plannerTable"] {
+    --planner-label-size: 0.46rem !important;
+    --planner-row-height: calc(var(--planner-label-size) * 1.9) !important;
     min-inline-size: 0 !important;
     width: 100% !important;
     font-size: 0.56rem !important;
@@ -1879,10 +1881,11 @@ a:hover {
     font-size: 0.65rem !important;
   }
 
-  [class*="plannerCell"],
-  [class*="plannerEmptyCell"] {
-    block-size: 14px !important;
+  td[class*="plannerCell"],
+  td[class*="plannerEmptyCell"] {
+    block-size: var(--planner-row-height) !important;
     padding: 1px 2px !important;
+    text-align: start !important;
   }
 
   [class*="plannerWeekGapCell"] {
@@ -1914,20 +1917,20 @@ a:hover {
   }
 
   #calendar-grid-print-container:has([class*="plannerTable"]) [class*="singleCountryHeader"] {
-    font-size: 0.72rem !important;
+    font-size: 0.79rem !important;
   }
 
   #calendar-grid-print-container:has([class*="plannerTable"]) [class*="eventsWrapper"] {
     column-count: 3 !important;
     column-gap: 14px !important;
-    font-size: 0.62rem !important;
+    font-size: 0.68rem !important;
     line-height: 1.2 !important;
   }
 
   #calendar-grid-print-container:has([class*="plannerTable"]) [class*="dateEvents"] {
     padding-bottom: 4px !important;
     margin-bottom: 4px !important;
-    font-size: 0.62rem !important;
+    font-size: 0.68rem !important;
     line-height: 1.2 !important;
   }
 
@@ -1951,20 +1954,20 @@ a:hover {
   }
 
   [class*="singleCountryHeader"] {
-    font-size: 0.72rem !important;
+    font-size: 0.79rem !important;
   }
 
   [class*="eventsWrapper"] {
     column-count: 3 !important;
     column-gap: 14px !important;
-    font-size: 0.62rem !important;
+    font-size: 0.68rem !important;
     line-height: 1.2 !important;
   }
 
   [class*="dateEvents"] {
     padding-bottom: 4px !important;
     margin-bottom: 4px !important;
-    font-size: 0.62rem !important;
+    font-size: 0.68rem !important;
     line-height: 1.2 !important;
   }
 
@@ -1979,5 +1982,129 @@ a:hover {
 
   [class*="eventsCompact"] {
     padding-left: 0 !important;
+  }
+}
+
+@media print {
+  /* Year Planner "Align by top": fit 31-row calendar + holidays list cleanly on 1 A4 landscape page */
+  #calendar-grid-print-container:has([data-align-by-top="true"]) h1 {
+    font-size: 0.95rem !important;
+    margin: 0 0 2px 0 !important;
+  }
+
+  table[data-align-by-top="true"] {
+    --planner-label-size: 0.39rem !important;
+    --planner-row-height: calc(var(--planner-label-size) * 2.4) !important;
+  }
+
+  [data-align-by-top="true"] [class*="plannerMonthBtn"] {
+    padding: 2px 2px !important;
+    font-size: 0.6rem !important;
+  }
+
+  [data-align-by-top="true"] td[class*="plannerCell"],
+  [data-align-by-top="true"] td[class*="plannerEmptyCell"] {
+    block-size: var(--planner-row-height) !important;
+    padding: 0 2px !important;
+  }
+
+  [data-align-by-top="true"] [class*="plannerCellWithLabel"] {
+    max-block-size: var(--planner-row-height) !important;
+    font-size: var(--planner-label-size) !important;
+    line-height: 1.08 !important;
+    text-align: start !important;
+  }
+
+  [data-align-by-top="true"] [class*="plannerDayNum"] {
+    font-size: 0.48rem !important;
+    line-height: 1 !important;
+    text-align: start !important;
+  }
+
+  [data-align-by-top="true"] [class*="plannerWeekday"] {
+    font-size: 0.42rem !important;
+    line-height: 1 !important;
+  }
+
+  [data-align-by-top="true"] [class*="plannerEventLabel"] {
+    font-size: var(--planner-label-size) !important;
+    line-height: 1.08 !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [class*="plannerLegend"] {
+    margin: 2px 0 0 0 !important;
+    font-size: 0.56rem !important;
+    gap: 10px !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [class*="plannerLegendSwatch"] {
+    inline-size: 10px !important;
+    block-size: 10px !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [class*="eventsList"] {
+    break-before: auto !important;
+    page-break-before: auto !important;
+    margin: 3px 0 0 0 !important;
+    padding-top: 2px !important;
+    border-top: 1px solid var(--day-border) !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [class*="singleCountryHeader"] {
+    font-size: 0.68rem !important;
+    padding: 0 0 2px !important;
+    margin-bottom: 2px !important;
+    border-bottom: none !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [class*="eventsWrapper"] {
+    column-count: 3 !important;
+    column-gap: 12px !important;
+    font-size: 0.66rem !important;
+    line-height: 1.22 !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [class*="dateEvents"] {
+    padding: 1.5px 0 !important;
+    margin-bottom: 1px !important;
+    border-bottom: none !important;
+    font-size: 0.66rem !important;
+    line-height: 1.22 !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [class*="eventsDate"] {
+    padding: 0 !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="dense"] [class*="eventsWrapper"],
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="dense"] [class*="dateEvents"] {
+    font-size: 0.58rem !important;
+    line-height: 1.18 !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="dense"] [class*="dateEvents"] {
+    padding: 0.5px 0 !important;
+    margin-bottom: 0.5px !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="dense"] [class*="eventsWrapper"] {
+    column-count: 3 !important;
+    column-gap: 10px !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="ultra"] [class*="eventsWrapper"],
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="ultra"] [class*="dateEvents"] {
+    font-size: 0.51rem !important;
+    line-height: 1.14 !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="ultra"] [class*="dateEvents"] {
+    padding: 0.5px 0 !important;
+    margin-bottom: 0.5px !important;
+  }
+
+  #calendar-grid-print-container:has([data-align-by-top="true"]) [data-density="ultra"] [class*="eventsWrapper"] {
+    column-count: 4 !important;
+    column-gap: 8px !important;
   }
 }

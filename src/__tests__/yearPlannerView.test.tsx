@@ -548,12 +548,15 @@ describe("YearPlannerView & ISO Week", () => {
         );
 
         const checkbox = screen.getByRole("checkbox", { name: /Align by top/i }) as HTMLInputElement;
+        const table = container.querySelector("table") as HTMLTableElement;
         expect(checkbox.checked).toBe(false);
+        expect(table.getAttribute("data-align-by-top")).toBeNull();
         expect(container.querySelectorAll("tbody tr:not([aria-hidden='true'])").length).toBe(37);
         expect(container.querySelectorAll("tbody tr[aria-hidden='true']").length).toBeGreaterThan(0);
 
         fireEvent.click(checkbox);
         expect(checkbox.checked).toBe(true);
+        expect(table.getAttribute("data-align-by-top")).toBe("true");
 
         const bodyRows = Array.from(container.querySelectorAll("tbody tr:not([aria-hidden='true'])"));
         expect(bodyRows.length).toBe(31);

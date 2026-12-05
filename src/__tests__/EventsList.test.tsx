@@ -109,4 +109,62 @@ describe("EventsList", () => {
         expect(screen.getByText("New Year's Day")).toBeInTheDocument();
         expect(screen.getByText("German Unity Day")).toBeInTheDocument();
     });
+
+    it("sets data-density based on total event count (normal <= 16, dense 17..28, ultra > 28)", () => {
+        const makeHolidayDays = (count: number): CalendarDay[] =>
+            Array.from({ length: count }, (_, idx) => {
+                const month = String(Math.floor(idx / 28) + 1).padStart(2, "0");
+                const day = String((idx % 28) + 1).padStart(2, "0");
+                const dateStr = `2026-${month}-${day}` as `${number}-${number}-${number}`;
+                return makeDay(dateStr, [
+                    {
+                        kind: "publicHoliday",
+                        date: dateStr,
+                        name: `Holiday ${idx + 1}`,
+                        localName: `Holiday ${idx + 1}`,
+                        country: "Latvia",
+                        countryCode: "LV",
+                    },
+                ]);
+            });
+
+        const { container, rerender } = render(
+            <LanguageProvider>
+                <EventsList
+                    selectedYearDays={makeHolidayDays(16)}
+                    currentDate={new UTCDate("2026-01-01")}
+                    mode="year"
+                    countryData={{}}
+                    selectedCountriesCount={1}
+                />
+            </LanguageProvider>,
+        );
+        expect(container.querySelector("[data-density]")?.getAttribute("data-density")).toBe("normal");
+
+        rerender(
+            <LanguageProvider>
+                <EventsList
+                    selectedYearDays={makeHolidayDays(20)}
+                    currentDate={new UTCDate("2026-01-01")}
+                    mode="year"
+                    countryData={{}}
+                    selectedCountriesCount={1}
+                />
+            </LanguageProvider>,
+        );
+        expect(container.querySelector("[data-density]")?.getAttribute("data-density")).toBe("dense");
+
+        rerender(
+            <LanguageProvider>
+                <EventsList
+                    selectedYearDays={makeHolidayDays(30)}
+                    currentDate={new UTCDate("2026-01-01")}
+                    mode="year"
+                    countryData={{}}
+                    selectedCountriesCount={1}
+                />
+            </LanguageProvider>,
+        );
+        expect(container.querySelector("[data-density]")?.getAttribute("data-density")).toBe("ultra");
+    });
 });
