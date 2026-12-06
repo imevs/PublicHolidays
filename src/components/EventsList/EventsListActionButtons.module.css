@@ -93,13 +93,21 @@
     opacity: 0.9;
 }
 
-@container toolbar (inline-size >= 1180px) {
+@container toolbar (inline-size >= 900px) {
     .actionButtonContainer {
         flex-wrap: nowrap;
     }
 }
 
-@container toolbar (inline-size < 1180px) {
+@container toolbar (900px <= inline-size < 1180px) {
+    .actionButtonContainer .modeButton,
+    .actionButtonContainer .actionButton {
+        padding: 7px 9px;
+        font-size: 0.84rem;
+    }
+}
+
+@container toolbar (inline-size < 900px) {
     .viewModeGroup {
         display: none;
     }
@@ -455,16 +463,8 @@
         border-radius: 8px;
     }
 
-    .modeButton[aria-pressed="true"] .modeLabel {
-        display: none;
-    }
-
     .modeDropdownTrigger .modeLabel {
         display: inline;
-    }
-
-    .modeButton[aria-pressed="true"] .buttonIcon {
-        margin-inline-end: 0;
     }
 
     .buttonIcon {

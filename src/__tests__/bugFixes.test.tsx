@@ -651,6 +651,66 @@ describe("UI, Accessibility & Year Range Fixes", () => {
         expect(screen.getByRole("option", { name: "2030" })).toBeInTheDocument();
     });
 
+    it("Controls Today button calls onDateChange with today's date and hides Month selector in year mode", () => {
+        const onDateChange = jest.fn();
+        const { rerender } = render(
+            <Controls
+                selectedDate={new UTCDate("2020-05-01")}
+                onDateChange={onDateChange}
+                onNavigateMonth={jest.fn()}
+                mode="month"
+            />
+        );
+
+        expect(screen.getByLabelText("Select Month")).toBeInTheDocument();
+        const todayBtn = screen.getByRole("button", { name: "Jump to today" });
+        fireEvent.click(todayBtn);
+
+        expect(onDateChange).toHaveBeenCalledTimes(1);
+        const calledDate: UTCDate = onDateChange.mock.calls[0][0];
+        const expectedToday = new UTCDate();
+        expect(calledDate.getFullYear()).toBe(expectedToday.getFullYear());
+        expect(calledDate.getMonth()).toBe(expectedToday.getMonth());
+        expect(calledDate.getDate()).toBe(expectedToday.getDate());
+
+        rerender(
+            <Controls
+                selectedDate={new UTCDate("2020-05-01")}
+                onDateChange={onDateChange}
+                onNavigateMonth={jest.fn()}
+                mode="year"
+            />
+        );
+
+        expect(screen.queryByLabelText("Select Month")).not.toBeInTheDocument();
+    });
+
+    it("YearView renders 2-letter weekday headers for each month and uses h2 for year heading", () => {
+        const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
+        HTMLElement.prototype.scrollIntoView = jest.fn();
+
+        try {
+            render(
+                <CalendarGrid
+                    selectedYearDays={[]}
+                    selectedMonthDays={[]}
+                    currentDate={new UTCDate("2025-05-01")}
+                    mode="year"
+                    countryData={{}}
+                    onModeChange={jest.fn()}
+                />
+            );
+
+            expect(screen.getByRole("heading", { level: 2, name: "2025" })).toBeInTheDocument();
+            expect(screen.queryByRole("heading", { level: 1, name: "2025" })).not.toBeInTheDocument();
+            // 12 months * 1 Monday header ("Mo")
+            expect(screen.getAllByText("Mo")).toHaveLength(12);
+            expect(screen.getAllByText("Su")).toHaveLength(12);
+        } finally {
+            HTMLElement.prototype.scrollIntoView = origScrollIntoView;
+        }
+    });
+
     it("CountryFilter chips and toggle support keyboard activation and aria-pressed", async () => {
         const onToggleCountry = jest.fn();
         const setShowAllCountries = jest.fn();

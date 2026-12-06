@@ -47,6 +47,8 @@ export const lv = {
         nextMonthAria: "Nākamais mēnesis",
         previous: "Iepriekšējais",
         next: "Nākamais",
+        today: "Šodien",
+        todayAria: "Pāriet uz šodienu",
     },
     countryFilter: {
         selectCountries: "Izvēlēties valstis",

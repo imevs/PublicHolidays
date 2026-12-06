@@ -16,6 +16,7 @@ interface CalendarDayProps {
     isEditable: boolean;
     countryData: Record<string, Description>;
     setDateForPopup(date: UTCDate): void;
+    onSelectDay?: (date: UTCDate) => void;
     onSelectEvent?: (date: UTCDate, event: OtherEvent) => void;
     highlightLongHolidays?: boolean;
 }
@@ -23,6 +24,7 @@ interface CalendarDayProps {
 const CalendarDay: React.FC<CalendarDayProps> = ({
     day,
     setDateForPopup,
+    onSelectDay,
     onSelectEvent,
     isSelected,
     isEditable,
@@ -33,12 +35,13 @@ const CalendarDay: React.FC<CalendarDayProps> = ({
     const isSchoolHoliday = (e: CalendarDayType["events"][number]) => e.kind === "publicHoliday" && e.type?.includes("School Holiday") === true;
     const hasSchoolHoliday = day.isCurrentMonth && day.events.some(isSchoolHoliday);
     const hasRangeEvent = day.isCurrentMonth && day.events.some((e) => Boolean(e.isRange) && !isSchoolHoliday(e));
+    const canOpenDayDetails = !isEditable && Boolean(onSelectDay) && day.isCurrentMonth && day.events.length > 0;
     const dayClasses = [
         styles.calendarDay,
         !day.isCurrentMonth && styles.otherMonth,
         day.isToday && styles.today,
         isSelected ? styles.selectedDate : "",
-        isEditable ? styles.isClickable : "",
+        isEditable || canOpenDayDetails ? styles.isClickable : "",
         day.isWeekend ? styles.holiday : "",
         hasRangeEvent && styles.hasRangeEvent,
         hasSchoolHoliday && !hasRangeEvent && styles.hasSchoolHoliday,
@@ -55,10 +58,14 @@ const CalendarDay: React.FC<CalendarDayProps> = ({
             data-month={monthNumber}
             title={longHolidayTitle}
             style={highlightLongHolidays && day.isLongHoliday ? getLongHolidayStyle(day.longHolidayColors, false) : undefined}
-            role={isEditable ? "button" : undefined}
-            tabIndex={isEditable ? 0 : undefined}
-            onClick={() => setDateForPopup(day.date)}
-            onKeyDown={isEditable ? (e) => handleKeyboardActivation(e, () => setDateForPopup(day.date), { selfOnly: true }) : undefined}
+            role={isEditable || canOpenDayDetails ? "button" : undefined}
+            tabIndex={isEditable || canOpenDayDetails ? 0 : undefined}
+            onClick={isEditable ? () => setDateForPopup(day.date) : canOpenDayDetails ? () => onSelectDay?.(day.date) : undefined}
+            onKeyDown={isEditable
+                ? (e) => handleKeyboardActivation(e, () => setDateForPopup(day.date), { selfOnly: true })
+                : canOpenDayDetails
+                    ? (e) => handleKeyboardActivation(e, () => onSelectDay?.(day.date), { selfOnly: true })
+                    : undefined}
         >
             <div className={styles.dayNumber}>{day.dayNumber}</div>
             {day.isCurrentMonth && day.events.map((holiday, idx) => {
@@ -84,10 +91,13 @@ const CalendarDay: React.FC<CalendarDayProps> = ({
                         rel="noopener noreferrer"
                     >
                         <div className={eventClass} title={`${holiday.localName}`}>
-                            {getFlagEmoji(holiday.countryCode)} {getCountryName(holiday.countryCode, holiday.country)}: {getLocalizedHolidayName(holiday.name, holiday.countryCode, language)}
-                            {holiday.isRange && holiday.rangeStart && holiday.endDate && (
-                                <span className={styles.rangeSpan}> ({holiday.rangeStart} → {holiday.endDate})</span>
-                            )}
+                            <span className={styles.eventIcon}>{getFlagEmoji(holiday.countryCode)}</span>{" "}
+                            <span className={styles.eventText} title={`${holiday.localName}`}>
+                                {getCountryName(holiday.countryCode, holiday.country)}: {getLocalizedHolidayName(holiday.name, holiday.countryCode, language)}
+                                {holiday.isRange && holiday.rangeStart && holiday.endDate && (
+                                    <span className={styles.rangeSpan}> ({holiday.rangeStart} → {holiday.endDate})</span>
+                                )}
+                            </span>
                         </div>
                     </a>
                 ) : (
@@ -107,10 +117,13 @@ const CalendarDay: React.FC<CalendarDayProps> = ({
                             ? (e) => handleKeyboardActivation(e, () => onSelectEvent(day.date, holiday), { stopPropagation: true })
                             : undefined}
                     >
-                        {holiday.icon} {holiday.name}
-                        {holiday.isRange && holiday.rangeStart && holiday.endDate && (
-                            <span className={styles.rangeSpan}> ({holiday.rangeStart} → {holiday.endDate})</span>
-                        )}
+                        <span className={styles.eventIcon}>{holiday.icon}</span>{" "}
+                        <span className={styles.eventText}>
+                            {holiday.name}
+                            {holiday.isRange && holiday.rangeStart && holiday.endDate && (
+                                <span className={styles.rangeSpan}> ({holiday.rangeStart} → {holiday.endDate})</span>
+                            )}
+                        </span>
                     </div>
                 );
             })}

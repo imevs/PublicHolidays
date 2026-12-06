@@ -47,6 +47,8 @@ export const fr = {
         nextMonthAria: "Mois suivant",
         previous: "Précédent",
         next: "Suivant",
+        today: "Aujourd'hui",
+        todayAria: "Aller à aujourd'hui",
     },
     countryFilter: {
         selectCountries: "Sélectionner les pays",

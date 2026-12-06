@@ -96,6 +96,7 @@ export const AnyEvents: React.FC = () => {
                 selectedDate={currentDate}
                 onDateChange={handleDateChange}
                 onNavigateMonth={navigateMonth}
+                mode={mode}
             />
 
             <ActionButtons

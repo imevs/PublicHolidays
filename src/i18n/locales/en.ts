@@ -48,6 +48,8 @@ export const en = {
         nextMonthAria: "Next month",
         previous: "Previous",
         next: "Next",
+        today: "Today",
+        todayAria: "Jump to today",
     },
     countryFilter: {
         selectCountries: "Select Countries",

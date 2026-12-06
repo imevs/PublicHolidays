@@ -47,17 +47,15 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
     return (
         <div className={styles.app}>
-            <div className={styles.topUtilityBar}>
-                <LanguageSelector />
-                <ThemeSelector />
-            </div>
             <header className={styles.header}>
-                <h1>
-                    <a href="./">
-                        🌍 {title}
-                    </a>
-                </h1>
-                <p>{subtitle}</p>
+                <div className={styles.headerBrand}>
+                    <h1>
+                        <a href="./">
+                            🌍 {title}
+                        </a>
+                    </h1>
+                    <p>{subtitle}</p>
+                </div>
                 {ALLOW_CUSTOMIZATION && (
                     <nav className={styles.primaryNav} aria-label={t.app.navAriaLabel}>
                         <a
@@ -86,6 +84,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                         </a>
                     </nav>
                 )}
+                <div className={styles.topUtilityBar}>
+                    <LanguageSelector />
+                    <ThemeSelector />
+                </div>
             </header>
 
             <div className={styles.container}>

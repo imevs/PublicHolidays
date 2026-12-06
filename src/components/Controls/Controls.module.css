@@ -1,5 +1,5 @@
 .controls {
-  padding: 20px;
+  padding: 14px 20px;
   background: var(--controls-bg-gradient);
   border-bottom: 1px solid var(--controls-border);
   border-radius: 20px 20px 0 0;
@@ -62,6 +62,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 16px;
   }
+  .controlsGridCompact {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .controlsGrid > :nth-child(3) {
     grid-column: 1 / -1;
   }
@@ -108,4 +111,34 @@
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
+}
+
+.todayButton {
+  min-height: 44px;
+  height: 44px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--input-bg);
+  color: var(--input-text);
+  border: 1px solid var(--input-border);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.todayButton:hover {
+  border-color: var(--input-focus-border);
+  background: var(--day-hover);
+  transform: none;
+  box-shadow: none;
+}
+
+.todayButton:focus-visible {
+  outline: 2px solid var(--input-focus-border);
+  outline-offset: 2px;
 }

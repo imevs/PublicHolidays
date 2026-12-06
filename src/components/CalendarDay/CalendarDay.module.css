@@ -76,3 +76,33 @@
     transform: translateY(0);
   }
 }
+
+@media (max-width: 768px) {
+  .calendarDay {
+    min-height: 64px;
+    padding: 4px 2px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .dayNumber {
+    font-size: 0.8rem;
+    margin-bottom: 3px;
+  }
+
+  .event {
+    padding: 2px 3px;
+    font-size: 0.62rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .eventText {
+    display: none;
+  }
+}

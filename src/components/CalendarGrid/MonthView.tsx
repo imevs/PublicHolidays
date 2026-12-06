@@ -13,6 +13,7 @@ export type MonthViewProps = {
     dateForPopup: UTCDate | null;
     isEditable: boolean;
     setDateForPopup: (date: UTCDate) => void;
+    setSelectedDay?: (date: UTCDate | null) => void;
     onSelectEvent?: (date: UTCDate, event: OtherEvent) => void;
     selectedDays: CalendarDayType[];
     currentDate: UTCDate;
@@ -41,6 +42,7 @@ export const MonthView = (props: MonthViewProps) => {
         currentDate,
         dateForPopup,
         setDateForPopup,
+        setSelectedDay,
         onSelectEvent,
         isEditable,
         countryData,
@@ -70,6 +72,7 @@ export const MonthView = (props: MonthViewProps) => {
                     key={day.date + "" + index}
                     day={day}
                     setDateForPopup={setDateForPopup}
+                    onSelectDay={isSnapshot ? undefined : setSelectedDay}
                     onSelectEvent={onSelectEvent}
                     isSelected={isSnapshot ? false : dateForPopup === day.date}
                     isEditable={isSnapshot ? false : isEditable}
