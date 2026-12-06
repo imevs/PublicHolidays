@@ -233,6 +233,23 @@
     height: var(--row-height, 36px);
 }
 
+.subregionRow {
+    height: var(--row-height, 36px);
+}
+
+.subregionRowHeader {
+    padding-left: 20px;
+    font-weight: 500;
+    font-size: 0.74rem;
+    border-left: 3px solid var(--day-border);
+}
+
+.subregionName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .dayCell {
     background: var(--day-cell-bg);
     border-right: 1px solid var(--day-border);

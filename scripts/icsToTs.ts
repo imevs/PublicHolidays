@@ -279,6 +279,10 @@ function parseIcsContent(content: string, defaultType: string): Holiday[] {
     return holidays;
 }
 
+function getHolidayDedupeKey(h: Holiday): string {
+    return `${h.date}|${h.name}|${h.subregion ?? ""}`;
+}
+
 function filterAndDedupeHolidays(holidays: Holiday[], years: Set<number> | null): Holiday[] {
     const filtered = years
         ? holidays.filter(h => years.has(Number(h.date.slice(0, 4))) || (h.endDate !== undefined && years.has(Number(h.endDate.slice(0, 4)))))
@@ -287,20 +291,25 @@ function filterAndDedupeHolidays(holidays: Holiday[], years: Set<number> | null)
     const seen = new Set<string>();
     const unique: Holiday[] = [];
     for (const h of filtered) {
-        const key = `${h.date}|${h.name}`;
+        const key = getHolidayDedupeKey(h);
         if (!seen.has(key)) {
             seen.add(key);
             unique.push(h);
         }
     }
 
-    return unique.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+    return unique.sort((a, b) =>
+        a.date.localeCompare(b.date) ||
+        (a.subregion ?? "").localeCompare(b.subregion ?? "") ||
+        a.name.localeCompare(b.name)
+    );
 }
 
-async function readCountryHolidaysFromDir(
+async function readIcsFilesInDir(
     dirPath: string,
     years: Set<number> | null,
     defaultType: string,
+    subregion?: string,
 ): Promise<Holiday[]> {
     const entries = await fs.readdir(dirPath, { withFileTypes: true });
     const icsFiles = entries
@@ -318,7 +327,37 @@ async function readCountryHolidaysFromDir(
     const all: Holiday[] = [];
     for (const file of icsFiles) {
         const raw = await fs.readFile(path.join(dirPath, file), "utf-8");
-        all.push(...parseIcsContent(raw, defaultType));
+        const parsed = parseIcsContent(raw, defaultType);
+        if (subregion) {
+            for (const holiday of parsed) {
+                holiday.subregion = subregion;
+            }
+        }
+        all.push(...parsed);
+    }
+
+    return all;
+}
+
+async function readCountryHolidaysFromDir(
+    dirPath: string,
+    years: Set<number> | null,
+    defaultType: string,
+): Promise<Holiday[]> {
+    const all = await readIcsFilesInDir(dirPath, years, defaultType);
+    const entries = await fs.readdir(dirPath, { withFileTypes: true });
+    const subDirs = entries
+        .filter(e => e.isDirectory())
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    for (const subDir of subDirs) {
+        const subHolidays = await readIcsFilesInDir(
+            path.join(dirPath, subDir.name),
+            years,
+            defaultType,
+            subDir.name,
+        );
+        all.push(...subHolidays);
     }
 
     return all;
@@ -391,6 +430,7 @@ export type Holiday = {
     endDate?: string;
     localName: string;
     name: string;
+    subregion?: string;
     type?: string[];
 };
 
@@ -449,19 +489,31 @@ async function main() {
             }
         };
 
-        // 1. Directory-per-country layout (e.g. ics_register/Albania/2024.ics)
+        // 1. Directory-per-country layout (e.g. ics_register/Albania/2024.ics) and top-level CC-REGION layout (e.g. DE-BY/2026.ics)
         for (const entry of entries.filter(e => e.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
             const countryCode = nameToCode[normalizeCountryKey(entry.name)];
-            if (!countryCode) {
-                console.warn(`⚠️ Country "${entry.name}" not found in countryNames — skipping.`);
-                continue;
-            }
-            if (countries && !countries.has(countryCode)) {
+            if (countryCode) {
+                if (countries && !countries.has(countryCode)) {
+                    continue;
+                }
+                const holidays = await readCountryHolidaysFromDir(path.join(icsDir, entry.name), years, defaultType);
+                addHolidays(countryCode, holidays);
                 continue;
             }
 
-            const holidays = await readCountryHolidaysFromDir(path.join(icsDir, entry.name), years, defaultType);
-            addHolidays(countryCode, holidays);
+            const subregionMatch = entry.name.match(/^([A-Za-z]{2})-(.+)$/);
+            const subCountryCode = subregionMatch ? subregionMatch[1].toUpperCase() : null;
+            if (subCountryCode && subCountryCode in countryNames) {
+                const typedCode = subCountryCode as CountryCode;
+                if (countries && !countries.has(typedCode)) {
+                    continue;
+                }
+                const holidays = await readIcsFilesInDir(path.join(icsDir, entry.name), years, defaultType, entry.name);
+                addHolidays(typedCode, holidays);
+                continue;
+            }
+
+            console.warn(`⚠️ Country "${entry.name}" not found in countryNames — skipping.`);
         }
 
         // 2. Flat .ics file layout (e.g. Albania_calendar.ics or AL.ics)
@@ -492,13 +544,13 @@ async function main() {
                 if (existingHolidays !== null) {
                     const existingMap = new Map<string, Holiday>();
                     for (const eh of existingHolidays) {
-                        existingMap.set(`${eh.date}|${eh.name}`, eh);
+                        existingMap.set(getHolidayDedupeKey(eh), eh);
                     }
                     let updatedCount = 0;
                     const toAdd: Holiday[] = [];
 
                     for (const nh of newHolidays) {
-                        const key = `${nh.date}|${nh.name}`;
+                        const key = getHolidayDedupeKey(nh);
                         const existing = existingMap.get(key);
                         if (existing) {
                             if (nh.endDate !== undefined && existing.endDate !== nh.endDate) {

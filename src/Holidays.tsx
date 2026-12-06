@@ -59,9 +59,11 @@ export const Holidays: React.FC = () => {
                 }
                 const newCountryHolidays = results.flat();
                 const converted = convertEvents(newCountryHolidays);
+                const getHolidayKey = (e: CalendarEvent) =>
+                    `${"countryCode" in e ? e.countryCode : ""}-${"subregion" in e && e.subregion ? e.subregion : ""}-${e.date}-${e.name}`;
                 setHolidaysData(prev => {
-                    const existingKeys = new Set(prev.map(e => `${("countryCode" in e ? e.countryCode : "")}-${e.date}-${e.name}`));
-                    const uniqueNew = converted.filter(e => !existingKeys.has(`${("countryCode" in e ? e.countryCode : "")}-${e.date}-${e.name}`));
+                    const existingKeys = new Set(prev.map(getHolidayKey));
+                    const uniqueNew = converted.filter(e => !existingKeys.has(getHolidayKey(e)));
                     return [...prev, ...uniqueNew];
                 });
             });
