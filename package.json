@@ -5,8 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:free": "APP_EDITION=free vite",
+    "dev:extended": "APP_EDITION=extended vite",
     "test": "jest --watchAll=false",
-    "build": "tsc && vite build",
+    "build:free": "vite build",
+    "build:extended": "APP_EDITION=extended vite build",
+    "build": "tsc && npm run build:free && npm run build:extended",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

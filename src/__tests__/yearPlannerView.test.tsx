@@ -365,11 +365,11 @@ describe("YearPlannerView & ISO Week", () => {
                 </LanguageProvider>
             </MemoryRouter>
         );
-        const disabledPlannerBtn0 = getPlannerButton();
-        expect(disabledPlannerBtn0).toBeDisabled();
-        expect(disabledPlannerBtn0.getAttribute("title")).toBe("Available only when 1 country is selected");
-        fireEvent.click(disabledPlannerBtn0);
-        expect(onSetMode).not.toHaveBeenCalled();
+        const enabledPlannerBtn0 = getPlannerButton();
+        expect(enabledPlannerBtn0).toBeEnabled();
+        expect(enabledPlannerBtn0.getAttribute("title")).toBe("Year planner");
+        fireEvent.click(enabledPlannerBtn0);
+        expect(onSetMode).toHaveBeenCalledWith("planner");
     });
 
     it("ActionButtons mode dropdown opens menu with available menuitemradio options, calls onSetMode, and closes", () => {
@@ -388,7 +388,7 @@ describe("YearPlannerView & ISO Week", () => {
             </MemoryRouter>
         );
 
-        const trigger = screen.getByRole("button", { name: /View mode: Year view/i });
+        const trigger = screen.getByRole("button", { name: /View mode: Multi-country view/i });
         expect(trigger.getAttribute("aria-haspopup")).toBe("menu");
         expect(trigger.getAttribute("aria-expanded")).toBe("false");
         expect(screen.queryByRole("menu")).toBeNull();
@@ -400,7 +400,7 @@ describe("YearPlannerView & ISO Week", () => {
         let items = within(menu).getAllByRole("menuitemradio");
         expect(items.map(item => item.textContent)).toEqual([
             expect.stringContaining("Year planner"),
-            expect.stringContaining("Year view"),
+            expect.stringContaining("Multi-country view"),
             expect.stringContaining("Month view"),
             expect.stringContaining("Countries view"),
         ]);
@@ -428,12 +428,12 @@ describe("YearPlannerView & ISO Week", () => {
             </MemoryRouter>
         );
 
-        fireEvent.click(screen.getByRole("button", { name: /View mode: Year view/i }));
+        fireEvent.click(screen.getByRole("button", { name: /View mode: Multi-country view/i }));
         menu = screen.getByRole("menu", { name: /View mode/i });
         items = within(menu).getAllByRole("menuitemradio");
         expect(items.map(item => item.textContent)).toEqual([
             expect.stringContaining("Year planner"),
-            expect.stringContaining("Year view"),
+            expect.stringContaining("Multi-country view"),
             expect.stringContaining("Month view"),
             expect.stringContaining("Countries view"),
         ]);
@@ -579,5 +579,54 @@ describe("YearPlannerView & ISO Week", () => {
             const spans = cell.querySelectorAll("span");
             expect(spans[1]?.textContent).toMatch(/^(Mo|Tu|We|Th|Fr|Sa|Su)$/);
         }
+    });
+
+    it("renders Show school holidays checkbox alongside Align by top only when setShowSchoolHolidays is provided", () => {
+        const currentDate = new UTCDate("2027-01-01");
+        const onSetShowSchoolHolidays = jest.fn();
+        const { rerender } = render(
+            <LanguageProvider>
+                <YearPlannerView
+                    shouldAnimate={false}
+                    selectedDays={[]}
+                    onModeChange={() => {}}
+                    currentDate={currentDate}
+                    dateForPopup={null}
+                    setDateForPopup={() => {}}
+                    isEditable={false}
+                    setSelectedDay={() => {}}
+                    countryData={{}}
+                    showSchoolHolidays={false}
+                    setShowSchoolHolidays={onSetShowSchoolHolidays}
+                />
+            </LanguageProvider>
+        );
+
+        const schoolCheckbox = screen.getByLabelText("Show school holidays") as HTMLInputElement;
+        const alignCheckbox = screen.getByLabelText("Align by top") as HTMLInputElement;
+        expect(schoolCheckbox.checked).toBe(false);
+        expect(schoolCheckbox.closest("div")).toBe(alignCheckbox.closest("div"));
+
+        fireEvent.click(schoolCheckbox);
+        expect(onSetShowSchoolHolidays).toHaveBeenCalledWith(true);
+
+        rerender(
+            <LanguageProvider>
+                <YearPlannerView
+                    shouldAnimate={false}
+                    selectedDays={[]}
+                    onModeChange={() => {}}
+                    currentDate={currentDate}
+                    dateForPopup={null}
+                    setDateForPopup={() => {}}
+                    isEditable={false}
+                    setSelectedDay={() => {}}
+                    countryData={{}}
+                />
+            </LanguageProvider>
+        );
+
+        expect(screen.queryByLabelText("Show school holidays")).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Align by top")).toBeInTheDocument();
     });
 });

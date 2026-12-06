@@ -857,9 +857,16 @@ dialog.popup .closeBtn:focus-visible {
   font-size: 2rem;
 }
 
-.plannerAlignToggle {
+.plannerOptions {
   position: absolute;
   inset-inline-end: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.plannerAlignToggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1140,7 +1147,7 @@ dialog.popup .closeBtn:focus-visible {
     justify-content: space-between;
   }
 
-  .plannerAlignToggle {
+  .plannerOptions {
     position: static;
   }
 

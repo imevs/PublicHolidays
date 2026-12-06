@@ -82,7 +82,9 @@ export interface TranslationDictionary {
         currentTimePrefix: string;
         hideInactive: string;
         showAll: string;
+        reset: string;
         noSchoolHolidayData: string;
+        maxCountriesReached: string;
     };
     continents: Record<ContinentId, string>;
     countries: Record<CountryCode, string>;
@@ -197,10 +199,12 @@ export interface TranslationDictionary {
         features: {
             multiCountryTitle: string;
             multiCountryDesc: string;
+            multiCountryDescFree: string;
             longWeekendsTitle: string;
             longWeekendsDesc: string;
             printableExportTitle: string;
             printableExportDesc: string;
+            printableExportDescFree: string;
             customBuilderTitle: string;
             customBuilderDesc: string;
         };
@@ -219,10 +223,13 @@ export interface TranslationDictionary {
         faqs: {
             compareQuestion: string;
             compareAnswer: string;
+            compareAnswerFree: string;
             longWeekendsQuestion: string;
             longWeekendsAnswer: string;
             exportPrintQuestion: string;
             exportPrintAnswer: string;
+            exportPrintQuestionFree: string;
+            exportPrintAnswerFree: string;
             customCalendarQuestion: string;
             customCalendarAnswer: string;
         };

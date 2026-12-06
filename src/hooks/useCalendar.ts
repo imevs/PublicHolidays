@@ -12,6 +12,8 @@ import type { CountryCode } from "../data/countryNames.ts";
 import { type DateString, type DateThreeParts, UTCDate } from "../utils/UTCDate.ts";
 import { dateLocale } from "../consts.ts";
 import { LONG_HOLIDAY_PALETTE } from "../utils/longHolidayColors.ts";
+import { ALLOW_COUNTRY_VIEW, MAX_COUNTRIES } from "../config/edition.ts";
+import { isAllowedCountry } from "../data/holidays_v2/continents/index.ts";
 
 const dateFormatter = new Intl.DateTimeFormat(dateLocale);
 
@@ -283,7 +285,10 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
         const urlSearchParams = getParams();
         const countries = urlSearchParams.get("countries") ?? "";
         if (countries) {
-            setSelectedCountries(countries.split(",") as CountryCode[]);
+            const rawCodes = countries.split(",").map(c => c.trim()).filter(Boolean) as CountryCode[];
+            const uniqueAllowed = Array.from(new Set(rawCodes)).filter(isAllowedCountry);
+            const limited = MAX_COUNTRIES !== null ? uniqueAllowed.slice(0, MAX_COUNTRIES) : uniqueAllowed;
+            setSelectedCountries(limited.length > 0 ? limited : ["LV"]);
         }
         const date = urlSearchParams.get("date") ?? "";
         if (date) {
@@ -297,7 +302,12 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
             }
         }
         const urlMode = urlSearchParams.get("mode") as CalendarMode;
-        if (urlMode === "month" || urlMode === "year" || urlMode === "planner" || urlMode === "monthCountries") {
+        if (
+            urlMode === "month" ||
+            urlMode === "year" ||
+            urlMode === "planner" ||
+            (ALLOW_COUNTRY_VIEW && urlMode === "monthCountries")
+        ) {
             setMode(urlMode);
         }
         const showAll = urlSearchParams.get("all") as "1" | "0";
@@ -316,7 +326,8 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
         };
     }, []);
 
-    const holidaysIndex = useMemo(() => buildHolidaysIndex(holidaysData, showSchoolHolidays), [holidaysData, showSchoolHolidays]);
+    const effectiveShowSchoolHolidays = mode === "planner" && showSchoolHolidays;
+    const holidaysIndex = useMemo(() => buildHolidaysIndex(holidaysData, effectiveShowSchoolHolidays), [holidaysData, effectiveShowSchoolHolidays]);
 
     const selectedYearDays = useMemo((): CalendarDay[] => {
         const days = calcSelectedDays(currentDate, holidaysIndex, selectedCountries, 0);
@@ -344,14 +355,40 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
         hasInteractedRef.current = true;
         setShouldScrollToMonth(false);
         setSelectedCountries(prev => {
-            const newCountries = prev.includes(countryCode)
-                ? prev.filter(c => c !== countryCode)
-                : [...prev, countryCode];
+            let newCountries: CountryCode[];
+            if (mode === "planner") {
+                if (!isAllowedCountry(countryCode)) {
+                    return prev;
+                }
+                if (prev.length === 1 && prev[0] === countryCode) {
+                    return prev;
+                }
+                newCountries = [countryCode];
+            } else if (prev.includes(countryCode)) {
+                newCountries = prev.filter(c => c !== countryCode);
+            } else {
+                if (!isAllowedCountry(countryCode)) {
+                    return prev;
+                }
+                if (MAX_COUNTRIES !== null && prev.length >= MAX_COUNTRIES) {
+                    return prev;
+                }
+                newCountries = [...prev, countryCode];
+            }
             const params = getParams();
             params.set("countries", newCountries.join(","));
             window.location.hash = decodeURIComponent(params.toString());
             return newCountries;
         });
+    }, [mode]);
+
+    const resetCountries = useCallback((): void => {
+        hasInteractedRef.current = true;
+        setShouldScrollToMonth(false);
+        setSelectedCountries([]);
+        const params = getParams();
+        params.delete("countries");
+        window.location.hash = decodeURIComponent(params.toString());
     }, []);
 
     const handleDateChange = useCallback((newDate: UTCDate): void => {
@@ -375,6 +412,9 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
     }, []);
 
     const handleModeChange = useCallback((newMode: CalendarMode, month: number): void => {
+        if (!ALLOW_COUNTRY_VIEW && newMode === "monthCountries") {
+            return;
+        }
         hasInteractedRef.current = true;
         setShouldScrollToMonth(false);
         const params = getParams();
@@ -406,6 +446,7 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
         mode,
         navigateMonth,
         toggleCountry,
+        resetCountries,
         handleDateChange,
         handleModeChange,
         showAllCountries,

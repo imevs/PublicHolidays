@@ -343,7 +343,7 @@ describe("useCalendar", () => {
             },
         ]);
 
-        window.location.hash = "date=2025-05-01&countries=LV";
+        window.location.hash = "date=2025-05-01&countries=LV&mode=planner";
         const { result } = renderHook(() => useCalendar(events));
 
         // Hidden by default
@@ -368,11 +368,21 @@ describe("useCalendar", () => {
         expect(result.current.showSchoolHolidays).toBe(false);
 
         // Initial hash load
-        window.location.hash = "date=2025-05-01&countries=LV&school=1";
+        window.location.hash = "date=2025-05-01&countries=LV&mode=planner&school=1";
         const { result: result2 } = renderHook(() => useCalendar(events));
         expect(result2.current.showSchoolHolidays).toBe(true);
         const day12_loaded = result2.current.selectedMonthDays.find(d => d.date.toISOString().startsWith("2025-05-12"));
         expect(day12_loaded?.events.some(e => "type" in e && (e.type as string[])?.includes("School Holiday"))).toBe(true);
+
+        // Switching to "year" mode hides school holidays from selectedMonthDays and selectedYearDays
+        act(() => {
+            result2.current.handleModeChange("year", 4);
+        });
+        expect(result2.current.mode).toBe("year");
+        const day12_yearMonth = result2.current.selectedMonthDays.find(d => d.date.toISOString().startsWith("2025-05-12"));
+        const day12_yearAll = result2.current.selectedYearDays.find(d => d.date.toISOString().startsWith("2025-05-12"));
+        expect(day12_yearMonth?.events.some(e => "type" in e && (e.type as string[])?.includes("School Holiday"))).toBe(false);
+        expect(day12_yearAll?.events.some(e => "type" in e && (e.type as string[])?.includes("School Holiday"))).toBe(false);
 
         // School holidays do not trigger long holiday streaks
         // Create a sequence of 3 school holidays surrounding a weekend or consecutive days
@@ -387,11 +397,48 @@ describe("useCalendar", () => {
                 ],
             },
         ]);
-        window.location.hash = "date=2025-05-01&countries=LV&school=1";
+        window.location.hash = "date=2025-05-01&countries=LV&mode=planner&school=1";
         const { result: resultStreak } = renderHook(() => useCalendar(schoolStreakEvents));
         const sDays = resultStreak.current.selectedMonthDays.filter(d => ["2025-05-05", "2025-05-06", "2025-05-07"].some(dateStr => d.date.toISOString().startsWith(dateStr)));
         for (const d of sDays) {
             expect(d.isLongHoliday).not.toBe(true);
         }
+    });
+
+    it("replaces selected country instead of adding or deselecting in planner mode", () => {
+        window.location.hash = "date=2025-05-01&countries=LV";
+        const { result } = renderHook(() => useCalendar(convertEvents(Object.values(allHolidays))));
+
+        act(() => {
+            result.current.handleModeChange("planner", 4);
+        });
+        expect(result.current.mode).toBe("planner");
+        expect(result.current.selectedCountries).toEqual(["LV"]);
+
+        act(() => {
+            result.current.toggleCountry("DE");
+        });
+        expect(result.current.selectedCountries).toEqual(["DE"]);
+        expect(window.location.hash).toContain("countries=DE");
+        expect(result.current.mode).toBe("planner");
+
+        act(() => {
+            result.current.toggleCountry("DE");
+        });
+        expect(result.current.selectedCountries).toEqual(["DE"]);
+    });
+
+    it("resetCountries clears selectedCountries to [] and removes countries from window.location.hash", () => {
+        window.location.hash = "date=2025-05-01&countries=LV,DE";
+        const { result } = renderHook(() => useCalendar(convertEvents(Object.values(allHolidays))));
+        expect(result.current.selectedCountries).toEqual(["LV", "DE"]);
+
+        act(() => {
+            result.current.resetCountries();
+        });
+
+        expect(result.current.selectedCountries).toEqual([]);
+        expect(window.location.hash).not.toContain("countries=");
+        expect(window.location.hash).toContain("date=2025-05-01");
     });
 });

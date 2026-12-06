@@ -83,7 +83,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: prNumber,
-              body: `✅ Your changes have been deployed to GitHub Pages.\n\n📍 Preview: ${pagesUrl}`
+              body: `✅ Your changes have been deployed to GitHub Pages.\n\n📍 Preview (Free): ${pagesUrl}\n📍 Preview (Extended): ${pagesUrl}/extended`
             });
 
             core.info(`Posted deployment comment to PR #${prNumber}`);

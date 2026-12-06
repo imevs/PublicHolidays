@@ -2,6 +2,9 @@ import React from "react";
 import { useNavigate } from "react-router";
 import { APP_BASE_NAME } from "../../consts.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
+import { ALLOW_CUSTOMIZATION, EUROPE_ONLY, IS_FREE, MAX_COUNTRIES } from "../../config/edition.ts";
+import { isAllowedCountry } from "../../data/holidays_v2/continents/index.ts";
+import type { CountryCode } from "../../data/countryNames.ts";
 import styles from "./SeoLandingSection.module.css";
 
 interface SeoLandingSectionProps {
@@ -36,7 +39,7 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
         {
             key: "multiCountry",
             title: seo.features.multiCountryTitle,
-            desc: seo.features.multiCountryDesc,
+            desc: IS_FREE ? seo.features.multiCountryDescFree : seo.features.multiCountryDesc,
         },
         {
             key: "longWeekends",
@@ -46,32 +49,52 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
         {
             key: "printableExport",
             title: seo.features.printableExportTitle,
-            desc: seo.features.printableExportDesc,
+            desc: IS_FREE ? seo.features.printableExportDescFree : seo.features.printableExportDesc,
         },
-        {
-            key: "customBuilder",
-            title: seo.features.customBuilderTitle,
-            desc: seo.features.customBuilderDesc,
-        },
+        ...(ALLOW_CUSTOMIZATION
+            ? [
+                {
+                    key: "customBuilder",
+                    title: seo.features.customBuilderTitle,
+                    desc: seo.features.customBuilderDesc,
+                },
+            ]
+            : []),
     ];
+
+    const presets = (
+        EUROPE_ONLY
+            ? PRESETS.filter((preset) =>
+                preset.countries.split(",").every((code) => isAllowedCountry(code as CountryCode))
+            )
+            : PRESETS
+    ).map((preset) => {
+        if (MAX_COUNTRIES === null) return preset;
+        const limited = preset.countries.split(",").slice(0, MAX_COUNTRIES).join(",");
+        return { ...preset, countries: limited };
+    });
 
     const faqs = [
         {
             question: seo.faqs.compareQuestion,
-            answer: seo.faqs.compareAnswer,
+            answer: IS_FREE ? seo.faqs.compareAnswerFree : seo.faqs.compareAnswer,
         },
         {
             question: seo.faqs.longWeekendsQuestion,
             answer: seo.faqs.longWeekendsAnswer,
         },
         {
-            question: seo.faqs.exportPrintQuestion,
-            answer: seo.faqs.exportPrintAnswer,
+            question: IS_FREE ? seo.faqs.exportPrintQuestionFree : seo.faqs.exportPrintQuestion,
+            answer: IS_FREE ? seo.faqs.exportPrintAnswerFree : seo.faqs.exportPrintAnswer,
         },
-        {
-            question: seo.faqs.customCalendarQuestion,
-            answer: seo.faqs.customCalendarAnswer,
-        },
+        ...(ALLOW_CUSTOMIZATION
+            ? [
+                {
+                    question: seo.faqs.customCalendarQuestion,
+                    answer: seo.faqs.customCalendarAnswer,
+                },
+            ]
+            : []),
     ];
 
     const handlePresetClick = (e: React.MouseEvent<HTMLAnchorElement>, countries: string) => {
@@ -127,7 +150,7 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
                     <h3 className={styles.subHeading}>{seo.presetsHeading}</h3>
                     <p className={styles.presetsDesc}>{seo.presetsDesc}</p>
                     <div className={styles.presetsList}>
-                        {PRESETS.map((preset) => (
+                        {presets.map((preset) => (
                             <a
                                 key={preset.key}
                                 href={`/${APP_BASE_NAME}/Holidays#countries=${preset.countries}`}

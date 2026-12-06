@@ -32,6 +32,7 @@ export const Holidays: React.FC = () => {
         mode,
         navigateMonth,
         toggleCountry,
+        resetCountries,
         handleDateChange,
         handleModeChange,
         showAllCountries,
@@ -80,7 +81,7 @@ export const Holidays: React.FC = () => {
     }, []);
 
     useEffect(() => {
-        if (mode === "planner" && selectedCountries.length !== 1) {
+        if (mode === "planner" && selectedCountries.length > 1) {
             handleModeChange("year", currentDate.getMonth());
         }
     }, [mode, selectedCountries.length, handleModeChange, currentDate]);
@@ -109,10 +110,10 @@ export const Holidays: React.FC = () => {
                     setShowAllCountries={setShowAllCountries}
                     selectedCountries={selectedCountries}
                     onToggleCountry={toggleCountry}
+                    onResetCountries={resetCountries}
                     highlightLongHolidays={highlightLongHolidays}
                     setHighlightLongHolidays={setHighlightLongHolidays}
-                    showSchoolHolidays={showSchoolHolidays}
-                    setShowSchoolHolidays={setShowSchoolHolidays}
+                    showSchoolHolidays={mode === "planner" ? showSchoolHolidays : false}
                     year={year}
                 />}
             />
@@ -135,7 +136,8 @@ export const Holidays: React.FC = () => {
                     shouldScrollToMonth={shouldScrollToMonth}
                     onScrolledToMonth={clearShouldScrollToMonth}
                     highlightLongHolidays={highlightLongHolidays}
-                    showSchoolHolidays={showSchoolHolidays}
+                    showSchoolHolidays={mode === "planner" ? showSchoolHolidays : false}
+                    setShowSchoolHolidays={mode === "planner" ? setShowSchoolHolidays : undefined}
                     selectedCountries={selectedCountries}
                 />
 

@@ -4,6 +4,7 @@ import "./index.css";
 import { createBrowserRouter, Outlet, useNavigate, useSearchParams } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { APP_BASE_NAME } from "./consts";
+import { ALLOW_CUSTOMIZATION } from "./config/edition.ts";
 import React, { useEffect } from "react";
 import { LanguageProvider } from "./i18n/LanguageContext.tsx";
 import { Holidays } from "./Holidays.tsx";
@@ -44,11 +45,19 @@ const router = createBrowserRouter([
                 path: "Holidays",
                 Component: Holidays,
             },
+            ...(ALLOW_CUSTOMIZATION
+                ? [
+                    {
+                        path: "EditEvents",
+                        async lazy() {
+                            return { Component: (await import("./AnyEvents.tsx")).AnyEvents };
+                        },
+                    },
+                ]
+                : []),
             {
-                path: "EditEvents",
-                async lazy() {
-                    return { Component: (await import("./AnyEvents.tsx")).AnyEvents };
-                },
+                path: "*",
+                Component: Holidays,
             },
         ],
     },
