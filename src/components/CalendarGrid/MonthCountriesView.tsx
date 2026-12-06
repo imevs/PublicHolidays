@@ -30,7 +30,7 @@ interface MonthCountriesViewProps {
 
 function getPublicHolidaySpanKey(h: HolidayWithCountry): string {
     const category = h.type?.includes("School Holiday") ? "school" : "public";
-    return `${h.countryCode}|${h.subregion ?? ""}|${category}|${h.rangeStart ?? ""}|${h.name}`;
+    return `${h.countryCode}|${h.subregion ?? ""}|${category}|${h.rangeStart ?? ""}|${h.endDate ?? ""}|${h.name}|${h.localName ?? ""}`;
 }
 
 function getCustomEventSpanKey(ev: OtherEvent): string {
@@ -153,11 +153,130 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
     const customEventsPerDay = yearDays.map(day => day.events.filter((e): e is OtherEvent => e.kind === "other"));
     const spannedCustomPerDay = computeSpans(customEventsPerDay, getCustomEventSpanKey);
 
-    const getSchoolHolidayRowSummary = (holidaysPerDay: HolidayWithCountry[][]) => {
-        const schoolDays = holidaysPerDay.filter(dayHolidays =>
-            dayHolidays.some(h => h.type?.includes("School Holiday"))
-        ).length;
-        return schoolDays > 0 ? format(t.calendarGrid.schoolHolidaysCount, { days: schoolDays }) : "";
+    const getSchoolHolidaySummary = (holidaysPerDay: HolidayWithCountry[][]): { summary: string; detail: string } => {
+        interface SchoolOccurrence {
+            name: string;
+            note: string;
+            days: Set<number>;
+            minDayIdx: number;
+            maxDayIdx: number;
+        }
+        const occurrences = new Map<string, SchoolOccurrence>();
+        for (let dayIdx = 0; dayIdx < holidaysPerDay.length; dayIdx++) {
+            for (const h of holidaysPerDay[dayIdx]) {
+                if (!h.type?.includes("School Holiday")) continue;
+                const key = `${h.name}|${h.rangeStart ?? h.date}|${h.endDate ?? h.date}|${h.localName ?? ""}`;
+                let occ = occurrences.get(key);
+                if (!occ) {
+                    occ = {
+                        name: h.name,
+                        note: h.localName && h.localName !== h.name ? h.localName.trim() : "",
+                        days: new Set<number>(),
+                        minDayIdx: dayIdx,
+                        maxDayIdx: dayIdx,
+                    };
+                    occurrences.set(key, occ);
+                }
+                occ.days.add(dayIdx);
+                if (dayIdx < occ.minDayIdx) occ.minDayIdx = dayIdx;
+                if (dayIdx > occ.maxDayIdx) occ.maxDayIdx = dayIdx;
+            }
+        }
+
+        if (occurrences.size === 0) {
+            return { summary: "", detail: "" };
+        }
+
+        const byName = new Map<string, SchoolOccurrence[]>();
+        for (const occ of occurrences.values()) {
+            let list = byName.get(occ.name);
+            if (!list) {
+                list = [];
+                byName.set(occ.name, list);
+            }
+            list.push(occ);
+        }
+
+        const baseDays = new Set<number>();
+        const variantClusters: { label: string; days: Set<number> }[][] = [];
+
+        for (const group of byName.values()) {
+            group.sort((a, b) => a.minDayIdx - b.minDayIdx);
+            const clusters: { items: SchoolOccurrence[]; maxDayIdx: number }[] = [];
+            for (const occ of group) {
+                const lastCluster = clusters[clusters.length - 1];
+                if (!lastCluster || occ.minDayIdx - lastCluster.maxDayIdx > 60) {
+                    clusters.push({ items: [occ], maxDayIdx: occ.maxDayIdx });
+                } else {
+                    lastCluster.items.push(occ);
+                    if (occ.maxDayIdx > lastCluster.maxDayIdx) {
+                        lastCluster.maxDayIdx = occ.maxDayIdx;
+                    }
+                }
+            }
+
+            for (const cluster of clusters) {
+                if (cluster.items.length > 1 && new Set(cluster.items.map(i => i.note)).size > 1) {
+                    const mergedByLabel = new Map<string, Set<number>>();
+                    for (const item of cluster.items) {
+                        const label = item.note || item.name;
+                        let set = mergedByLabel.get(label);
+                        if (!set) {
+                            set = new Set<number>();
+                            mergedByLabel.set(label, set);
+                        }
+                        for (const d of item.days) set.add(d);
+                    }
+                    variantClusters.push(
+                        Array.from(mergedByLabel.entries()).map(([label, days]) => ({ label, days }))
+                    );
+                } else {
+                    for (const item of cluster.items) {
+                        for (const d of item.days) baseDays.add(d);
+                    }
+                }
+            }
+        }
+
+        const countExtraDays = (days: Set<number>): number => {
+            let c = 0;
+            for (const d of days) if (!baseDays.has(d)) c++;
+            return c;
+        };
+
+        let minDays = baseDays.size;
+        let maxDays = baseDays.size;
+        if (variantClusters.length > 0) {
+            let minExtra = 0;
+            let maxExtra = 0;
+            for (const variants of variantClusters) {
+                const extras = variants.map(v => countExtraDays(v.days));
+                minExtra += Math.min(...extras);
+                maxExtra += Math.max(...extras);
+            }
+            minDays = baseDays.size + minExtra;
+            maxDays = baseDays.size + maxExtra;
+        }
+
+        const daysParam = minDays === maxDays ? minDays : `${minDays}–${maxDays}`;
+        const summary = maxDays > 0 ? format(t.calendarGrid.schoolHolidaysCount, { days: daysParam }) : "";
+
+        let detail = "";
+        if (
+            variantClusters.length === 1 &&
+            variantClusters[0].length <= 6 &&
+            variantClusters[0].every(v => !v.label.startsWith("Regions:"))
+        ) {
+            detail = variantClusters[0]
+                .map(v => {
+                    const vTotal = baseDays.size + countExtraDays(v.days);
+                    const daysUnit = format(t.calendarGrid.schoolHolidaysCount, { days: vTotal }).replace(/^.*:\s*/, "");
+                    return `${v.label}: ${daysUnit}`;
+                })
+                .join("; ");
+        }
+
+        return { summary, detail };
     };
 
     const countryRows = effectiveCountries.map((countryCode, countryIndex) => {
@@ -168,8 +287,11 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
         );
         const spannedPerDay = computeSpans(countryHolidaysPerDay, getPublicHolidaySpanKey);
         let rowSummary = "";
+        let rowSummaryDetail = "";
         if (showSchoolHolidays) {
-            rowSummary = getSchoolHolidayRowSummary(countryHolidaysPerDay);
+            const schoolSummary = getSchoolHolidaySummary(countryHolidaysPerDay);
+            rowSummary = schoolSummary.summary;
+            rowSummaryDetail = schoolSummary.detail;
         } else {
             const extraDaysOff = countryHolidaysPerDay.filter((dayHolidays, idx) =>
                 !yearDays[idx].isWeekend && dayHolidays.some(h => !h.type?.includes("School Holiday"))
@@ -196,11 +318,13 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                     e.kind === "publicHoliday" && e.countryCode === countryCode && e.subregion === subregion
                 )
             );
+            const subSchoolSummary = getSchoolHolidaySummary(subregionHolidaysPerDay);
             return {
                 subregion,
                 holidaysPerDay: subregionHolidaysPerDay,
                 spannedPerDay: computeSpans(subregionHolidaysPerDay, getPublicHolidaySpanKey),
-                rowSummary: getSchoolHolidayRowSummary(subregionHolidaysPerDay),
+                rowSummary: subSchoolSummary.summary,
+                rowSummaryDetail: subSchoolSummary.detail,
             };
         });
 
@@ -210,6 +334,7 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
             countryHolidaysPerDay,
             spannedPerDay,
             rowSummary,
+            rowSummaryDetail,
             subregionRows,
         };
     });
@@ -259,14 +384,18 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                     const isSchool = holiday.type?.includes("School Holiday") === true;
                     const isMultiDay = spanDays > 1;
                     const localizedName = getLocalizedHolidayName(holiday.name, holiday.countryCode, language);
+                    const badgeTitle =
+                        isSchool && holiday.localName && holiday.localName !== holiday.name && !holiday.localName.startsWith("Regions:")
+                            ? `${localizedName} (${holiday.localName})`
+                            : localizedName;
                     if (spanDays === 1 && !showSingleDayDescriptions) {
                         return (
                             <div
                                 key={hIdx}
                                 data-span-days={1}
                                 className={`${styles.singleDayMarker} ${isSchool ? styles.schoolHolidayBadge : ""}`}
-                                title={localizedName}
-                                aria-label={localizedName}
+                                title={badgeTitle}
+                                aria-label={badgeTitle}
                             />
                         );
                     }
@@ -281,7 +410,7 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                                 isSchool && isMultiDay ? styles.schoolHolidaySpan : "",
                             ].filter(Boolean).join(" ")}
                             style={isMultiDay ? ({ "--span-days": spanDays } as React.CSSProperties) : undefined}
-                            title={localizedName}
+                            title={badgeTitle}
                         >
                             {localizedName}
                         </div>
@@ -362,10 +491,11 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                         </tr>
                     </thead>
                     <tbody>
-                        {countryRows.map(({ countryCode, countryColor, countryHolidaysPerDay, spannedPerDay, rowSummary, subregionRows }) => {
+                        {countryRows.map(({ countryCode, countryColor, countryHolidaysPerDay, spannedPerDay, rowSummary, rowSummaryDetail, subregionRows }) => {
                             const countryDisplayName = getCountryName(countryCode, countryNames[countryCode]);
+                            const summaryWithDetail = rowSummaryDetail ? `${rowSummary} (${rowSummaryDetail})` : rowSummary;
                             const rowHeaderTitle = rowSummary
-                                ? `${countryDisplayName} — ${rowSummary}`
+                                ? `${countryDisplayName} — ${summaryWithDetail}`
                                 : countryDisplayName;
 
                             return (
@@ -382,10 +512,13 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                                         </th>
                                         {renderHolidayCells(countryCode, countryColor, countryHolidaysPerDay, spannedPerDay)}
                                     </tr>
-                                    {subregionRows.map(({ subregion, holidaysPerDay: subHolidaysPerDay, spannedPerDay: subSpannedPerDay, rowSummary: subRowSummary }) => {
+                                    {subregionRows.map(({ subregion, holidaysPerDay: subHolidaysPerDay, spannedPerDay: subSpannedPerDay, rowSummary: subRowSummary, rowSummaryDetail: subRowSummaryDetail }) => {
                                         const subregionDisplayName = getSubregionName(subregion);
+                                        const subSummaryWithDetail = subRowSummaryDetail
+                                            ? `${subRowSummary} (${subRowSummaryDetail})`
+                                            : subRowSummary;
                                         const subRowHeaderTitle = subRowSummary
-                                            ? `${countryDisplayName} (${subregionDisplayName}) — ${subRowSummary}`
+                                            ? `${countryDisplayName} (${subregionDisplayName}) — ${subSummaryWithDetail}`
                                             : `${countryDisplayName} (${subregionDisplayName})`;
                                         return (
                                             <tr

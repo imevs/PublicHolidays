@@ -2,8 +2,9 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import CalendarGrid from "../components/CalendarGrid/CalendarGrid.tsx";
 import { MonthCountriesView } from "../components/CalendarGrid/MonthCountriesView.tsx";
 import { UTCDate, DateString } from "../utils/UTCDate.ts";
-import { CalendarDay as CalendarDayType } from "../types/index.ts";
+import { CalendarDay as CalendarDayType, HolidayWithCountry } from "../types/index.ts";
 import type { CountryName, CountryCode } from "../data/countryNames.ts";
+import { expandDateRange } from "../utils/convertEvents.ts";
 
 describe("MonthCountriesView component", () => {
     it("renders full-year horizontally scrollable matrix with 12 month headers and 365 day columns", () => {
@@ -842,5 +843,129 @@ describe("MonthCountriesView component", () => {
         );
         const renderedCountries = countryRows.map(row => row.getAttribute("data-country"));
         expect(renderedCountries).toEqual(["AT", "BE", "DE", "LV"]);
+    });
+
+    function buildDaysFromSchoolRanges(
+        countryCode: CountryCode,
+        countryName: CountryName,
+        ranges: { start: DateString; end: DateString; name: string; localName: string }[],
+    ): CalendarDayType[] {
+        const eventsByDate = new Map<DateString, HolidayWithCountry[]>();
+        for (const r of ranges) {
+            const dates = expandDateRange(r.start, r.end);
+            for (const d of dates) {
+                const list = eventsByDate.get(d) ?? [];
+                list.push({
+                    date: d,
+                    endDate: r.end,
+                    rangeStart: r.start,
+                    isRange: dates.length > 1,
+                    name: r.name,
+                    localName: r.localName,
+                    kind: "publicHoliday",
+                    type: ["School Holiday"],
+                    country: countryName,
+                    countryCode,
+                });
+                eventsByDate.set(d, list);
+            }
+        }
+        return Array.from(eventsByDate.entries()).map(([dateStr, events]) => {
+            const date = new UTCDate(dateStr);
+            const dow = date.getDay();
+            return {
+                date,
+                isCurrentYear: true,
+                isCurrentMonth: false,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: dow === 0 || dow === 6,
+                dayNumber: date.getDate(),
+                events,
+            };
+        });
+    }
+
+    it("deduplicates equal-length school holiday programme variants and shows breakdown tooltip (Lithuania case)", () => {
+        const selectedDays = buildDaysFromSchoolRanges("LT" as CountryCode, "Lithuania" as CountryName, [
+            { start: "2025-01-02", end: "2025-01-03", name: "Christmas Holidays", localName: "Christmas Holidays" },
+            { start: "2025-02-17", end: "2025-02-19", name: "Winter Holidays", localName: "Winter Holidays" },
+            { start: "2025-04-14", end: "2025-04-20", name: "Spring Holidays", localName: "Primary and secondary education" },
+            { start: "2025-04-21", end: "2025-04-27", name: "Spring Holidays", localName: "secondary school programme" },
+            { start: "2025-12-29", end: "2025-12-31", name: "Christmas Holidays", localName: "Christmas Holidays" },
+        ]);
+
+        const { container } = render(
+            <MonthCountriesView
+                selectedDays={selectedDays}
+                selectedCountries={["LT"]}
+                currentDate={new UTCDate("2025-04-15")}
+                dateForPopup={null}
+                setDateForPopup={() => {}}
+                isEditable={false}
+                countryData={{}}
+                onModeChange={() => {}}
+                showSchoolHolidays={true}
+            />
+        );
+
+        const ltRowHeader = container.querySelector("tr[data-country='LT'] th[scope='row']");
+        expect(ltRowHeader).not.toBeNull();
+        expect(ltRowHeader?.textContent).toContain("School holidays: 15d");
+        expect(ltRowHeader?.getAttribute("title")).toBe(
+            "Lithuania — School holidays: 15d (Primary and secondary education: 15d; secondary school programme: 15d)"
+        );
+
+        const springPrimaryBadge = container.querySelector(
+            "td[data-date='2025-04-14'][data-country='LT'] [data-span-days='7']"
+        );
+        expect(springPrimaryBadge?.getAttribute("title")).toBe(
+            "Spring Holidays (Primary and secondary education)"
+        );
+
+        const springSecondaryBadge = container.querySelector(
+            "td[data-date='2025-04-21'][data-country='LT'] [data-span-days='7']"
+        );
+        expect(springSecondaryBadge?.getAttribute("title")).toBe(
+            "Spring Holidays (secondary school programme)"
+        );
+    });
+
+    it("displays a min–max day range and per-programme tooltip for different-length programme variants", () => {
+        const selectedDays = buildDaysFromSchoolRanges("LT" as CountryCode, "Lithuania" as CountryName, [
+            { start: "2025-02-17", end: "2025-02-21", name: "Winter Holidays", localName: "Winter Holidays" },
+            { start: "2025-07-01", end: "2025-07-10", name: "Summer holidays", localName: "primary schools" },
+            { start: "2025-07-01", end: "2025-07-06", name: "Summer holidays", localName: "post-primary schools" },
+        ]);
+
+        const { container } = render(
+            <MonthCountriesView
+                selectedDays={selectedDays}
+                selectedCountries={["LT"]}
+                currentDate={new UTCDate("2025-07-05")}
+                dateForPopup={null}
+                setDateForPopup={() => {}}
+                isEditable={false}
+                countryData={{}}
+                onModeChange={() => {}}
+                showSchoolHolidays={true}
+            />
+        );
+
+        const ltRowHeader = container.querySelector("tr[data-country='LT'] th[scope='row']");
+        expect(ltRowHeader).not.toBeNull();
+        expect(ltRowHeader?.textContent).toContain("School holidays: 11–15d");
+        expect(ltRowHeader?.getAttribute("title")).toContain(
+            "(primary schools: 15d; post-primary schools: 11d)"
+        );
+
+        // Both same-day-start variants remain separate spans because span key includes endDate & localName
+        const jul1Cell = container.querySelector("td[data-date='2025-07-01'][data-country='LT']");
+        expect(jul1Cell?.querySelector("[data-span-days='10']")?.getAttribute("title")).toBe(
+            "Summer holidays (primary schools)"
+        );
+        expect(jul1Cell?.querySelector("[data-span-days='6']")?.getAttribute("title")).toBe(
+            "Summer holidays (post-primary schools)"
+        );
     });
 });
