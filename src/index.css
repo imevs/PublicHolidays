@@ -100,6 +100,11 @@ body {
   --checkbox-bg: #ffffff;
   --text-white: white;
   --flag-shadow: 0px 0px 1px rgba(0, 0, 0, 0.15);
+
+  --planner-weekend-bg: #e5e7eb;
+  --planner-holiday-bg: #f8d7da;
+  --planner-school-holiday-bg: #d1fae5;
+  --planner-custom-bg: #dbeafe;
 }
 
 
@@ -203,6 +208,11 @@ body {
   --checkbox-bg: #374151;
   --text-white: white;
   --flag-shadow: 0 0 1px rgba(255, 255, 255, 0.4);
+
+  --planner-weekend-bg: #2d3748;
+  --planner-holiday-bg: #7f1d1d;
+  --planner-school-holiday-bg: #14532d;
+  --planner-custom-bg: #1e3a5f;
 }
 
 /* Vibrant Theme - Bold purple gradients and vivid colors */
@@ -297,6 +307,11 @@ body {
   --checkbox-bg: #ffffff;
   --text-white: white;
   --flag-shadow: 0px 0px 1px rgba(255, 255, 255, 0.5);
+
+  --planner-weekend-bg: #e0f2fe;
+  --planner-holiday-bg: #7dd3fc;
+  --planner-school-holiday-bg: #a7f3d0;
+  --planner-custom-bg: #bae6fd;
 }
 
 /* Sunset Theme - Warm orange and pink tones */
@@ -389,6 +404,11 @@ body {
   --checkbox-bg: #ffffff;
   --text-white: white;
   --flag-shadow: 0px 0px 1px rgba(255, 247, 237, 0.6);
+
+  --planner-weekend-bg: #fef3c7;
+  --planner-holiday-bg: #fdba74;
+  --planner-school-holiday-bg: #d1fae5;
+  --planner-custom-bg: #fed7aa;
 }
 
 /* iOS Theme - Following Apple's Human Interface Guidelines */
@@ -513,6 +533,11 @@ body {
   --checkbox-bg: #ffffff;
   --text-white: #ffffff;
   --flag-shadow: 0px 0px 1px rgba(0, 0, 0, 0.1);
+
+  --planner-weekend-bg: rgba(255, 149, 0, 0.14);
+  --planner-holiday-bg: rgba(255, 59, 48, 0.2);
+  --planner-school-holiday-bg: rgba(52, 199, 89, 0.2);
+  --planner-custom-bg: rgba(0, 122, 255, 0.16);
 }
 
 /* Material Design Theme - Following Google's Material Design 3 Guidelines */
@@ -646,6 +671,11 @@ body {
   --checkbox-bg: #FFFFFF;
   --text-white: #FFFFFF;
   --flag-shadow: 0px 1px 3px rgba(0, 0, 0, 0.12);
+
+  --planner-weekend-bg: #FFF3E0;
+  --planner-holiday-bg: #FFCDD2;
+  --planner-school-holiday-bg: #C8E6C9;
+  --planner-custom-bg: #BBDEFB;
 }
 
 /* Creme Theme - Sketchy, organic aesthetic with organic borders and warm colors */
@@ -738,6 +768,11 @@ body {
   --checkbox-bg: #fffdf8;
   --text-white: #fffdf8;
   --flag-shadow: 0px 0px 2px rgba(74, 55, 40, 0.15);
+
+  --planner-weekend-bg: #f3e8db;
+  --planner-holiday-bg: #f5cbb8;
+  --planner-school-holiday-bg: #d4edda;
+  --planner-custom-bg: #f2dfc4;
 }
 
 /* Creme theme: Improve text contrast on light holiday backgrounds */
@@ -1066,6 +1101,12 @@ body {
     #fafafa;
   --text-white: #f9f9f9;
   --flag-shadow: 0px 1px 2px rgba(42, 42, 42, 0.15);
+
+  --planner-cell-base: #fafafa;
+  --planner-weekend-bg: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(0, 0, 0, 0.05) 2px, rgba(0, 0, 0, 0.05) 4px), #e6e6e6;
+  --planner-holiday-bg: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(139, 90, 43, 0.14) 2px, rgba(139, 90, 43, 0.14) 4px), repeating-linear-gradient(-45deg, transparent, transparent 1px, rgba(139, 90, 43, 0.08) 1px, rgba(139, 90, 43, 0.08) 3px), #e8d5d0;
+  --planner-school-holiday-bg: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(34, 139, 34, 0.12) 2px, rgba(34, 139, 34, 0.12) 4px), #dcebd8;
+  --planner-custom-bg: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(0, 0, 0, 0.09) 2px, rgba(0, 0, 0, 0.09) 4px), #dedede;
 }
 
 /* Pencil Sketch visual effects - sketchy, uneven edges */
@@ -1091,6 +1132,10 @@ body {
 [data-theme='pencil'] [class*='day'] {
   /* Sketchy cell borders */
   border-radius: 2px 4px 3px 2px;
+}
+
+[data-theme='pencil'] [class*="plannerWrapper"] {
+  border-radius: 4px 6px 5px 4px;
 }
 
 body {
@@ -1301,6 +1346,33 @@ a:hover {
   --text-white: white;
   --flag-shadow: 0px 0px 1px rgba(26, 58, 74, 0.12);
   --primary-gradient: linear-gradient(135deg, #4a90c0 0%, #2c5aa0 100%);
+
+  --day-cell-bg: #f5fafc;
+  --day-border: #c8d8e8;
+  --day-hover: #e8f4f8;
+  --holiday-bg: #cce5f5;
+  --selected-day-bg: #a3d5f7;
+
+  --planner-weekend-bg: #d4e8f5;
+  --planner-holiday-bg: #f8b4b4;
+  --planner-school-holiday-bg: #bbf7d0;
+  --planner-custom-bg: #bfdbfe;
+}
+
+[data-theme='seasonal'] [class*="plannerCell"][class*="plannerWeekend"] {
+  background: color-mix(in srgb, var(--holiday-bg) 55%, var(--day-cell-bg)) !important;
+}
+[data-theme='seasonal'] [class*="plannerCell"][class*="plannerHoliday"] {
+  background: var(--planner-holiday-bg) !important;
+}
+[data-theme='seasonal'] [class*="plannerCell"][class*="plannerSchoolHoliday"] {
+  background: var(--planner-school-holiday-bg) !important;
+}
+[data-theme='seasonal'] [class*="plannerCell"][class*="plannerCustomEvent"] {
+  background: var(--planner-custom-bg) !important;
+}
+[data-theme='seasonal'] [class*="plannerCell"][class*="plannerRangeDay"] {
+  background: color-mix(in srgb, var(--range-color, #0d9488) 28%, var(--day-cell-bg)) !important;
 }
 
 /* Light Blue Theme - Based on January (Winter, Snow) */
@@ -1369,6 +1441,11 @@ a:hover {
   --checkbox-bg: #ffffff;
   --text-white: white;
   --flag-shadow: 0px 0px 1px rgba(26, 58, 74, 0.12);
+
+  --planner-weekend-bg: #dceefa;
+  --planner-holiday-bg: #9ecae8;
+  --planner-school-holiday-bg: #c6ebd8;
+  --planner-custom-bg: #b8ddf5;
 }
 
 /* Light Blue theme: Improve text contrast on light holiday backgrounds */
@@ -1464,6 +1541,11 @@ a:hover {
   --checkbox-bg: #ffffff;
   --text-white: white;
   --flag-shadow: 0px 0px 1px rgba(26, 58, 74, 0.12);
+
+  --planner-weekend-bg: #e0f2fe;
+  --planner-holiday-bg: #fde047;
+  --planner-school-holiday-bg: #bbf7d0;
+  --planner-custom-bg: #bae6fd;
 }
 
 /* Bright Blue snowfall and gold gleam animations */
@@ -1622,6 +1704,12 @@ a:hover {
   --flag-shadow: 0px 1px 2px rgba(48, 32, 16, 0.2);
 
   font-family: 'Georgia', 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
+
+  --planner-cell-base: #fbf7ee;
+  --planner-weekend-bg: #ebe0cc;
+  --planner-holiday-bg: #e6c3a5;
+  --planner-school-holiday-bg: #d5e3cd;
+  --planner-custom-bg: #dfd0ba;
 }
 
 [data-theme='book'] [class*="app"],
@@ -1683,6 +1771,18 @@ a:hover {
 
 [data-theme='book'] [class*="calendarDay"],
 [data-theme='book'] [class*="dayCell"] {
+  background-image: var(--paper-grain-image);
+}
+
+[data-theme='book'] [class*="plannerWrapper"] {
+  border-color: #c9b79c;
+  background: var(--paper-texture-bg);
+  box-shadow: inset 0 0 18px rgba(102, 74, 42, 0.1);
+}
+[data-theme='book'] [class*="plannerTable"] {
+  background: var(--paper-texture-bg);
+}
+[data-theme='book'] [class*="plannerCell"] {
   background-image: var(--paper-grain-image);
 }
 

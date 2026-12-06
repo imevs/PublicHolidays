@@ -1,3 +1,5 @@
+import * as fs from "fs";
+import * as path from "path";
 import { TextEncoder, TextDecoder } from "util";
 if (typeof global.TextEncoder === "undefined") {
     global.TextEncoder = TextEncoder as unknown as typeof global.TextEncoder;
@@ -628,5 +630,73 @@ describe("YearPlannerView & ISO Week", () => {
 
         expect(screen.queryByLabelText("Show school holidays")).not.toBeInTheDocument();
         expect(screen.getByLabelText("Align by top")).toBeInTheDocument();
+    });
+
+    it("every day cell in YearPlannerView has data-month (1-12) matching its month column", () => {
+        const currentDate = new UTCDate("2027-01-01");
+        const { container } = render(
+            <LanguageProvider>
+                <YearPlannerView
+                    shouldAnimate={false}
+                    selectedDays={[]}
+                    onModeChange={() => {}}
+                    currentDate={currentDate}
+                    dateForPopup={null}
+                    setDateForPopup={() => {}}
+                    isEditable={false}
+                    setSelectedDay={() => {}}
+                    countryData={{}}
+                />
+            </LanguageProvider>
+        );
+
+        const dayCells = Array.from(container.querySelectorAll("td[data-date]")) as HTMLTableCellElement[];
+        expect(dayCells.length).toBe(365);
+
+        const seenMonths = new Set<string>();
+        for (const cell of dayCells) {
+            const dataMonth = cell.getAttribute("data-month");
+            const dateStr = cell.getAttribute("data-date")!;
+            const expectedMonth = String(Number(dateStr.split("-")[1]));
+            expect(dataMonth).toBe(expectedMonth);
+            expect(dataMonth).toBe(String(cell.cellIndex + 1));
+            seenMonths.add(dataMonth!);
+        }
+        expect(seenMonths.size).toBe(12);
+    });
+
+    it("defines Year Planner theme tokens in all 12 themes in src/index.css", () => {
+        const indexCss = fs.readFileSync(path.join(process.cwd(), "src/index.css"), "utf-8");
+        const themes = [
+            "neutral",
+            "dark",
+            "ocean",
+            "sunset",
+            "ios",
+            "material",
+            "creme",
+            "pencil",
+            "seasonal",
+            "lightblue",
+            "brightblue",
+            "book",
+        ];
+        const requiredTokens = [
+            "--planner-weekend-bg",
+            "--planner-holiday-bg",
+            "--planner-school-holiday-bg",
+            "--planner-custom-bg",
+        ];
+
+        for (const theme of themes) {
+            const escapedTheme = theme.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const blockRegex = new RegExp(`\\[data-theme='${escapedTheme}'\\]\\s*\\{([\\s\\S]*?)\\}`);
+            const match = indexCss.match(blockRegex);
+            expect(match).not.toBeNull();
+            const blockBody = match![1];
+            for (const token of requiredTokens) {
+                expect(blockBody).toContain(`${token}:`);
+            }
+        }
     });
 });
