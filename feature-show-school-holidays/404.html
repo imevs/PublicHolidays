@@ -11,12 +11,22 @@
 <body>
 Redirecting...
 <script>
+    const extendedBase = "/PublicHolidays/feature-show-school-holidays/extended";
+    const freeBase = "/PublicHolidays/feature-show-school-holidays";
     setTimeout(() => {
-        if (location.pathname === "/PublicHolidays/feature-show-school-holidays" || location.pathname === "/PublicHolidays/feature-show-school-holidays/") {
-            location.href = "/PublicHolidays/feature-show-school-holidays/Holidays";
+        if (location.pathname === extendedBase || location.pathname === extendedBase + "/") {
+            location.href = extendedBase + "/Holidays";
             return;
         }
-        location.href = "/PublicHolidays/feature-show-school-holidays/?path=" + encodeURIComponent(location.pathname) + location.hash;
+        if (location.pathname.startsWith(extendedBase + "/")) {
+            location.href = extendedBase + "/?path=" + encodeURIComponent(location.pathname) + location.hash;
+            return;
+        }
+        if (location.pathname === freeBase || location.pathname === freeBase + "/") {
+            location.href = freeBase + "/Holidays";
+            return;
+        }
+        location.href = freeBase + "/?path=" + encodeURIComponent(location.pathname) + location.hash;
     }, 50)
 </script>
 </body>
