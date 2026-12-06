@@ -28,6 +28,7 @@ export interface HolidayWithCountry {
     name: string;
     localName: string;
     kind: "publicHoliday";
+    subregion?: string;
     type?: string[];
     country: CountryName;
     countryCode: CountryCode;

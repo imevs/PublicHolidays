@@ -1099,6 +1099,486 @@ export const holidays_PL: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2026-01-19",
+            "endDate": "2026-02-01",
+            "localName": "Regions: MZ, PK, PM, SL, WN",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-MZ"
+        },
+        {
+            "date": "2026-01-19",
+            "endDate": "2026-02-01",
+            "localName": "Regions: MZ, PK, PM, SL, WN",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PK"
+        },
+        {
+            "date": "2026-01-19",
+            "endDate": "2026-02-01",
+            "localName": "Regions: MZ, PK, PM, SL, WN",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PM"
+        },
+        {
+            "date": "2026-01-19",
+            "endDate": "2026-02-01",
+            "localName": "Regions: MZ, PK, PM, SL, WN",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-SL"
+        },
+        {
+            "date": "2026-01-19",
+            "endDate": "2026-02-01",
+            "localName": "Regions: MZ, PK, PM, SL, WN",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-WN"
+        },
+        {
+            "date": "2026-02-02",
+            "endDate": "2026-02-15",
+            "localName": "Regions: DS, KP, LD, MA, OP, ZP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-DS"
+        },
+        {
+            "date": "2026-02-02",
+            "endDate": "2026-02-15",
+            "localName": "Regions: DS, KP, LD, MA, OP, ZP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-KP"
+        },
+        {
+            "date": "2026-02-02",
+            "endDate": "2026-02-15",
+            "localName": "Regions: DS, KP, LD, MA, OP, ZP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LD"
+        },
+        {
+            "date": "2026-02-02",
+            "endDate": "2026-02-15",
+            "localName": "Regions: DS, KP, LD, MA, OP, ZP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-MA"
+        },
+        {
+            "date": "2026-02-02",
+            "endDate": "2026-02-15",
+            "localName": "Regions: DS, KP, LD, MA, OP, ZP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-OP"
+        },
+        {
+            "date": "2026-02-02",
+            "endDate": "2026-02-15",
+            "localName": "Regions: DS, KP, LD, MA, OP, ZP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-ZP"
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-03-01",
+            "localName": "Regions: LB, LU, PD, SK, WP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LB"
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-03-01",
+            "localName": "Regions: LB, LU, PD, SK, WP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LU"
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-03-01",
+            "localName": "Regions: LB, LU, PD, SK, WP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PD"
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-03-01",
+            "localName": "Regions: LB, LU, PD, SK, WP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-SK"
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-03-01",
+            "localName": "Regions: LB, LU, PD, SK, WP",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-WP"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-DS"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-KP"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LB"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LD"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LU"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-MA"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-MZ"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-OP"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PD"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PK"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PM"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-SK"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-SL"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-WN"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-WP"
+        },
+        {
+            "date": "2026-04-02",
+            "endDate": "2026-04-07",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Spring Break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-ZP"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-DS"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-KP"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LB"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LD"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-LU"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-MA"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-MZ"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-OP"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PD"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PK"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-PM"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-SK"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-SL"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-WN"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-WP"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-31",
+            "localName": "Regions: DS, KP, LB, LD, LU, MA, MZ, OP, PD, PK, PM, SK, SL, WN, WP, ZP",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "PL-ZP"
         }
     ]
 } as const;

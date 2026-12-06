@@ -1035,6 +1035,42 @@ export const holidays_TR: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2026-01-19",
+            "endDate": "2026-01-30",
+            "localName": "Sport holiday",
+            "name": "Sport holiday",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-03-16",
+            "endDate": "2026-03-20",
+            "localName": "Spring time holidays",
+            "name": "Spring time holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-09-13",
+            "localName": "Summer holidays",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ]
+        },
+        {
+            "date": "2026-11-16",
+            "endDate": "2026-11-20",
+            "localName": "Autumn holidays",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ]
         }
     ]
 } as const;

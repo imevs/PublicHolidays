@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { Fragment, useState, useRef, useEffect } from "react";
 import { CalendarDay as CalendarDayType, CalendarMode, HolidayWithCountry, OtherEvent } from "../../types/index.ts";
 import { type DateString, UTCDate } from "../../utils/UTCDate.ts";
 import { convertDayToEUFormat, formatDateString, getDaysInMonth } from "../../utils/dateUtils.ts";
@@ -7,6 +7,7 @@ import { useTranslation } from "../../i18n/useTranslation.ts";
 import { getFlagEmoji } from "../../utils/countryFlags.ts";
 import { getLocalizedHolidayName } from "../../i18n/holidayNames.ts";
 import { countryNames, CountryCode } from "../../data/countryNames.ts";
+import { getSubregionName } from "../../data/subregionNames.ts";
 import { LONG_HOLIDAY_PALETTE } from "../../utils/longHolidayColors.ts";
 import { useIsBookTheme } from "./useIsBookTheme.ts";
 import styles from "./MonthCountriesView.module.css";
@@ -18,7 +19,7 @@ interface MonthCountriesViewProps {
     currentDate: UTCDate;
     dateForPopup: UTCDate | null;
     setDateForPopup: (date: UTCDate) => void;
-    setSelectedDay?: (date: UTCDate | null) => void;
+    setSelectedDay?: (date: UTCDate | null, filter?: { countryCode: CountryCode; subregion?: string }) => void;
     onSelectEvent?: (date: UTCDate, event: OtherEvent) => void;
     isEditable: boolean;
     countryData: Record<string, Description>;
@@ -29,7 +30,7 @@ interface MonthCountriesViewProps {
 
 function getPublicHolidaySpanKey(h: HolidayWithCountry): string {
     const category = h.type?.includes("School Holiday") ? "school" : "public";
-    return `${h.countryCode}|${category}|${h.rangeStart ?? ""}|${h.name}`;
+    return `${h.countryCode}|${h.subregion ?? ""}|${category}|${h.rangeStart ?? ""}|${h.name}`;
 }
 
 function getCustomEventSpanKey(ev: OtherEvent): string {
@@ -144,38 +145,151 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
         }
         effectiveCountries = Array.from(setOfCodes);
     }
+    effectiveCountries = [...effectiveCountries].sort((a, b) =>
+        getCountryName(a, countryNames[a]).localeCompare(getCountryName(b, countryNames[b]))
+    );
 
     const hasCustomEvents = isEditable || yearDays.some(d => d.events.some(e => e.kind === "other"));
     const customEventsPerDay = yearDays.map(day => day.events.filter((e): e is OtherEvent => e.kind === "other"));
     const spannedCustomPerDay = computeSpans(customEventsPerDay, getCustomEventSpanKey);
 
+    const getSchoolHolidayRowSummary = (holidaysPerDay: HolidayWithCountry[][]) => {
+        const schoolDays = holidaysPerDay.filter(dayHolidays =>
+            dayHolidays.some(h => h.type?.includes("School Holiday"))
+        ).length;
+        return schoolDays > 0 ? format(t.calendarGrid.schoolHolidaysCount, { days: schoolDays }) : "";
+    };
+
     const countryRows = effectiveCountries.map((countryCode, countryIndex) => {
-        const countryColor = LONG_HOLIDAY_PALETTE[countryIndex % LONG_HOLIDAY_PALETTE.length];
+        const paletteIdx = selectedCountries.indexOf(countryCode);
+        const countryColor = LONG_HOLIDAY_PALETTE[(paletteIdx >= 0 ? paletteIdx : countryIndex) % LONG_HOLIDAY_PALETTE.length];
         const countryHolidaysPerDay = yearDays.map(day =>
-            day.events.filter((e): e is HolidayWithCountry => e.kind === "publicHoliday" && e.countryCode === countryCode)
+            day.events.filter((e): e is HolidayWithCountry => e.kind === "publicHoliday" && e.countryCode === countryCode && !e.subregion)
         );
         const spannedPerDay = computeSpans(countryHolidaysPerDay, getPublicHolidaySpanKey);
         let rowSummary = "";
         if (showSchoolHolidays) {
-            const schoolDays = countryHolidaysPerDay.filter(dayHolidays =>
-                dayHolidays.some(h => h.type?.includes("School Holiday"))
-            ).length;
-            rowSummary = schoolDays > 0 ? format(t.calendarGrid.schoolHolidaysCount, { days: schoolDays }) : "";
+            rowSummary = getSchoolHolidayRowSummary(countryHolidaysPerDay);
         } else {
             const extraDaysOff = countryHolidaysPerDay.filter((dayHolidays, idx) =>
                 !yearDays[idx].isWeekend && dayHolidays.some(h => !h.type?.includes("School Holiday"))
             ).length;
             rowSummary = extraDaysOff > 0 ? format(t.calendarGrid.extraDaysOffCount, { days: extraDaysOff }) : "";
         }
+
+        const subregions: string[] = [];
+        if (showSchoolHolidays) {
+            const subregionSet = new Set<string>();
+            for (const day of yearDays) {
+                for (const e of day.events) {
+                    if (e.kind === "publicHoliday" && e.countryCode === countryCode && e.subregion) {
+                        subregionSet.add(e.subregion);
+                    }
+                }
+            }
+            subregions.push(...Array.from(subregionSet).sort((a, b) => getSubregionName(a).localeCompare(getSubregionName(b))));
+        }
+
+        const subregionRows = subregions.map(subregion => {
+            const subregionHolidaysPerDay = yearDays.map(day =>
+                day.events.filter((e): e is HolidayWithCountry =>
+                    e.kind === "publicHoliday" && e.countryCode === countryCode && e.subregion === subregion
+                )
+            );
+            return {
+                subregion,
+                holidaysPerDay: subregionHolidaysPerDay,
+                spannedPerDay: computeSpans(subregionHolidaysPerDay, getPublicHolidaySpanKey),
+                rowSummary: getSchoolHolidayRowSummary(subregionHolidaysPerDay),
+            };
+        });
+
         return {
             countryCode,
             countryColor,
             countryHolidaysPerDay,
             spannedPerDay,
             rowSummary,
+            subregionRows,
         };
     });
-    const hasAnyRowSummary = countryRows.some(row => row.rowSummary !== "");
+    const hasAnyRowSummary = countryRows.some(
+        row => row.rowSummary !== "" || row.subregionRows.some(sub => sub.rowSummary !== "")
+    );
+
+    const renderHolidayCells = (
+        countryCode: CountryCode,
+        countryColor: string,
+        holidaysPerDay: HolidayWithCountry[][],
+        spannedPerDay: { item: HolidayWithCountry; spanDays: number }[][],
+        subregion?: string,
+    ) => yearDays.map((day, dayIdx) => {
+        const dateStr = formatDateString(day.date);
+        const isMonthStart = day.dayNumber === 1 && day.monthIndex > 0;
+        const dayHolidays = holidaysPerDay[dayIdx];
+        const visibleSpans = spannedPerDay[dayIdx];
+        const isOnlySchoolHoliday = dayHolidays.length > 0 && dayHolidays.every(h => h.type?.includes("School Holiday"));
+        const isCountryLongHoliday = !subregion && Boolean(highlightLongHolidays && day.longHolidayCountries?.includes(countryCode));
+
+        const holidayNamesList = dayHolidays.map(h => getLocalizedHolidayName(h.name, h.countryCode, language)).join(", ");
+        const longHolidayText = isCountryLongHoliday ? format(t.calendarGrid.longHolidayTooltip, { country: getCountryName(countryCode, countryNames[countryCode]), days: day.longHolidayDays ?? 3 }) : "";
+        const tooltipTitle = [holidayNamesList, longHolidayText].filter(Boolean).join(" • ");
+
+        const cellClassName = [
+            styles.dayCell,
+            isMonthStart ? styles.monthStartCell : "",
+            day.isWeekend ? styles.weekendCell : "",
+            day.isToday ? styles.todayCell : "",
+            dayHolidays.length > 0 ? (isOnlySchoolHoliday ? styles.schoolHolidayCell : styles.holidayCell) : "",
+            isCountryLongHoliday ? styles.longHolidayCell : "",
+        ].filter(Boolean).join(" ");
+
+        return (
+            <td
+                key={dateStr}
+                data-date={dateStr}
+                data-country={countryCode}
+                {...(subregion ? { "data-subregion": subregion } : {})}
+                className={cellClassName}
+                style={isCountryLongHoliday ? ({ "--long-holiday-color": countryColor } as React.CSSProperties) : undefined}
+                title={tooltipTitle || undefined}
+                onClick={dayHolidays.length > 0 && setSelectedDay ? () => setSelectedDay(day.date, { countryCode, subregion }) : undefined}
+            >
+                {visibleSpans.map(({ item: holiday, spanDays }, hIdx) => {
+                    const isSchool = holiday.type?.includes("School Holiday") === true;
+                    const isMultiDay = spanDays > 1;
+                    const localizedName = getLocalizedHolidayName(holiday.name, holiday.countryCode, language);
+                    if (spanDays === 1 && !showSingleDayDescriptions) {
+                        return (
+                            <div
+                                key={hIdx}
+                                data-span-days={1}
+                                className={`${styles.singleDayMarker} ${isSchool ? styles.schoolHolidayBadge : ""}`}
+                                title={localizedName}
+                                aria-label={localizedName}
+                            />
+                        );
+                    }
+                    return (
+                        <div
+                            key={hIdx}
+                            data-span-days={spanDays}
+                            className={[
+                                styles.holidayBadge,
+                                isMultiDay ? styles.holidayBadgeSpan : "",
+                                isSchool ? styles.schoolHolidayBadge : "",
+                                isSchool && isMultiDay ? styles.schoolHolidaySpan : "",
+                            ].filter(Boolean).join(" ")}
+                            style={isMultiDay ? ({ "--span-days": spanDays } as React.CSSProperties) : undefined}
+                            title={localizedName}
+                        >
+                            {localizedName}
+                        </div>
+                    );
+                })}
+            </td>
+        );
+    });
 
     return (
         <div className={`${styles.monthCountriesContainer} ${isFlipped ? styles.pageFlipAnim : ""}`}>
@@ -248,90 +362,55 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                         </tr>
                     </thead>
                     <tbody>
-                        {countryRows.map(({ countryCode, countryColor, countryHolidaysPerDay, spannedPerDay, rowSummary }) => {
+                        {countryRows.map(({ countryCode, countryColor, countryHolidaysPerDay, spannedPerDay, rowSummary, subregionRows }) => {
                             const countryDisplayName = getCountryName(countryCode, countryNames[countryCode]);
                             const rowHeaderTitle = rowSummary
                                 ? `${countryDisplayName} — ${rowSummary}`
                                 : countryDisplayName;
 
                             return (
-                                <tr key={countryCode} data-country={countryCode} className={styles.countryRow}>
-                                    <th scope="row" className={styles.countryRowHeader} title={rowHeaderTitle}>
-                                        <div className={styles.countryHeaderMain}>
-                                            <span className={styles.countryFlag}>{getFlagEmoji(countryCode)}</span>{" "}
-                                            <span className={styles.countryName}>{countryDisplayName}</span>
-                                        </div>
-                                        {rowSummary && (
-                                            <div className={styles.countrySummaryHint}>{rowSummary}</div>
-                                        )}
-                                    </th>
-                                    {yearDays.map((day, dayIdx) => {
-                                        const dateStr = formatDateString(day.date);
-                                        const isMonthStart = day.dayNumber === 1 && day.monthIndex > 0;
-                                        const countryHolidays = countryHolidaysPerDay[dayIdx];
-                                        const visibleSpans = spannedPerDay[dayIdx];
-                                        const isOnlySchoolHoliday = countryHolidays.length > 0 && countryHolidays.every(h => h.type?.includes("School Holiday"));
-                                        const isCountryLongHoliday = Boolean(highlightLongHolidays && day.longHolidayCountries?.includes(countryCode));
-
-                                        const holidayNamesList = countryHolidays.map(h => getLocalizedHolidayName(h.name, h.countryCode, language)).join(", ");
-                                        const longHolidayText = isCountryLongHoliday ? format(t.calendarGrid.longHolidayTooltip, { country: getCountryName(countryCode, countryNames[countryCode]), days: day.longHolidayDays ?? 3 }) : "";
-                                        const tooltipTitle = [holidayNamesList, longHolidayText].filter(Boolean).join(" • ");
-
-                                        const cellClassName = [
-                                            styles.dayCell,
-                                            isMonthStart ? styles.monthStartCell : "",
-                                            day.isWeekend ? styles.weekendCell : "",
-                                            day.isToday ? styles.todayCell : "",
-                                            countryHolidays.length > 0 ? (isOnlySchoolHoliday ? styles.schoolHolidayCell : styles.holidayCell) : "",
-                                            isCountryLongHoliday ? styles.longHolidayCell : "",
-                                        ].filter(Boolean).join(" ");
-
+                                <Fragment key={countryCode}>
+                                    <tr data-country={countryCode} className={styles.countryRow}>
+                                        <th scope="row" className={styles.countryRowHeader} title={rowHeaderTitle}>
+                                            <div className={styles.countryHeaderMain}>
+                                                <span className={styles.countryFlag}>{getFlagEmoji(countryCode)}</span>{" "}
+                                                <span className={styles.countryName}>{countryDisplayName}</span>
+                                            </div>
+                                            {rowSummary && (
+                                                <div className={styles.countrySummaryHint}>{rowSummary}</div>
+                                            )}
+                                        </th>
+                                        {renderHolidayCells(countryCode, countryColor, countryHolidaysPerDay, spannedPerDay)}
+                                    </tr>
+                                    {subregionRows.map(({ subregion, holidaysPerDay: subHolidaysPerDay, spannedPerDay: subSpannedPerDay, rowSummary: subRowSummary }) => {
+                                        const subregionDisplayName = getSubregionName(subregion);
+                                        const subRowHeaderTitle = subRowSummary
+                                            ? `${countryDisplayName} (${subregionDisplayName}) — ${subRowSummary}`
+                                            : `${countryDisplayName} (${subregionDisplayName})`;
                                         return (
-                                            <td
-                                                key={dateStr}
-                                                data-date={dateStr}
+                                            <tr
+                                                key={`${countryCode}-${subregion}`}
                                                 data-country={countryCode}
-                                                className={cellClassName}
-                                                style={isCountryLongHoliday ? ({ "--long-holiday-color": countryColor } as React.CSSProperties) : undefined}
-                                                title={tooltipTitle || undefined}
-                                                onClick={countryHolidays.length > 0 && setSelectedDay ? () => setSelectedDay(day.date) : undefined}
+                                                data-subregion={subregion}
+                                                className={`${styles.countryRow} ${styles.subregionRow}`}
                                             >
-                                                {visibleSpans.map(({ item: holiday, spanDays }, hIdx) => {
-                                                    const isSchool = holiday.type?.includes("School Holiday") === true;
-                                                    const isMultiDay = spanDays > 1;
-                                                    const localizedName = getLocalizedHolidayName(holiday.name, holiday.countryCode, language);
-                                                    if (spanDays === 1 && !showSingleDayDescriptions) {
-                                                        return (
-                                                            <div
-                                                                key={hIdx}
-                                                                data-span-days={1}
-                                                                className={`${styles.singleDayMarker} ${isSchool ? styles.schoolHolidayBadge : ""}`}
-                                                                title={localizedName}
-                                                                aria-label={localizedName}
-                                                            />
-                                                        );
-                                                    }
-                                                    return (
-                                                        <div
-                                                            key={hIdx}
-                                                            data-span-days={spanDays}
-                                                            className={[
-                                                                styles.holidayBadge,
-                                                                isMultiDay ? styles.holidayBadgeSpan : "",
-                                                                isSchool ? styles.schoolHolidayBadge : "",
-                                                                isSchool && isMultiDay ? styles.schoolHolidaySpan : "",
-                                                            ].filter(Boolean).join(" ")}
-                                                            style={isMultiDay ? ({ "--span-days": spanDays } as React.CSSProperties) : undefined}
-                                                            title={localizedName}
-                                                        >
-                                                            {localizedName}
-                                                        </div>
-                                                    );
-                                                })}
-                                            </td>
+                                                <th
+                                                    scope="row"
+                                                    className={`${styles.countryRowHeader} ${styles.subregionRowHeader}`}
+                                                    title={subRowHeaderTitle}
+                                                >
+                                                    <div className={styles.countryHeaderMain}>
+                                                        <span className={styles.subregionName}>{subregionDisplayName}</span>
+                                                    </div>
+                                                    {subRowSummary && (
+                                                        <div className={styles.countrySummaryHint}>{subRowSummary}</div>
+                                                    )}
+                                                </th>
+                                                {renderHolidayCells(countryCode, countryColor, subHolidaysPerDay, subSpannedPerDay, subregion)}
+                                            </tr>
                                         );
                                     })}
-                                </tr>
+                                </Fragment>
                             );
                         })}
                         {hasCustomEvents && (

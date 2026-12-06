@@ -5,6 +5,7 @@ export type Holiday = {
     endDate?: string;
     localName: string;
     name: string;
+    subregion?: string;
     type?: string[];
 };
 

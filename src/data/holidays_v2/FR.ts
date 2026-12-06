@@ -1083,6 +1083,906 @@ export const holidays_FR: CountryHolidays = {
             "type": [
                 "Observance"
             ]
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-AR"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BF"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BT"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-CV"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-GE"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-HF"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-IF"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NA"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NO"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-OC"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PC"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PL"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZA"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZB"
+        },
+        {
+            "date": "2025-12-21",
+            "endDate": "2026-01-04",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZC"
+        },
+        {
+            "date": "2026-02-08",
+            "endDate": "2026-02-22",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-AR"
+        },
+        {
+            "date": "2026-02-08",
+            "endDate": "2026-02-22",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BF"
+        },
+        {
+            "date": "2026-02-08",
+            "endDate": "2026-02-22",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NA"
+        },
+        {
+            "date": "2026-02-08",
+            "endDate": "2026-02-22",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZA"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BT"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-CV"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-GE"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-HF"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NO"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PC"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PL"
+        },
+        {
+            "date": "2026-02-15",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZB"
+        },
+        {
+            "date": "2026-02-22",
+            "endDate": "2026-03-08",
+            "localName": "Regions: IF, OC, ZC",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-IF"
+        },
+        {
+            "date": "2026-02-22",
+            "endDate": "2026-03-08",
+            "localName": "Regions: IF, OC, ZC",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-OC"
+        },
+        {
+            "date": "2026-02-22",
+            "endDate": "2026-03-08",
+            "localName": "Regions: IF, OC, ZC",
+            "name": "Winter Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZC"
+        },
+        {
+            "date": "2026-04-05",
+            "endDate": "2026-04-19",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-AR"
+        },
+        {
+            "date": "2026-04-05",
+            "endDate": "2026-04-19",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BF"
+        },
+        {
+            "date": "2026-04-05",
+            "endDate": "2026-04-19",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NA"
+        },
+        {
+            "date": "2026-04-05",
+            "endDate": "2026-04-19",
+            "localName": "Regions: AR, BF, NA, ZA",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZA"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BT"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-CV"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-GE"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-HF"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NO"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PC"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PL"
+        },
+        {
+            "date": "2026-04-12",
+            "endDate": "2026-04-26",
+            "localName": "Regions: BT, CV, GE, HF, NO, PC, PL, ZB",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZB"
+        },
+        {
+            "date": "2026-04-19",
+            "endDate": "2026-05-03",
+            "localName": "Regions: IF, OC, ZC",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-IF"
+        },
+        {
+            "date": "2026-04-19",
+            "endDate": "2026-05-03",
+            "localName": "Regions: IF, OC, ZC",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-OC"
+        },
+        {
+            "date": "2026-04-19",
+            "endDate": "2026-05-03",
+            "localName": "Regions: IF, OC, ZC",
+            "name": "Spring Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZC"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-AR"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BF"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BT"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-CV"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-GE"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-HF"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-IF"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NA"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NO"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-OC"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PC"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PL"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZA"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZB"
+        },
+        {
+            "date": "2026-07-05",
+            "endDate": "2026-08-31",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Summer Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZC"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-AR"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BF"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BT"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-CV"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-GE"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-HF"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-IF"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NA"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NO"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-OC"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PC"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PL"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZA"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZB"
+        },
+        {
+            "date": "2026-10-18",
+            "endDate": "2026-11-01",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "All Saints Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZC"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-AR"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BF"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-BT"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-CV"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-GE"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-HF"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-IF"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NA"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-NO"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-OC"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PC"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-PL"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZA"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZB"
+        },
+        {
+            "date": "2026-12-20",
+            "endDate": "2027-01-03",
+            "localName": "Regions: AR, BF, BT, CV, GE, HF, IF, NA, NO, OC, PC, PL, ZA, ZB, ZC",
+            "name": "Christmas Holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "FR-ZC"
         }
     ]
 } as const;

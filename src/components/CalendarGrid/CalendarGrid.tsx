@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDay as CalendarDayType, type CalendarMode, type OtherEvent } from "../../types/index.ts";
 import { formatDateString } from "../../utils/dateUtils.ts";
 import styles from "./CalendarGrid.module.css";
@@ -11,6 +11,7 @@ import type { Description } from "../../data/holidays_descriptions/all.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import { getLocalizedHolidayName } from "../../i18n/holidayNames.ts";
 import type { CountryCode } from "../../data/countryNames.ts";
+import { getSubregionName } from "../../data/subregionNames.ts";
 import { MonthView } from "./MonthView.tsx";
 import { YearView } from "./YearView.tsx";
 import { YearPlannerView } from "./YearPlannerView.tsx";
@@ -48,6 +49,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
     const { t, getCountryName, format, language } = useTranslation();
     const prevMode = usePrevious(props)?.mode;
     const [selectedDay, setSelectedDay] = useState<UTCDate | null>(null); // State for selected day in popup
+    const [selectedDayFilter, setSelectedDayFilter] = useState<{ countryCode: CountryCode; subregion?: string } | null>(null);
     const [dateForPopup, setDateForPopup] = useState<UTCDate | null>(null);
     const [editingEvent, setEditingEvent] = useState<OtherEvent | null>(null);
     const canAnimate = prevMode === mode;
@@ -63,9 +65,27 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
         return map;
     }, [selectedYearDays]);
 
-    const selectedDayEvents = selectedDay
+    const handleSelectDay = useCallback((
+        date: UTCDate | null,
+        filter?: { countryCode: CountryCode; subregion?: string },
+    ) => {
+        setSelectedDay(date);
+        setSelectedDayFilter(date ? (filter ?? null) : null);
+    }, []);
+
+    const rawSelectedDayEvents = selectedDay
         ? yearDaysByDate.get(formatDateString(selectedDay))?.events
         : undefined;
+    const selectedDayEvents = selectedDayFilter
+        ? rawSelectedDayEvents?.filter(
+            e =>
+                e.kind === "publicHoliday" &&
+                e.countryCode === selectedDayFilter.countryCode &&
+                (selectedDayFilter.subregion
+                    ? e.subregion === selectedDayFilter.subregion
+                    : !e.subregion)
+        )
+        : rawSelectedDayEvents;
 
     useEffect(() => {
         const dialog = dayDialogRef.current;
@@ -108,7 +128,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
             if (!isInRect && downTarget === e.target) {
                 const hasClosedBy = "closedBy" in HTMLDialogElement.prototype;
                 if (!hasClosedBy) {
-                    setSelectedDay(null);
+                    handleSelectDay(null);
                 }
             }
             downTarget = null;
@@ -120,7 +140,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
             dialog.removeEventListener("pointerdown", handlePointerDown);
             dialog.removeEventListener("pointerup", handlePointerUp);
         };
-    }, []);
+    }, [handleSelectDay]);
 
     const handleOpenNewForDate = (date: UTCDate) => {
         setEditingEvent(null);
@@ -128,7 +148,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
     };
 
     const handleStartEditEvent = (date: UTCDate, ev: OtherEvent) => {
-        setSelectedDay(null);
+        handleSelectDay(null);
         setEditingEvent(ev);
         setDateForPopup(date);
     };
@@ -138,7 +158,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
         const remainingCount = (selectedDayEvents?.length ?? 0) - 1;
         onDeleteEvent(ev);
         if (remainingCount <= 0) {
-            setSelectedDay(null);
+            handleSelectDay(null);
         }
     };
 
@@ -152,7 +172,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     currentDate={currentDate}
                     dateForPopup={dateForPopup}
                     setDateForPopup={handleOpenNewForDate}
-                    setSelectedDay={setSelectedDay}
+                    setSelectedDay={handleSelectDay}
                     onSelectEvent={isEditable ? handleStartEditEvent : undefined}
                     isEditable={isEditable}
                     countryData={countryData}
@@ -182,7 +202,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     dateForPopup={dateForPopup}
                     setDateForPopup={handleOpenNewForDate}
                     isEditable={isEditable}
-                    setSelectedDay={setSelectedDay}
+                    setSelectedDay={handleSelectDay}
                     countryData={countryData}
                     highlightLongHolidays={props.highlightLongHolidays}
                 />
@@ -195,7 +215,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     dateForPopup={dateForPopup}
                     setDateForPopup={handleOpenNewForDate}
                     isEditable={isEditable}
-                    setSelectedDay={setSelectedDay}
+                    setSelectedDay={handleSelectDay}
                     countryData={countryData}
                     shouldScrollToMonth={props.shouldScrollToMonth}
                     onScrolledToMonth={props.onScrolledToMonth}
@@ -229,8 +249,8 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                 className={styles.popup}
                 {...({ closedby: "any" } as React.DialogHTMLAttributes<HTMLDialogElement>)}
                 aria-labelledby="day-popup-title"
-                onClose={() => setSelectedDay(null)}
-                onCancel={() => setSelectedDay(null)}
+                onClose={() => handleSelectDay(null)}
+                onCancel={() => handleSelectDay(null)}
             >
                 {selectedDay && (
                     <>
@@ -242,7 +262,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                                 type="button"
                                 className={styles.closeBtn}
                                 aria-label={t.calendarGrid.close}
-                                onClick={() => setSelectedDay(null)}
+                                onClick={() => handleSelectDay(null)}
                             >
                                 ✕
                             </button>
@@ -257,7 +277,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                                             <span className={styles.eventDetails}>
                                                 <a target="_blank" href={getLink(undefined, holiday.country, "public holidays", countryData)}>
                                                     <strong>{getCountryName(holiday.countryCode, holiday.country)}</strong>
-                                                </a>:{" "}
+                                                </a>{holiday.subregion ? ` (${getSubregionName(holiday.subregion)})` : ""}:{" "}
                                                 <a target="_blank" href={getLink(holiday.date, holiday.country, holiday.name, countryData)}>{getLocalizedHolidayName(holiday.name, holiday.countryCode, language)}</a>
                                                 {holiday.isRange && holiday.rangeStart && holiday.endDate && (
                                                     <span className={styles.rangeSpan}> ({holiday.rangeStart} → {holiday.endDate})</span>
@@ -311,14 +331,14 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                                     className={styles.primaryActionBtn}
                                     onClick={() => {
                                         const dayToAdd = selectedDay;
-                                        setSelectedDay(null);
+                                        handleSelectDay(null);
                                         handleOpenNewForDate(dayToAdd);
                                     }}
                                 >
                                     {t.calendarGrid.addEvent}
                                 </button>
                             )}
-                            <button type="button" className={styles.secondaryActionBtn} onClick={() => setSelectedDay(null)}>
+                            <button type="button" className={styles.secondaryActionBtn} onClick={() => handleSelectDay(null)}>
                                 {t.calendarGrid.close}
                             </button>
                         </div>

@@ -1779,6 +1779,1773 @@ export const holidays_CH: CountryHolidays = {
             "type": [
                 "Local holiday"
             ]
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: BS",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-02",
+            "localName": "Regions: FR",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-FR"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: GL",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GL"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: LU",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: NE\nÉcole obligatoire",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NE"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: NW\nVolksschulen und Mittelschulen",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NW"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: SZ\nVolksschulen",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SZ"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: TG\nVolksschulen",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TG"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-06",
+            "localName": "Regions: UR",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-UR"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: VD",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VD"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: VS\nFrench-speaking",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2025-12-20",
+            "endDate": "2026-01-04",
+            "localName": "Regions: ZG",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-02",
+            "localName": "Regions: AG",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-02",
+            "localName": "Regions: AR",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-02",
+            "localName": "Regions: GE",
+            "name": "Christmas and New Year holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-02",
+            "localName": "Regions: JU",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-02",
+            "localName": "Regions: SO",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SO"
+        },
+        {
+            "date": "2025-12-22",
+            "endDate": "2026-01-03",
+            "localName": "Regions: ZH",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2025-12-24",
+            "endDate": "2026-01-06",
+            "localName": "Regions: TI",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TI"
+        },
+        {
+            "date": "2026-01-24",
+            "endDate": "2026-02-01",
+            "localName": "Regions: GL\nAlle Schulen",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GL"
+        },
+        {
+            "date": "2026-01-24",
+            "endDate": "2026-02-01",
+            "localName": "Regions: TG\nVolksschulen",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TG"
+        },
+        {
+            "date": "2026-01-31",
+            "endDate": "2026-02-15",
+            "localName": "Regions: ZG",
+            "name": "Sports holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2026-02-02",
+            "endDate": "2026-02-13",
+            "localName": "Regions: SO",
+            "name": "Winter break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SO"
+        },
+        {
+            "date": "2026-02-07",
+            "endDate": "2026-02-22",
+            "localName": "Regions: LU",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2026-02-07",
+            "endDate": "2026-02-22",
+            "localName": "Regions: NW\nVolksschulen und Mittelschulen",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NW"
+        },
+        {
+            "date": "2026-02-14",
+            "endDate": "2026-03-01",
+            "localName": "Regions: BS",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2026-02-14",
+            "endDate": "2026-02-22",
+            "localName": "Regions: FR\nÉcoles primaires (ville), Écoles sec. II",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-FR"
+        },
+        {
+            "date": "2026-02-14",
+            "endDate": "2026-02-22",
+            "localName": "Regions: TI",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TI"
+        },
+        {
+            "date": "2026-02-14",
+            "endDate": "2026-02-22",
+            "localName": "Regions: VD",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VD"
+        },
+        {
+            "date": "2026-02-14",
+            "endDate": "2026-02-22",
+            "localName": "Regions: VS\nFrench-speaking",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-02-16",
+            "endDate": "2026-02-20",
+            "localName": "Regions: JU",
+            "name": "Winter break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2026-02-21",
+            "endDate": "2026-03-01",
+            "localName": "Regions: NE\nÉcole obligatoire",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NE"
+        },
+        {
+            "date": "2026-02-21",
+            "endDate": "2026-03-01",
+            "localName": "Regions: SZ\nVolksschulen",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SZ"
+        },
+        {
+            "date": "2026-02-21",
+            "endDate": "2026-03-08",
+            "localName": "Regions: VS\nGerman-speaking",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-02-23",
+            "endDate": "2026-02-27",
+            "localName": "Regions: GE",
+            "name": "February holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2026-02-28",
+            "endDate": "2026-03-08",
+            "localName": "Regions: UR",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-UR"
+        },
+        {
+            "date": "2026-02-28",
+            "endDate": "2026-03-08",
+            "localName": "Regions: VS\nTourismusgemeinden Oberwallis",
+            "name": "Sport",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-03-28",
+            "endDate": "2026-04-12",
+            "localName": "Regions: BS",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-17",
+            "localName": "Regions: AR",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Regions: FR\nÉcoles primaires (ville), Écoles sec. II",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-FR"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-17",
+            "localName": "Regions: GE",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Regions: GL\nAlle Schulen",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GL"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-17",
+            "localName": "Regions: JU",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Regions: LU",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Regions: NE\nÉcole obligatoire",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NE"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Regions: NW\nVolksschulen und Mittelschulen",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NW"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Regions: TG\nVolksschulen",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TG"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-12",
+            "localName": "Regions: TI",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TI"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-19",
+            "localName": "Regions: VD",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VD"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-12",
+            "localName": "Regions: VS\nFrench-speaking",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-04-03",
+            "endDate": "2026-04-06",
+            "localName": "Regions: ZH",
+            "name": "Easter",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2026-04-06",
+            "endDate": "2026-04-17",
+            "localName": "Regions: SO",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SO"
+        },
+        {
+            "date": "2026-04-07",
+            "endDate": "2026-04-17",
+            "localName": "Regions: AG",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2026-04-11",
+            "endDate": "2026-04-26",
+            "localName": "Regions: ZG",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2026-04-20",
+            "endDate": "2026-05-02",
+            "localName": "Regions: ZH",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2026-04-25",
+            "endDate": "2026-05-10",
+            "localName": "Regions: SZ\nVolksschulen",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SZ"
+        },
+        {
+            "date": "2026-05-02",
+            "endDate": "2026-05-17",
+            "localName": "Regions: UR",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-UR"
+        },
+        {
+            "date": "2026-05-02",
+            "endDate": "2026-05-17",
+            "localName": "Regions: VS\nTourismusgemeinden Oberwallis",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-05-09",
+            "endDate": "2026-05-17",
+            "localName": "Regions: VS\nGerman-speaking",
+            "name": "Spring",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-05-14",
+            "endDate": "2026-05-15",
+            "localName": "Regions: GE",
+            "name": "Ascension Bridge",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2026-05-14",
+            "endDate": "2026-05-15",
+            "localName": "Regions: JU",
+            "name": "Ascension",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2026-05-14",
+            "endDate": "2026-05-25",
+            "localName": "Regions: TG\nVolksschulen",
+            "name": "Pentecost",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TG"
+        },
+        {
+            "date": "2026-05-14",
+            "endDate": "2026-05-17",
+            "localName": "Regions: ZG",
+            "name": "Ascension Day holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2026-05-14",
+            "endDate": "2026-05-16",
+            "localName": "Regions: ZH",
+            "name": "Ascension Bridge",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2026-05-25",
+            "localName": "Regions: BS",
+            "name": "Ascension Bridge",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2026-06-18",
+            "endDate": "2026-08-30",
+            "localName": "Regions: TI",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TI"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-09",
+            "localName": "Regions: BS",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-09",
+            "localName": "Regions: GL\nAlle Schulen",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GL"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-16",
+            "localName": "Regions: VD",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VD"
+        },
+        {
+            "date": "2026-06-27",
+            "endDate": "2026-08-19",
+            "localName": "Regions: VS\nFrench-speaking",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-06-29",
+            "endDate": "2026-08-16",
+            "localName": "Regions: GE",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2026-07-01",
+            "endDate": "2026-08-16",
+            "localName": "Regions: VS\nGerman-speaking",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-26",
+            "localName": "Regions: FR\nÉcoles sec. II",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-FR"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-16",
+            "localName": "Regions: LU",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-16",
+            "localName": "Regions: NE\nÉcole obligatoire",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NE"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-16",
+            "localName": "Regions: NW\nVolksschulen und Mittelschulen",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NW"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-09",
+            "localName": "Regions: SZ\nVolksschulen",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SZ"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-09",
+            "localName": "Regions: TG\nVolksschulen",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TG"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-16",
+            "localName": "Regions: UR",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-UR"
+        },
+        {
+            "date": "2026-07-04",
+            "endDate": "2026-08-16",
+            "localName": "Regions: ZG",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2026-07-06",
+            "endDate": "2026-08-07",
+            "localName": "Regions: AR",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2026-07-06",
+            "endDate": "2026-08-14",
+            "localName": "Regions: JU",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2026-07-06",
+            "endDate": "2026-08-07",
+            "localName": "Regions: SO",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SO"
+        },
+        {
+            "date": "2026-07-11",
+            "endDate": "2026-08-26",
+            "localName": "Regions: FR\nÉcoles primaires (ville)",
+            "name": "Summer",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-FR"
+        },
+        {
+            "date": "2026-07-13",
+            "endDate": "2026-08-15",
+            "localName": "Regions: ZH",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2026-07-20",
+            "endDate": "2026-08-07",
+            "localName": "Regions: AG",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2026-09-26",
+            "endDate": "2026-10-11",
+            "localName": "Regions: BS",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2026-09-26",
+            "endDate": "2026-10-11",
+            "localName": "Regions: LU",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2026-09-26",
+            "endDate": "2026-10-11",
+            "localName": "Regions: NW\nVolksschulen und Mittelschulen",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NW"
+        },
+        {
+            "date": "2026-09-26",
+            "endDate": "2026-10-11",
+            "localName": "Regions: SZ\nVolksschulen",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SZ"
+        },
+        {
+            "date": "2026-09-28",
+            "endDate": "2026-10-09",
+            "localName": "Regions: AG",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2026-09-28",
+            "endDate": "2026-10-16",
+            "localName": "Regions: SO",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SO"
+        },
+        {
+            "date": "2026-10-03",
+            "endDate": "2026-10-18",
+            "localName": "Regions: GL\nAlle Schulen",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GL"
+        },
+        {
+            "date": "2026-10-03",
+            "endDate": "2026-10-18",
+            "localName": "Regions: NE\nÉcole obligatoire",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NE"
+        },
+        {
+            "date": "2026-10-03",
+            "endDate": "2026-10-18",
+            "localName": "Regions: TG\nVolksschulen",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TG"
+        },
+        {
+            "date": "2026-10-03",
+            "endDate": "2026-10-18",
+            "localName": "Regions: UR",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-UR"
+        },
+        {
+            "date": "2026-10-03",
+            "endDate": "2026-10-18",
+            "localName": "Regions: ZG",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2026-10-05",
+            "endDate": "2026-10-16",
+            "localName": "Regions: AR",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2026-10-05",
+            "endDate": "2026-10-16",
+            "localName": "Regions: JU",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2026-10-05",
+            "endDate": "2026-10-17",
+            "localName": "Regions: ZH",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2026-10-10",
+            "endDate": "2026-10-25",
+            "localName": "Regions: FR\nÉcoles primaires (ville), Écoles sec. II",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-FR"
+        },
+        {
+            "date": "2026-10-10",
+            "endDate": "2026-10-25",
+            "localName": "Regions: VD",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VD"
+        },
+        {
+            "date": "2026-10-10",
+            "endDate": "2026-10-25",
+            "localName": "Regions: VS\nGerman-speaking",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-10-15",
+            "endDate": "2026-10-25",
+            "localName": "Regions: VS\nFrench-speaking",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-10-19",
+            "endDate": "2026-10-23",
+            "localName": "Regions: GE",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2026-10-31",
+            "endDate": "2026-11-08",
+            "localName": "Regions: TI",
+            "name": "Autumn",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TI"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: BL",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: BS",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: FR\nÉcoles primaires (ville), Écoles sec. II",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-FR"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: LU",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: NE\nÉcole obligatoire",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NE"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: NW\nVolksschulen und Mittelschulen",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-NW"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: TG\nVolksschulen",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TG"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: VS\nGerman-speaking",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-12-19",
+            "endDate": "2027-01-03",
+            "localName": "Regions: ZG",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2026-12-31",
+            "localName": "Regions: AG",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2027-01-01",
+            "localName": "Regions: AR",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2027-01-01",
+            "localName": "Regions: SO",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SO"
+        },
+        {
+            "date": "2026-12-21",
+            "endDate": "2027-01-02",
+            "localName": "Regions: ZH",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-08",
+            "localName": "Regions: GE",
+            "name": "Christmas and New Year holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-10",
+            "localName": "Regions: GL\nAlle Schulen",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GL"
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-08",
+            "localName": "Regions: JU",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-06",
+            "localName": "Regions: TI",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-TI"
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-10",
+            "localName": "Regions: UR",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-UR"
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-10",
+            "localName": "Regions: VD",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VD"
+        },
+        {
+            "date": "2026-12-24",
+            "endDate": "2027-01-10",
+            "localName": "Regions: VS\nFrench-speaking",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-VS"
+        },
+        {
+            "date": "2026-12-25",
+            "endDate": "2027-01-06",
+            "localName": "Regions: SZ\nVolksschulen",
+            "name": "Christmas",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-SZ"
+        },
+        {
+            "date": "2027-01-30",
+            "endDate": "2027-02-14",
+            "localName": "Regions: LU",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2027-02-06",
+            "endDate": "2027-02-21",
+            "localName": "Regions: BL",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2027-02-06",
+            "endDate": "2027-02-21",
+            "localName": "Regions: BS",
+            "name": "Carnival holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2027-02-06",
+            "endDate": "2027-02-21",
+            "localName": "Regions: ZG",
+            "name": "Sports holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2027-02-15",
+            "endDate": "2027-02-19",
+            "localName": "Regions: GE",
+            "name": "February holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2027-02-15",
+            "endDate": "2027-02-19",
+            "localName": "Regions: JU",
+            "name": "Winter break",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2027-03-20",
+            "endDate": "2027-04-04",
+            "localName": "Regions: BL",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2027-03-20",
+            "endDate": "2027-04-04",
+            "localName": "Regions: BS",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2027-03-26",
+            "endDate": "2027-04-09",
+            "localName": "Regions: GE",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2027-03-26",
+            "endDate": "2027-04-09",
+            "localName": "Regions: JU",
+            "name": "Easter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2027-03-26",
+            "endDate": "2027-04-11",
+            "localName": "Regions: LU",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2027-03-26",
+            "endDate": "2027-03-29",
+            "localName": "Regions: ZH",
+            "name": "Easter",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2027-04-12",
+            "endDate": "2027-04-23",
+            "localName": "Regions: AG",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2027-04-12",
+            "endDate": "2027-04-23",
+            "localName": "Regions: AR",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2027-04-17",
+            "endDate": "2027-05-02",
+            "localName": "Regions: ZG",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2027-04-26",
+            "endDate": "2027-05-08",
+            "localName": "Regions: ZH",
+            "name": "Spring holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2027-05-06",
+            "endDate": "2027-05-07",
+            "localName": "Regions: GE",
+            "name": "Ascension Bridge",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2027-05-06",
+            "endDate": "2027-05-07",
+            "localName": "Regions: JU",
+            "name": "Ascension",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2027-05-06",
+            "endDate": "2027-05-09",
+            "localName": "Regions: ZG",
+            "name": "Ascension Day holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2027-05-06",
+            "endDate": "2027-05-08",
+            "localName": "Regions: ZH",
+            "name": "Ascension Bridge",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2027-05-07",
+            "localName": "Regions: BL",
+            "name": "Ascension Bridge",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2027-05-07",
+            "localName": "Regions: BS",
+            "name": "Ascension Bridge",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2027-07-03",
+            "endDate": "2027-08-15",
+            "localName": "Regions: BL",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2027-07-03",
+            "endDate": "2027-08-15",
+            "localName": "Regions: BS",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2027-07-03",
+            "endDate": "2027-08-15",
+            "localName": "Regions: LU",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2027-07-03",
+            "endDate": "2027-08-15",
+            "localName": "Regions: ZG",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2027-07-05",
+            "endDate": "2027-08-25",
+            "localName": "Regions: GE",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2027-07-05",
+            "endDate": "2027-08-13",
+            "localName": "Regions: JU",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2027-07-10",
+            "endDate": "2027-08-15",
+            "localName": "Regions: BL\nException for the Gym. Laufental-Thierstein",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2027-07-12",
+            "endDate": "2027-08-13",
+            "localName": "Regions: AR",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2027-07-19",
+            "endDate": "2027-08-06",
+            "localName": "Regions: AG",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2027-07-19",
+            "endDate": "2027-08-21",
+            "localName": "Regions: ZH",
+            "name": "Summer holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2027-09-25",
+            "endDate": "2027-10-10",
+            "localName": "Regions: LU",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2027-10-02",
+            "endDate": "2027-10-17",
+            "localName": "Regions: BL",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2027-10-02",
+            "endDate": "2027-10-17",
+            "localName": "Regions: BS",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2027-10-03",
+            "endDate": "2027-10-18",
+            "localName": "Regions: ZG",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2027-10-04",
+            "endDate": "2027-10-15",
+            "localName": "Regions: AG",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2027-10-11",
+            "endDate": "2027-10-22",
+            "localName": "Regions: AR",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2027-10-11",
+            "endDate": "2027-10-22",
+            "localName": "Regions: JU",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
+        },
+        {
+            "date": "2027-10-11",
+            "endDate": "2027-10-23",
+            "localName": "Regions: ZH",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2027-10-25",
+            "endDate": "2027-10-29",
+            "localName": "Regions: GE",
+            "name": "Autumn holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2027-12-18",
+            "endDate": "2028-01-02",
+            "localName": "Regions: BL",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BL"
+        },
+        {
+            "date": "2027-12-18",
+            "endDate": "2028-01-02",
+            "localName": "Regions: BS",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-BS"
+        },
+        {
+            "date": "2027-12-18",
+            "endDate": "2028-01-02",
+            "localName": "Regions: LU",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-LU"
+        },
+        {
+            "date": "2027-12-19",
+            "endDate": "2028-01-03",
+            "localName": "Regions: ZG",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZG"
+        },
+        {
+            "date": "2027-12-20",
+            "endDate": "2027-12-31",
+            "localName": "Regions: AR",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AR"
+        },
+        {
+            "date": "2027-12-20",
+            "endDate": "2028-01-01",
+            "localName": "Regions: ZH",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-ZH"
+        },
+        {
+            "date": "2027-12-24",
+            "endDate": "2028-01-07",
+            "localName": "Regions: AG",
+            "name": "Winter holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-AG"
+        },
+        {
+            "date": "2027-12-24",
+            "endDate": "2028-01-07",
+            "localName": "Regions: GE",
+            "name": "Christmas and New Year holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-GE"
+        },
+        {
+            "date": "2027-12-24",
+            "endDate": "2028-01-07",
+            "localName": "Regions: JU",
+            "name": "Christmas holidays",
+            "type": [
+                "School Holiday"
+            ],
+            "subregion": "CH-JU"
         }
     ]
 } as const;
