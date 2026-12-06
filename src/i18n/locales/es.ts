@@ -47,6 +47,8 @@ export const es = {
         nextMonthAria: "Mes siguiente",
         previous: "Anterior",
         next: "Siguiente",
+        today: "Hoy",
+        todayAria: "Ir a hoy",
     },
     countryFilter: {
         selectCountries: "Seleccionar países",

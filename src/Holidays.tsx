@@ -105,6 +105,7 @@ export const Holidays: React.FC = () => {
                 selectedDate={currentDate}
                 onDateChange={handleDateChange}
                 onNavigateMonth={navigateMonth}
+                mode={mode}
                 extraControls={<CountryFilter
                     showAllCountries={showAllCountries}
                     setShowAllCountries={setShowAllCountries}

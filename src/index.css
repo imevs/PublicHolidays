@@ -1766,7 +1766,8 @@ a:hover {
     background: var(--container-bg) !important;
   }
 
-  #calendar-grid-print-container h1 {
+  #calendar-grid-print-container h1,
+  #calendar-grid-print-container h2 {
     font-size: 1.25rem !important;
     margin: 0 0 8px 0 !important;
     text-align: center !important;
@@ -1989,7 +1990,8 @@ a:hover {
 
 @media print {
   /* Year Planner "Align by top": fit 31-row calendar + holidays list cleanly on 1 A4 landscape page */
-  #calendar-grid-print-container:has([data-align-by-top="true"]) h1 {
+  #calendar-grid-print-container:has([data-align-by-top="true"]) h1,
+  #calendar-grid-print-container:has([data-align-by-top="true"]) h2 {
     font-size: 0.95rem !important;
     margin: 0 0 2px 0 !important;
   }

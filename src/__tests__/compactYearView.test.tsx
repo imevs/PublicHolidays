@@ -23,7 +23,7 @@ import { EventsList } from "../components/EventsList/EventsList.tsx";
 import { ActionButtons } from "../components/EventsList/EventsListActionButtons.tsx";
 import { useCalendar } from "../hooks/useCalendar.ts";
 import { LanguageProvider } from "../i18n/LanguageContext.tsx";
-import { UTCDate } from "../utils/UTCDate.ts";
+import { type DateString, UTCDate } from "../utils/UTCDate.ts";
 import { convertEvents } from "../utils/convertEvents.ts";
 import { allHolidays } from "../data/holidays_v2/index.ts";
 
@@ -87,7 +87,7 @@ describe("CompactYearView", () => {
             </LanguageProvider>
         );
 
-        expect(screen.getByRole("heading", { level: 1, name: "2025" })).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 2, name: "2025" })).toBeInTheDocument();
 
         const monthButtons = screen.getAllByRole("button");
         expect(monthButtons).toHaveLength(12);
@@ -364,5 +364,165 @@ describe("CompactYearView", () => {
             </MemoryRouter>
         );
         expect(desktopRender.container.querySelector(".compactQuickBtn")).toBeNull();
+    });
+
+    it("highlights long-holiday streaks with contiguous positions when highlightLongHolidays is true and renders none when omitted", () => {
+        const makeLongDay = (dateStr: DateString, hasEvent = false): CalendarDay => {
+            const date = new UTCDate(dateStr);
+            return {
+                date,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: date.getDay() === 0 || date.getDay() === 6,
+                isLongHoliday: true,
+                longHolidayColors: ["#f59e0b"],
+                events: hasEvent
+                    ? [
+                        {
+                            date: dateStr,
+                            name: "New Year's Day",
+                            localName: "Jaungada diena",
+                            kind: "publicHoliday",
+                            country: "Latvia",
+                            countryCode: "LV",
+                        },
+                    ]
+                    : [],
+                dayNumber: date.getDate(),
+            };
+        };
+
+        // Jan 1 (Wed) - Jan 5 (Sun) 2025: same-row 5-day streak in January
+        const selectedDays: CalendarDay[] = [
+            makeLongDay("2025-01-01", true),
+            makeLongDay("2025-01-02"),
+            makeLongDay("2025-01-03"),
+            makeLongDay("2025-01-04"),
+            makeLongDay("2025-01-05"),
+        ];
+
+        const { container, rerender } = render(
+            <LanguageProvider>
+                <CompactYearView
+                    currentDate={new UTCDate("2025-01-01")}
+                    selectedDays={selectedDays}
+                    onModeChange={jest.fn()}
+                    highlightLongHolidays={true}
+                />
+            </LanguageProvider>
+        );
+
+        const janCard = container.querySelector("[data-month=\"1\"]") as HTMLElement;
+        expect(within(janCard).getByText("1")).toHaveAttribute("data-long-holiday", "true");
+        expect(within(janCard).getByText("1")).toHaveAttribute("data-long-holiday-pos", "start");
+        expect(within(janCard).getByText("1")).toHaveAttribute("data-holiday", "true");
+        expect(within(janCard).getByText("2")).toHaveAttribute("data-long-holiday-pos", "middle");
+        expect(within(janCard).getByText("3")).toHaveAttribute("data-long-holiday-pos", "middle");
+        expect(within(janCard).getByText("4")).toHaveAttribute("data-long-holiday-pos", "middle");
+        expect(within(janCard).getByText("5")).toHaveAttribute("data-long-holiday", "true");
+        expect(within(janCard).getByText("5")).toHaveAttribute("data-long-holiday-pos", "end");
+        expect(within(janCard).getByText("6")).not.toHaveAttribute("data-long-holiday");
+
+        // Omitting highlightLongHolidays renders no long-holiday or other-month attributes
+        rerender(
+            <LanguageProvider>
+                <CompactYearView
+                    currentDate={new UTCDate("2025-01-01")}
+                    selectedDays={selectedDays}
+                    onModeChange={jest.fn()}
+                />
+            </LanguageProvider>
+        );
+
+        expect(container.querySelector("[data-long-holiday]")).toBeNull();
+        expect(container.querySelector("[data-long-holiday-pos]")).toBeNull();
+        expect(container.querySelector("[data-other-month]")).toBeNull();
+    });
+
+    it("renders cross-month long holidays with leading and trailing other-month days seamlessly connected", () => {
+        const makeLongDay = (dateStr: DateString, hasEvent = false): CalendarDay => {
+            const date = new UTCDate(dateStr);
+            return {
+                date,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: date.getDay() === 0 || date.getDay() === 6,
+                isLongHoliday: true,
+                longHolidayColors: ["#0ea5e9"],
+                events: hasEvent
+                    ? [
+                        {
+                            date: dateStr,
+                            name: "Labour Day",
+                            localName: "Darba svētki",
+                            kind: "publicHoliday",
+                            country: "Latvia",
+                            countryCode: "LV",
+                        },
+                    ]
+                    : [],
+                dayNumber: date.getDate(),
+            };
+        };
+
+        // Apr 29 (Tue) - May 2 (Fri) 2025 crosses the April/May month boundary mid-week
+        const selectedDays: CalendarDay[] = [
+            makeLongDay("2025-04-29"),
+            makeLongDay("2025-04-30"),
+            makeLongDay("2025-05-01", true),
+            makeLongDay("2025-05-02"),
+        ];
+
+        const { container } = render(
+            <LanguageProvider>
+                <CalendarGrid
+                    selectedYearDays={selectedDays}
+                    selectedMonthDays={[]}
+                    currentDate={new UTCDate("2025-01-01")}
+                    mode="compactYear"
+                    countryData={{}}
+                    onModeChange={jest.fn()}
+                    highlightLongHolidays={true}
+                />
+            </LanguageProvider>
+        );
+
+        // April card: Apr 29 (start) -> Apr 30 (middle) -> trailing May 1 (middle, other-month) -> trailing May 2 (end, other-month)
+        const aprCard = container.querySelector("[data-month=\"4\"]") as HTMLElement;
+        const aprLongCells = Array.from(aprCard.querySelectorAll("[data-long-holiday=\"true\"]"));
+        expect(aprLongCells.map((el) => el.textContent)).toEqual(["29", "30", "1", "2"]);
+        expect(aprLongCells.map((el) => el.getAttribute("data-long-holiday-pos"))).toEqual([
+            "start",
+            "middle",
+            "middle",
+            "end",
+        ]);
+        expect(aprLongCells.map((el) => el.getAttribute("data-other-month"))).toEqual([
+            null,
+            null,
+            "true",
+            "true",
+        ]);
+
+        // May card: leading Apr 29 (start, other-month) -> leading Apr 30 (middle, other-month) -> May 1 (middle) -> May 2 (end)
+        const mayCard = container.querySelector("[data-month=\"5\"]") as HTMLElement;
+        const mayLongCells = Array.from(mayCard.querySelectorAll("[data-long-holiday=\"true\"]"));
+        expect(mayLongCells.map((el) => el.textContent)).toEqual(["29", "30", "1", "2"]);
+        expect(mayLongCells.map((el) => el.getAttribute("data-long-holiday-pos"))).toEqual([
+            "start",
+            "middle",
+            "middle",
+            "end",
+        ]);
+        expect(mayLongCells.map((el) => el.getAttribute("data-other-month"))).toEqual([
+            "true",
+            "true",
+            null,
+            null,
+        ]);
     });
 });

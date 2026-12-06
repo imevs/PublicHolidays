@@ -44,9 +44,14 @@
 
 @media (max-width: 768px) {
   .calendarGrid {
-    margin: 20px;
-    overflow: scroll;
-    width: calc(100% - 2 * 20px);
+    margin: 10px 8px;
+    overflow: hidden;
+    width: calc(100% - 16px);
+  }
+
+  .calendarHeader {
+    padding: 8px 2px;
+    font-size: 0.75rem;
   }
 }
 
@@ -72,38 +77,6 @@
   font-size: 2rem;
 }
 
-.compactYearToggleBtn {
-  padding: 6px 10px !important;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border-radius: 8px !important;
-  background: var(--input-bg) !important;
-  color: var(--input-text) !important;
-  border: 1px solid var(--input-border) !important;
-  box-shadow: none !important;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 36px;
-}
-
-.compactYearToggleBtn:hover {
-  transform: none !important;
-  box-shadow: none !important;
-  background: var(--day-hover) !important;
-}
-
-.compactYearToggleBtn:focus-visible {
-  outline: 2px solid var(--input-focus-border);
-  outline-offset: 2px;
-}
-
-@media print {
-  .compactYearToggleBtn {
-    display: none !important;
-  }
-}
-
 .yearGrid {
   display: flex;
   flex-wrap: wrap;
@@ -112,7 +85,8 @@
 
 .monthContainer {
   padding: 10px;
-  width: 395px;
+  width: min(100%, 395px);
+  box-sizing: border-box;
 }
 
 .highlightedMonth {
@@ -154,11 +128,26 @@
   gap: 0;
 }
 
+.yearWeekdayHeader {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 3px 0;
+  color: var(--text-muted, var(--text-main));
+  opacity: 0.8;
+}
+
+.yearWeekdayWeekend {
+  color: var(--holiday-text);
+  opacity: 1;
+}
+
 .dayCell {
   text-align: center;
   padding: 5px;
   border: 0.5px solid var(--day-border);
   min-height: 52px;
+  min-width: 0;
   background: var(--day-cell-bg);
   color: var(--text-main);
 }

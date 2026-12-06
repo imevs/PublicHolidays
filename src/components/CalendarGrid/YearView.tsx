@@ -14,7 +14,6 @@ import { getLongHolidayStyle, getLongHolidayTooltip } from "../../utils/longHoli
 import type { MonthViewProps } from "./MonthView.tsx";
 import { usePrevious } from "./UsePrevious.tsx";
 import { useIsBookTheme } from "./useIsBookTheme.ts";
-import { useIsMobileViewport } from "../../hooks/useIsMobileViewport.ts";
 
 function cn(classes: string) {
     return classes.split("\n").map(line => line.trim()).filter(Boolean).join(" ");
@@ -44,7 +43,6 @@ export const YearView = ({
     const isFirstRenderRef = useRef(true);
 
     const isBookTheme = useIsBookTheme();
-    const isMobile = useIsMobileViewport();
     const prevDate = usePrevious(currentDate);
     const prevDays = usePrevious(selectedDays);
     const prevYear = prevDate?.getFullYear();
@@ -215,6 +213,15 @@ export const YearView = ({
 
                         return (
                             <>
+                                {t.dates.weekdaysShort.map((d, idx) => (
+                                    <div
+                                        key={`wd-${idx}`}
+                                        aria-hidden="true"
+                                        className={`${styles.yearWeekdayHeader} ${idx >= 5 ? styles.yearWeekdayWeekend : ""}`}
+                                    >
+                                        {Array.from(d).slice(0, 2).join("")}
+                                    </div>
+                                ))}
                                 {Array.from({ length: dayOfWeek }, (_, idx) => {
                                     if (idx < firstVisibleLeadingIdx) {
                                         return <div key={`empty-${idx}`} />;
@@ -248,18 +255,7 @@ export const YearView = ({
 
     const yearTopBar = (
         <div className={styles.yearTopBar}>
-            <h1 className={styles.yearHeading}>{currentYear}</h1>
-            {isMobile && (
-                <button
-                    type="button"
-                    className={styles.compactYearToggleBtn}
-                    aria-label={t.actionButtons.compactYearView}
-                    title={t.actionButtons.compactYearView}
-                    onClick={() => onModeChange("compactYear", currentMonth)}
-                >
-                    <span aria-hidden="true">📆</span> {t.actionButtons.compactYearShort}
-                </button>
-            )}
+            <h2 className={styles.yearHeading}>{currentYear}</h2>
         </div>
     );
 

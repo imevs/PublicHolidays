@@ -224,7 +224,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
         <>
             <style media="print">{"@page { size: A4 landscape; margin: 8mm; }"}</style>
             <div className={styles.plannerTopBar}>
-                <h1 className={styles.plannerYearHeading}>{currentYear}</h1>
+                <h2 className={styles.plannerYearHeading}>{currentYear}</h2>
                 <div className={styles.plannerOptions}>
                     {setShowSchoolHolidays && (
                         <label className={styles.plannerAlignToggle}>

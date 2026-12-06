@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import CalendarDay from "../components/CalendarDay/CalendarDay.tsx";
 import { UTCDate } from "../utils/UTCDate.ts";
@@ -86,5 +86,44 @@ describe("CalendarDay", () => {
         render(<CalendarDay countryData={{}} day={day} setDateForPopup={() => {}} isEditable={false} />);
         const holidayDiv = screen.getByText(/Latvia: Christmas/);
         expect(holidayDiv).toHaveAttribute("title", "Ziemassvētki");
+    });
+
+    it("calls onSelectDay when clicking a non-editable current-month day with events", () => {
+        const onSelectDay = jest.fn();
+        const setDateForPopup = jest.fn();
+        const day = {
+            dayNumber: 25,
+            isSideMonth: false,
+            isCurrentMonth: true,
+            isCurrentYear: true,
+            isWeekend: false,
+            isToday: false,
+            events: [
+                { kind: "publicHoliday" as const, type: ["National holiday"], name: "Christmas", localName: "Ziemassvētki", date: "2025-12-25" as const, country: "Latvia" as const, countryCode: "LV" as const },
+            ],
+            date: new UTCDate("2025-12-25"),
+        };
+
+        const { container } = render(
+            <CalendarDay
+                countryData={{}}
+                day={day}
+                setDateForPopup={setDateForPopup}
+                onSelectDay={onSelectDay}
+                isEditable={false}
+            />
+        );
+
+        const dayEl = container.querySelector("[data-month=\"12\"]")!;
+        expect(dayEl).toHaveAttribute("role", "button");
+        expect(dayEl).toHaveAttribute("tabindex", "0");
+
+        fireEvent.click(dayEl);
+        expect(onSelectDay).toHaveBeenCalledTimes(1);
+        expect(onSelectDay).toHaveBeenCalledWith(day.date);
+        expect(setDateForPopup).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(dayEl, { key: "Enter" });
+        expect(onSelectDay).toHaveBeenCalledTimes(2);
     });
 });

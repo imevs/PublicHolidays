@@ -423,7 +423,7 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
     return (
         <div className={`${styles.monthCountriesContainer} ${isFlipped ? styles.pageFlipAnim : ""}`}>
             <div className={styles.viewTopBar}>
-                <h1 className={styles.yearHeading}>{year}</h1>
+                <h2 className={styles.yearHeading}>{year}</h2>
                 <label className={styles.singleDayToggle}>
                     <input
                         type="checkbox"

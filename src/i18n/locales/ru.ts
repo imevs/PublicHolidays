@@ -47,6 +47,8 @@ export const ru = {
         nextMonthAria: "Следующий месяц",
         previous: "Назад",
         next: "Вперёд",
+        today: "Сегодня",
+        todayAria: "Перейти к сегодняшней дате",
     },
     countryFilter: {
         selectCountries: "Выбрать страны",

@@ -72,6 +72,8 @@ export interface TranslationDictionary {
         nextMonthAria: string;
         previous: string;
         next: string;
+        today: string;
+        todayAria: string;
     };
     countryFilter: {
         selectCountries: string;

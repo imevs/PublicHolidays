@@ -191,6 +191,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     currentDate={currentDate}
                     dateForPopup={dateForPopup}
                     setDateForPopup={handleOpenNewForDate}
+                    setSelectedDay={handleSelectDay}
                     onSelectEvent={isEditable ? handleStartEditEvent : undefined}
                     isEditable={isEditable}
                     countryData={countryData}
@@ -216,6 +217,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     currentDate={currentDate}
                     selectedDays={selectedYearDays}
                     onModeChange={onModeChange}
+                    highlightLongHolidays={props.highlightLongHolidays}
                 />
             ) : (
                 <YearView
