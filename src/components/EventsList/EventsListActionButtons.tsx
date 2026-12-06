@@ -13,6 +13,12 @@ import { UTCDate } from "../../utils/UTCDate.ts";
 import { EventListInputButtons } from "../EventListInput/EventListInputButtons.tsx";
 import { useToolbarRovingTabIndex } from "../../hooks/useToolbarRovingTabIndex.ts";
 import { SubscribeModal } from "./SubscribeModal.tsx";
+import {
+    ALLOW_COUNTRY_VIEW,
+    ALLOW_CUSTOMIZATION,
+    ALLOW_ICS_DOWNLOAD,
+    ALLOW_SUBSCRIBE,
+} from "../../config/edition.ts";
 
 interface ActionButtonsProps {
     selectedYearDays: CalendarDayType[];
@@ -62,7 +68,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     const modeMenuRef = useRef<HTMLDivElement | null>(null);
     const modeDropdownWrapperRef = useRef<HTMLDivElement | null>(null);
 
-    const isPlannerAvailable = isCustomEditor || selectedCountriesCount === undefined || selectedCountriesCount === 1;
+    const isPlannerAvailable = isCustomEditor || selectedCountriesCount === undefined || selectedCountriesCount <= 1;
 
     const modeOptions = useMemo(() => {
         const options: {
@@ -97,13 +103,17 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                 shortLabel: t.actionButtons.monthShort,
                 tooltip: t.actionButtons.monthView,
             },
-            {
-                id: "monthCountries",
-                icon: "🌍",
-                label: t.actionButtons.monthCountriesView,
-                shortLabel: t.actionButtons.monthCountriesShort,
-                tooltip: t.actionButtons.monthCountriesView,
-            },
+            ...(ALLOW_COUNTRY_VIEW
+                ? [
+                    {
+                        id: "monthCountries" as const,
+                        icon: "🌍",
+                        label: t.actionButtons.monthCountriesView,
+                        shortLabel: t.actionButtons.monthCountriesShort,
+                        tooltip: t.actionButtons.monthCountriesView,
+                    },
+                ]
+                : []),
         ];
         return options;
     }, [isPlannerAvailable, t.actionButtons]);
@@ -207,6 +217,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     };
 
     const exportCalendar = useCallback((withAlarm = false) => {
+        if (!ALLOW_ICS_DOWNLOAD) return;
         const countries = getCountriesNames(selectedYearDays);
         const fileName = countries.length > 0 ? `${countries.join("_")}_calendar` : "custom_calendar";
         exportCalendarToFile(allEvents, fileName, { includeAlarm: withAlarm });
@@ -214,6 +225,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     }, [selectedYearDays, allEvents, t.actionButtons.combinedIcsDownloaded]);
 
     const exportAllCalendars = useCallback((withAlarm = false) => {
+        if (!ALLOW_ICS_DOWNLOAD) return;
         const publicEvents = (selectedYearDays ?? [])
             .flatMap(d => d.events.filter(event => event.kind === "publicHoliday"));
         const countries = getCountriesNames(selectedYearDays);
@@ -367,16 +379,18 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                     <span role="separator" aria-orientation="vertical" className={styles.separator} />
 
                     <div role="group" aria-label={t.actionButtons.exportAndSubscribeAria} className={styles.actionsGroup}>
-                        <button
-                            type="button"
-                            className={styles.actionButton}
-                            aria-label={t.actionButtons.subscribeAdd}
-                            onClick={() => setSubscribeModalOpen(true)}
-                        >
-                            <span className={styles.buttonIcon} aria-hidden="true">🔔</span>
-                            <span className={styles.mobileLabel}>{t.actionButtons.subscribeShort}</span>
-                            <span className={styles.desktopLabel}>{t.actionButtons.subscribeAdd}</span>
-                        </button>
+                        {(ALLOW_SUBSCRIBE || ALLOW_ICS_DOWNLOAD) && (
+                            <button
+                                type="button"
+                                className={styles.actionButton}
+                                aria-label={t.actionButtons.subscribeAdd}
+                                onClick={() => setSubscribeModalOpen(true)}
+                            >
+                                <span className={styles.buttonIcon} aria-hidden="true">🔔</span>
+                                <span className={styles.mobileLabel}>{t.actionButtons.subscribeShort}</span>
+                                <span className={styles.desktopLabel}>{t.actionButtons.subscribeAdd}</span>
+                            </button>
+                        )}
 
                         <button
                             type="button"
@@ -389,7 +403,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                             <span className={styles.desktopLabel}>{t.actionButtons.saveAsImage}</span>
                         </button>
 
-                        {isCustomEditor && setDataText && setHolidaysData && (
+                        {ALLOW_CUSTOMIZATION && isCustomEditor && setDataText && setHolidaysData && (
                             <EventListInputButtons
                                 setDataText={setDataText}
                                 setHolidaysData={setHolidaysData}
@@ -397,7 +411,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                             />
                         )}
 
-                        {!isCustomEditor && (
+                        {ALLOW_CUSTOMIZATION && !isCustomEditor && (
                             <button
                                 type="button"
                                 className={`${styles.actionButton} ${styles.iconOnlyOnMobile}`}
@@ -416,19 +430,21 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 
             <p role="status" className={styles.srStatus}>{statusMessage}</p>
 
-            <SubscribeModal
-                isOpen={subscribeModalOpen}
-                onClose={() => setSubscribeModalOpen(false)}
-                subscribeDialogRef={subscribeDialogRef}
-                includeAlarm={includeAlarm}
-                setIncludeAlarm={setIncludeAlarm}
-                onExportICS={exportCalendar}
-                onExportSeparateICS={exportAllCalendars}
-                onCopyShareLink={copyShareLink}
-                upcomingEvents={upcomingEvents}
-                isCustomEditor={isCustomEditor}
-                countriesCount={countries.length}
-            />
+            {(ALLOW_SUBSCRIBE || ALLOW_ICS_DOWNLOAD) && (
+                <SubscribeModal
+                    isOpen={subscribeModalOpen}
+                    onClose={() => setSubscribeModalOpen(false)}
+                    subscribeDialogRef={subscribeDialogRef}
+                    includeAlarm={includeAlarm}
+                    setIncludeAlarm={setIncludeAlarm}
+                    onExportICS={exportCalendar}
+                    onExportSeparateICS={exportAllCalendars}
+                    onCopyShareLink={copyShareLink}
+                    upcomingEvents={upcomingEvents}
+                    isCustomEditor={isCustomEditor}
+                    countriesCount={countries.length}
+                />
+            )}
         </>
     );
 };

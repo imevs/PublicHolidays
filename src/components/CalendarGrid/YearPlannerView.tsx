@@ -12,6 +12,8 @@ import type { MonthViewProps } from "./MonthView.tsx";
 
 export type YearPlannerViewProps = MonthViewProps & {
     setSelectedDay: (date: UTCDate | null) => void;
+    showSchoolHolidays?: boolean;
+    setShowSchoolHolidays?: (show: boolean) => void;
 };
 
 export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
@@ -23,6 +25,8 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
     onModeChange,
     highlightLongHolidays,
     setSelectedDay,
+    showSchoolHolidays,
+    setShowSchoolHolidays,
 }) => {
     const { t, language, getMonthName, getCountryName, format } = useTranslation();
     const [alignByTop, setAlignByTop] = useState(false);
@@ -221,14 +225,27 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
             <style media="print">{"@page { size: A4 landscape; margin: 8mm; }"}</style>
             <div className={styles.plannerTopBar}>
                 <h1 className={styles.plannerYearHeading}>{currentYear}</h1>
-                <label className={styles.plannerAlignToggle}>
-                    <input
-                        type="checkbox"
-                        checked={alignByTop}
-                        onChange={(e) => setAlignByTop(e.target.checked)}
-                    />
-                    <span>{t.calendarGrid.alignByTop}</span>
-                </label>
+                <div className={styles.plannerOptions}>
+                    {setShowSchoolHolidays && (
+                        <label className={styles.plannerAlignToggle}>
+                            <input
+                                type="checkbox"
+                                id="showSchoolHolidays"
+                                checked={Boolean(showSchoolHolidays)}
+                                onChange={(e) => setShowSchoolHolidays(e.target.checked)}
+                            />
+                            <span>{t.countryFilter.showSchoolHolidays}</span>
+                        </label>
+                    )}
+                    <label className={styles.plannerAlignToggle}>
+                        <input
+                            type="checkbox"
+                            checked={alignByTop}
+                            onChange={(e) => setAlignByTop(e.target.checked)}
+                        />
+                        <span>{t.calendarGrid.alignByTop}</span>
+                    </label>
+                </div>
             </div>
             <div
                 tabIndex={0}

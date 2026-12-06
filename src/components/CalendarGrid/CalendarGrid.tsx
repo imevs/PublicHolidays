@@ -16,6 +16,7 @@ import { MonthView } from "./MonthView.tsx";
 import { YearView } from "./YearView.tsx";
 import { YearPlannerView } from "./YearPlannerView.tsx";
 import { MonthCountriesView } from "./MonthCountriesView.tsx";
+import { ALLOW_COUNTRY_VIEW } from "../../config/edition.ts";
 
 interface CalendarGridProps {
     onNewEvent?: (date: OtherEvent) => void; // if not defined will not show popup for new event
@@ -31,6 +32,7 @@ interface CalendarGridProps {
     onScrolledToMonth?: () => void;
     highlightLongHolidays?: boolean;
     showSchoolHolidays?: boolean;
+    setShowSchoolHolidays?: (show: boolean) => void;
     selectedCountries?: CountryCode[];
 }
 
@@ -164,7 +166,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
 
     return (
         <div id="calendar-grid-capture-container" className={styles.calendarGridContainer}>
-            {mode === "monthCountries" ? (
+            {ALLOW_COUNTRY_VIEW && mode === "monthCountries" ? (
                 <MonthCountriesView
                     shouldAnimate={canAnimate}
                     selectedDays={selectedYearDays}
@@ -205,6 +207,8 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     setSelectedDay={handleSelectDay}
                     countryData={countryData}
                     highlightLongHolidays={props.highlightLongHolidays}
+                    showSchoolHolidays={props.showSchoolHolidays}
+                    setShowSchoolHolidays={props.setShowSchoolHolidays}
                 />
             ) : (
                 <YearView

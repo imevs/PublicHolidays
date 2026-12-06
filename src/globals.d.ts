@@ -4,3 +4,4 @@ declare module "*.module.css" {
 }
 
 declare const __APP_BASE_NAME__: string | undefined;
+declare const __APP_EDITION__: "free" | "extended" | undefined;

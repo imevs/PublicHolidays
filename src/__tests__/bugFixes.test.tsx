@@ -1118,7 +1118,6 @@ describe("CountryFilter inactive state for school holidays", () => {
                 showAllCountries={true}
                 setShowAllCountries={jest.fn()}
                 showSchoolHolidays={true}
-                setShowSchoolHolidays={jest.fn()}
                 year={2026}
             />
         );
@@ -1153,10 +1152,11 @@ describe("CountryFilter inactive state for school holidays", () => {
                 showAllCountries={true}
                 setShowAllCountries={jest.fn()}
                 showSchoolHolidays={true}
-                setShowSchoolHolidays={jest.fn()}
                 year={2028}
             />
         );
+
+        expect(screen.queryByLabelText("Show school holidays")).not.toBeInTheDocument();
 
         const belgium2028 = await screen.findByRole("button", { name: /Belgium/ });
         expect(belgium2028).not.toHaveAttribute("aria-disabled");
@@ -1262,5 +1262,72 @@ describe("CountryFilter inactive state for school holidays", () => {
             mockPath
         );
         expect(winResult).toEqual(posixResult);
+    });
+});
+
+describe("CountryFilter Reset button & Year planner-only school holidays", () => {
+    it("CountryFilter renders Reset button when countries are selected, invokes onResetCountries, and hides it when empty", async () => {
+        const onResetCountries = jest.fn();
+        const { rerender } = render(
+            <CountryFilter
+                selectedCountries={["LV", "DE"]}
+                onToggleCountry={jest.fn()}
+                onResetCountries={onResetCountries}
+                showAllCountries={false}
+                setShowAllCountries={jest.fn()}
+            />
+        );
+
+        const resetBtn = screen.getByRole("button", { name: "Reset" });
+        expect(resetBtn).toBeInTheDocument();
+        fireEvent.click(resetBtn);
+        expect(onResetCountries).toHaveBeenCalledTimes(1);
+
+        rerender(
+            <CountryFilter
+                selectedCountries={[]}
+                onToggleCountry={jest.fn()}
+                onResetCountries={onResetCountries}
+                showAllCountries={true}
+                setShowAllCountries={jest.fn()}
+            />
+        );
+
+        await screen.findByRole("button", { name: /Latvia/ });
+        expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
+    });
+
+    it("Holidays renders Show school holidays checkbox in planner mode and hides it in year (Multi-country) mode", async () => {
+        const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
+        HTMLElement.prototype.scrollIntoView = jest.fn();
+        const origResizeObserver = globalThis.ResizeObserver;
+        globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
+            observe: jest.fn(),
+            unobserve: jest.fn(),
+            disconnect: jest.fn(),
+        }));
+
+        window.location.hash = "date=2025-05-01&countries=LV&mode=planner";
+
+        try {
+            render(<Holidays />);
+
+            const schoolCheckbox = await screen.findByLabelText("Show school holidays");
+            const alignCheckbox = screen.getByLabelText("Align by top");
+            expect(schoolCheckbox).toBeInTheDocument();
+            expect(schoolCheckbox.closest("div")).toBe(alignCheckbox.closest("div"));
+            expect(schoolCheckbox.closest("#calendar-grid-print-container")).not.toBeNull();
+
+            await act(async () => {
+                window.location.hash = "date=2025-05-01&countries=LV&mode=year";
+                window.dispatchEvent(new HashChangeEvent("hashchange"));
+            });
+
+            expect(screen.queryByLabelText("Show school holidays")).not.toBeInTheDocument();
+        } finally {
+            window.location.hash = "";
+            HTMLElement.prototype.scrollIntoView = origScrollIntoView;
+            globalThis.ResizeObserver = origResizeObserver;
+        }
     });
 });

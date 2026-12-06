@@ -41,6 +41,23 @@
   border-color: var(--input-focus-border);
 }
 
+.resetFilter {
+  padding: 6px 12px;
+  background: var(--input-bg);
+  border-radius: 20px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--input-text);
+  border: 1px solid var(--input-border);
+  opacity: 0.85;
+}
+
+.resetFilter:hover {
+  opacity: 1;
+  border-color: var(--input-focus-border);
+}
+
 .countryChip.disabled,
 .continentTag.disabled {
   opacity: 0.45;

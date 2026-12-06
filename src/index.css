@@ -1752,6 +1752,7 @@ a:hover {
   [class*="hidden"],
   [class*="navButton"],
   [class*="EventListInput"],
+  [class*="plannerOptions"],
   [class*="plannerAlignToggle"],
   div:has(> label[for="events-data"]) {
     display: none !important;

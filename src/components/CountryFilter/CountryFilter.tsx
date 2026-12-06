@@ -7,16 +7,17 @@ import { hasSchoolHolidayData } from "../../data/schoolHolidayCountries.ts";
 import { handleKeyboardActivation } from "../../utils/a11y.ts";
 import { CONTINENTS, ContinentId, ContinentMeta, loadContinent } from "./continents/index.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
+import { MAX_COUNTRIES } from "../../config/edition.ts";
 
 export interface CountryFilterProps {
     selectedCountries: CountryCode[];
     onToggleCountry: (countryCode: CountryCode) => void;
+    onResetCountries?: () => void;
     showAllCountries: boolean;
     setShowAllCountries: (showAllCountries: boolean) => void;
     highlightLongHolidays?: boolean;
     setHighlightLongHolidays?: (highlight: boolean) => void;
     showSchoolHolidays?: boolean;
-    setShowSchoolHolidays?: (show: boolean) => void;
     year?: number;
 }
 
@@ -24,14 +25,15 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
     selectedCountries,
     showAllCountries,
     onToggleCountry,
+    onResetCountries,
     setShowAllCountries,
     highlightLongHolidays,
     setHighlightLongHolidays,
     showSchoolHolidays,
-    setShowSchoolHolidays,
     year,
 }) => {
-    const { t, getCountryName, getContinentName } = useTranslation();
+    const { t, format, getCountryName, getContinentName } = useTranslation();
+    const isAtMaxCountries = MAX_COUNTRIES !== null && selectedCountries.length >= MAX_COUNTRIES;
     const [showTimezones, setShowTimezones] = useState(false);
     const [activeContinent, setActiveContinent] = useState<ContinentId>("europe");
     const [continentDataCache, setContinentDataCache] = useState<Partial<Record<ContinentId, ContinentMeta>>>({});
@@ -67,22 +69,13 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
 
     return (
         <div className={styles.controlGroup}>
-            <label className={styles.controlGroupLabel}>{t.countryFilter.selectCountries}</label>
-            <div className={styles.checkboxContainer}>
-                {setShowSchoolHolidays && (
-                    <>
-                        <input
-                            type="checkbox"
-                            id="showSchoolHolidays"
-                            className={styles.checkbox}
-                            checked={Boolean(showSchoolHolidays)}
-                            onChange={() => setShowSchoolHolidays(!showSchoolHolidays)}
-                        />
-                        <label htmlFor="showSchoolHolidays" className={styles.checkboxLabel}>
-                            {t.countryFilter.showSchoolHolidays}
-                        </label>
-                    </>
+            <label className={styles.controlGroupLabel}>
+                {t.countryFilter.selectCountries}
+                {MAX_COUNTRIES !== null && (
+                    <span> ({selectedCountries.length}/{MAX_COUNTRIES})</span>
                 )}
+            </label>
+            <div className={styles.checkboxContainer}>
                 {setHighlightLongHolidays && (
                     <>
                         <input
@@ -117,7 +110,13 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
                                 if (!countryName) return null;
                                 const isSelected = selectedCountries.includes(code);
                                 const noSchoolData = Boolean(showSchoolHolidays) && !hasSchoolHolidayData(code, year);
-                                const isDisabled = noSchoolData && !isSelected;
+                                const maxReached = isAtMaxCountries && !isSelected;
+                                const isDisabled = (noSchoolData || maxReached) && !isSelected;
+                                const chipTitle = noSchoolData
+                                    ? t.countryFilter.noSchoolHolidayData
+                                    : maxReached
+                                        ? format(t.countryFilter.maxCountriesReached, { max: MAX_COUNTRIES ?? 0 })
+                                        : `${t.countryFilter.currentTimePrefix} ${getLocalTime(code)}`;
                                 return (
                                     <div
                                         key={code}
@@ -125,10 +124,10 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
                                         tabIndex={isDisabled ? -1 : 0}
                                         aria-pressed={isSelected}
                                         aria-disabled={isDisabled || undefined}
-                                        className={`${styles.countryChip} ${isSelected ? styles.active : ""} ${noSchoolData ? styles.disabled : ""}`}
+                                        className={`${styles.countryChip} ${isSelected ? styles.active : ""} ${(noSchoolData || maxReached) ? styles.disabled : ""}`}
                                         onClick={isDisabled ? undefined : () => onToggleCountry(code)}
                                         onKeyDown={isDisabled ? undefined : (e) => handleKeyboardActivation(e, () => onToggleCountry(code))}
-                                        title={noSchoolData ? t.countryFilter.noSchoolHolidayData : `${t.countryFilter.currentTimePrefix} ${getLocalTime(code)}`}
+                                        title={chipTitle}
                                     >
                                         {getFlagEmoji(code)} {getCountryName(code, countryName)}
                                         {showTimezones && (
@@ -199,6 +198,17 @@ const CountryFilter: React.FC<CountryFilterProps> = ({
                 >
                     {showAllCountries ? t.countryFilter.hideInactive : t.countryFilter.showAll}
                 </div>
+                {onResetCountries && selectedCountries.length > 0 && (
+                    <div
+                        role="button"
+                        tabIndex={0}
+                        className={styles.resetFilter}
+                        onClick={onResetCountries}
+                        onKeyDown={(e) => handleKeyboardActivation(e, onResetCountries)}
+                    >
+                        {t.countryFilter.reset}
+                    </div>
+                )}
             </div>
         </div>
     );

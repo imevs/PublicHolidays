@@ -1,5 +1,6 @@
 import type { CountryCode } from "../../countryNames";
 import type { CountryHolidays } from "../types";
+import { EUROPE_ONLY } from "../../../config/edition";
 
 export type ContinentId = "europe" | "asia" | "northAmerica" | "southAmerica" | "oceania";
 
@@ -63,6 +64,10 @@ export const COUNTRY_TO_CONTINENT: Partial<Record<CountryCode, ContinentId>> = {
     NZ: "oceania",
 };
 
+export function isAllowedCountry(code: CountryCode): boolean {
+    return !EUROPE_ONLY || COUNTRY_TO_CONTINENT[code] === "europe";
+}
+
 const continentCache = new Map<string, Promise<CountryHolidays[]>>();
 
 export function getContinentCacheKey(continentId: ContinentId, year?: number): string {
@@ -107,23 +112,27 @@ export async function loadContinentHolidays(continentId: ContinentId, year?: num
             return Object.values(mod.holidays);
         }
 
-        switch (continentId) {
-            case "asia":
-                mod = await import("./asia");
-                break;
-            case "northAmerica":
-                mod = await import("./northAmerica");
-                break;
-            case "southAmerica":
-                mod = await import("./southAmerica");
-                break;
-            case "oceania":
-                mod = await import("./oceania");
-                break;
-            default:
-                throw new Error(`Unknown continent: ${continentId}`);
+        if (!EUROPE_ONLY) {
+            switch (continentId) {
+                case "asia":
+                    mod = await import("./asia");
+                    break;
+                case "northAmerica":
+                    mod = await import("./northAmerica");
+                    break;
+                case "southAmerica":
+                    mod = await import("./southAmerica");
+                    break;
+                case "oceania":
+                    mod = await import("./oceania");
+                    break;
+                default:
+                    throw new Error(`Unknown continent: ${continentId}`);
+            }
+            return Object.values(mod.holidays);
         }
-        return Object.values(mod.holidays);
+
+        throw new Error(`Unknown continent: ${continentId}`);
     })().catch((err) => {
         continentCache.delete(cacheKey);
         throw err;
@@ -140,6 +149,9 @@ export function getMissingContinents(
 ): ContinentId[] {
     const missing = new Set<ContinentId>();
     for (const code of countryCodes) {
+        if (!isAllowedCountry(code)) {
+            continue;
+        }
         const continent = COUNTRY_TO_CONTINENT[code];
         if (continent) {
             if (continent === "europe" && loadedContinents.has("europe-all")) {
