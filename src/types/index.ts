@@ -34,7 +34,7 @@ export interface HolidayWithCountry {
     countryCode: CountryCode;
 }
 
-export type CalendarMode = "month" | "year" | "planner" | "monthCountries";
+export type CalendarMode = "month" | "year" | "planner" | "monthCountries" | "compactYear";
 
 export interface OtherEvent {
     date: DateString;

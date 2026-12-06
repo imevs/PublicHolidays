@@ -16,6 +16,7 @@ import { MonthView } from "./MonthView.tsx";
 import { YearView } from "./YearView.tsx";
 import { YearPlannerView } from "./YearPlannerView.tsx";
 import { MonthCountriesView } from "./MonthCountriesView.tsx";
+import { CompactYearView } from "./CompactYearView.tsx";
 import { ALLOW_COUNTRY_VIEW } from "../../config/edition.ts";
 
 interface CalendarGridProps {
@@ -27,7 +28,7 @@ interface CalendarGridProps {
     currentDate: UTCDate;
     mode: CalendarMode;
     countryData: Record<string, Description>;
-    onModeChange: (mode: CalendarMode, month: number) => void;
+    onModeChange: (mode: CalendarMode, month: number, options?: { scrollToMonth?: boolean }) => void;
     shouldScrollToMonth?: boolean;
     onScrolledToMonth?: () => void;
     highlightLongHolidays?: boolean;
@@ -209,6 +210,12 @@ const CalendarGrid: React.FC<CalendarGridProps> = (props) => {
                     highlightLongHolidays={props.highlightLongHolidays}
                     showSchoolHolidays={props.showSchoolHolidays}
                     setShowSchoolHolidays={props.setShowSchoolHolidays}
+                />
+            ) : mode === "compactYear" ? (
+                <CompactYearView
+                    currentDate={currentDate}
+                    selectedDays={selectedYearDays}
+                    onModeChange={onModeChange}
                 />
             ) : (
                 <YearView

@@ -56,6 +56,54 @@
 
 
 
+.yearTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 0 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.yearHeading {
+  margin: 0;
+  text-align: center;
+  font-size: 2rem;
+}
+
+.compactYearToggleBtn {
+  padding: 6px 10px !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 8px !important;
+  background: var(--input-bg) !important;
+  color: var(--input-text) !important;
+  border: 1px solid var(--input-border) !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}
+
+.compactYearToggleBtn:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  background: var(--day-hover) !important;
+}
+
+.compactYearToggleBtn:focus-visible {
+  outline: 2px solid var(--input-focus-border);
+  outline-offset: 2px;
+}
+
+@media print {
+  .compactYearToggleBtn {
+    display: none !important;
+  }
+}
+
 .yearGrid {
   display: flex;
   flex-wrap: wrap;

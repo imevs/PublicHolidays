@@ -1,7 +1,7 @@
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "../../i18n/useTranslation.ts";
-import html2canvas from "html2canvas";
+import { captureElementAsPng } from "../../utils/saveCalendarImage.ts";
 import { useNavigate } from "react-router";
 import { formatDateString } from "../../utils/dateUtils.ts";
 import { getFlagEmoji } from "../../utils/countryFlags.ts";
@@ -12,6 +12,7 @@ import styles from "./EventsListActionButtons.module.css";
 import { UTCDate } from "../../utils/UTCDate.ts";
 import { EventListInputButtons } from "../EventListInput/EventListInputButtons.tsx";
 import { useToolbarRovingTabIndex } from "../../hooks/useToolbarRovingTabIndex.ts";
+import { useIsMobileViewport } from "../../hooks/useIsMobileViewport.ts";
 import { SubscribeModal } from "./SubscribeModal.tsx";
 import {
     ALLOW_COUNTRY_VIEW,
@@ -69,6 +70,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     const modeDropdownWrapperRef = useRef<HTMLDivElement | null>(null);
 
     const isPlannerAvailable = isCustomEditor || selectedCountriesCount === undefined || selectedCountriesCount <= 1;
+    const isMobile = useIsMobileViewport();
 
     const modeOptions = useMemo(() => {
         const options: {
@@ -96,6 +98,17 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                 shortLabel: t.actionButtons.yearShort,
                 tooltip: t.actionButtons.yearView,
             },
+            ...(isMobile || viewMode === "compactYear"
+                ? [
+                    {
+                        id: "compactYear" as const,
+                        icon: "📆",
+                        label: t.actionButtons.compactYearView,
+                        shortLabel: t.actionButtons.compactYearShort,
+                        tooltip: t.actionButtons.compactYearView,
+                    },
+                ]
+                : []),
             {
                 id: "month",
                 icon: "📅",
@@ -116,7 +129,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                 : []),
         ];
         return options;
-    }, [isPlannerAvailable, t.actionButtons]);
+    }, [isPlannerAvailable, isMobile, viewMode, t.actionButtons]);
 
     const activeModeOption =
         modeOptions.find(m => m.id === viewMode) ??
@@ -189,7 +202,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
 
     useToolbarRovingTabIndex(toolbarRef);
 
-    const handleSelectMode = (targetMode: "month" | "year" | "planner" | "monthCountries") => {
+    const handleSelectMode = (targetMode: CalendarMode) => {
         if (onSetMode) {
             onSetMode(targetMode);
         } else if (viewMode !== targetMode) {
@@ -242,37 +255,9 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
         const element = document.getElementById("calendar-grid-capture-container");
         if (!element) return;
 
-        let bgColor = null;
-        if (element.parentElement) {
-            bgColor = getComputedStyle(element.parentElement).backgroundColor;
-        }
-
         try {
-            const canvas = await html2canvas(element, {
-                backgroundColor: bgColor,
-                logging: false,
-                useCORS: true,
-                scale: 2,
-                onclone: (documentClone) => {
-                    const style = documentClone.createElement("style");
-                    style.innerHTML = `
-                        * {
-                            animation: none !important;
-                            transition: none !important;
-                        }
-                    `;
-                    documentClone.body.appendChild(style);
-                }
-            });
-
-            const image = canvas.toDataURL("image/png");
-            const link = document.createElement("a");
             const timestamp = new Date().toISOString().split("T")[0];
-            link.href = image;
-            link.download = `calendar-${viewMode}-${timestamp}.png`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            await captureElementAsPng(element, `calendar-${viewMode}-${timestamp}.png`);
             setStatusMessage(t.actionButtons.calendarImageSaved);
         } catch (error) {
             console.error("Failed to capture calendar image:", error);
@@ -375,6 +360,19 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                             document.body
                         )}
                     </div>
+
+                    {isMobile && viewMode === "year" && (
+                        <button
+                            type="button"
+                            className={`${styles.modeButton} ${styles.compactQuickBtn}`}
+                            aria-label={t.actionButtons.compactYearView}
+                            title={t.actionButtons.compactYearView}
+                            onClick={() => handleSelectMode("compactYear")}
+                        >
+                            <span className={styles.buttonIcon} aria-hidden="true">📆</span>
+                            <span className={styles.mobileLabel}>{t.actionButtons.compactYearShort}</span>
+                        </button>
+                    )}
 
                     <span role="separator" aria-orientation="vertical" className={styles.separator} />
 

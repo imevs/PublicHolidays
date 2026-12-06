@@ -17,7 +17,7 @@ export type MonthViewProps = {
     selectedDays: CalendarDayType[];
     currentDate: UTCDate;
     countryData: Record<string, Description>;
-    onModeChange: (mode: CalendarMode, month: number) => void;
+    onModeChange: (mode: CalendarMode, month: number, options?: { scrollToMonth?: boolean }) => void;
     highlightLongHolidays?: boolean;
 };
 
