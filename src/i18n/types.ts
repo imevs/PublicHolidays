@@ -104,6 +104,7 @@ export interface TranslationDictionary {
         legendSchoolHoliday: string;
         legendWeekend: string;
         clickToSwitchMonthView: string;
+        clickToOpenInMultiCountryView: string;
         eventsOnDate: string;
         close: string;
         edit: string;
@@ -134,6 +135,8 @@ export interface TranslationDictionary {
         viewModeAria: string;
         yearShort: string;
         yearView: string;
+        compactYearView: string;
+        compactYearShort: string;
         monthShort: string;
         monthView: string;
         exportAndSubscribeAria: string;

@@ -296,8 +296,9 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
             if (skipScroll) {
                 sessionStorage.removeItem("skipMonthScroll");
             }
-            setCurrentDate(new UTCDate(date as DateThreeParts));
-            if (isInitialLoad && !hasInteractedRef.current && !skipScroll) {
+            const loadedDate = new UTCDate(date as DateThreeParts);
+            setCurrentDate(loadedDate);
+            if (isInitialLoad && !hasInteractedRef.current && !skipScroll && !loadedDate.isToday()) {
                 setShouldScrollToMonth(true);
             }
         }
@@ -306,6 +307,7 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
             urlMode === "month" ||
             urlMode === "year" ||
             urlMode === "planner" ||
+            urlMode === "compactYear" ||
             (ALLOW_COUNTRY_VIEW && urlMode === "monthCountries")
         ) {
             setMode(urlMode);
@@ -411,20 +413,21 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
         setShowSchoolHolidays(state);
     }, []);
 
-    const handleModeChange = useCallback((newMode: CalendarMode, month: number): void => {
+    const handleModeChange = useCallback((newMode: CalendarMode, month: number, options?: { scrollToMonth?: boolean }): void => {
         if (!ALLOW_COUNTRY_VIEW && newMode === "monthCountries") {
             return;
         }
         hasInteractedRef.current = true;
-        setShouldScrollToMonth(false);
         const params = getParams();
         params.set("mode", newMode);
-        if (newMode === "month") {
+        if (newMode === "month" || options?.scrollToMonth) {
             const newDate = new UTCDate(currentDate);
             newDate.setDate(1);
             newDate.setMonth(month);
             params.set("date", dateFormatter.format(newDate.valueOf()));
+            setCurrentDate(newDate);
         }
+        setShouldScrollToMonth(Boolean(options?.scrollToMonth));
         window.location.hash = decodeURIComponent(params.toString());
         setMode(newMode);
     }, [currentDate]);

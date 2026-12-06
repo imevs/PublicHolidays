@@ -31,6 +31,9 @@ export function EventsList({
     selectedCountriesCount,
 }: EventsListProps) {
     const { intlLocale, getCountryName, language } = useTranslation();
+    if (mode === "compactYear") {
+        return null;
+    }
     const groupedByKey = new Map<string, GroupedCalendarEvent>();
 
     const countrySubregions = new Map<string, Set<string>>();

@@ -14,6 +14,7 @@ import { getLongHolidayStyle, getLongHolidayTooltip } from "../../utils/longHoli
 import type { MonthViewProps } from "./MonthView.tsx";
 import { usePrevious } from "./UsePrevious.tsx";
 import { useIsBookTheme } from "./useIsBookTheme.ts";
+import { useIsMobileViewport } from "../../hooks/useIsMobileViewport.ts";
 
 function cn(classes: string) {
     return classes.split("\n").map(line => line.trim()).filter(Boolean).join(" ");
@@ -43,6 +44,7 @@ export const YearView = ({
     const isFirstRenderRef = useRef(true);
 
     const isBookTheme = useIsBookTheme();
+    const isMobile = useIsMobileViewport();
     const prevDate = usePrevious(currentDate);
     const prevDays = usePrevious(selectedDays);
     const prevYear = prevDate?.getFullYear();
@@ -70,8 +72,8 @@ export const YearView = ({
     useEffect(() => {
         if (shouldScrollToMonth && yearGridRef.current) {
             const monthElement = yearGridRef.current.querySelectorAll(`.${styles.monthContainer}`)[currentMonth];
-            if (monthElement && !currentDate.isToday()) {
-                monthElement.scrollIntoView({ behavior: "smooth", block: "center" });
+            if (monthElement) {
+                monthElement.scrollIntoView?.({ behavior: "smooth", block: "center" });
                 setHighlightedMonth(currentMonth);
             }
             onScrolledToMonth?.();
@@ -244,10 +246,27 @@ export const YearView = ({
         );
     });
 
+    const yearTopBar = (
+        <div className={styles.yearTopBar}>
+            <h1 className={styles.yearHeading}>{currentYear}</h1>
+            {isMobile && (
+                <button
+                    type="button"
+                    className={styles.compactYearToggleBtn}
+                    aria-label={t.actionButtons.compactYearView}
+                    title={t.actionButtons.compactYearView}
+                    onClick={() => onModeChange("compactYear", currentMonth)}
+                >
+                    <span aria-hidden="true">📆</span> {t.actionButtons.compactYearShort}
+                </button>
+            )}
+        </div>
+    );
+
     if (!isBookTheme) {
         return (
             <>
-                <h1 style={{ textAlign: "center", fontSize: "2rem" }}>{currentYear}</h1>
+                {yearTopBar}
                 <div ref={yearGridRef} className={styles.yearGrid}>
                     {renderYearMonths(currentYear, daysByDate)}
                 </div>
@@ -257,7 +276,7 @@ export const YearView = ({
 
     return (
         <>
-            <h1 style={{ textAlign: "center", fontSize: "2rem" }}>{currentYear}</h1>
+            {yearTopBar}
             <div className={styles.flipStage}>
                 {isAnimatingYear && prevDaysByDate && prevYear !== undefined && (
                     <div
