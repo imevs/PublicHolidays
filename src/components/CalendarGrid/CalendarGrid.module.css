@@ -1117,23 +1117,23 @@ dialog.popup .closeBtn:focus-visible {
 }
 
 .plannerWeekend {
-  background: color-mix(in srgb, var(--weekend-bg) 42%, var(--day-cell-bg));
+  background: var(--planner-weekend-bg, color-mix(in srgb, var(--weekend-bg) 42%, var(--planner-cell-base, var(--day-cell-bg))));
 }
 
 .plannerSchoolHoliday {
-  background: color-mix(in srgb, #22c55e 28%, var(--day-cell-bg));
+  background: var(--planner-school-holiday-bg, color-mix(in srgb, #22c55e 28%, var(--planner-cell-base, var(--day-cell-bg))));
 }
 
 .plannerHoliday {
-  background: color-mix(in srgb, #ef4444 28%, var(--day-cell-bg));
+  background: var(--planner-holiday-bg, color-mix(in srgb, #ef4444 28%, var(--planner-cell-base, var(--day-cell-bg))));
 }
 
 .plannerCustomEvent {
-  background: color-mix(in srgb, var(--primary-blue) 20%, var(--day-cell-bg));
+  background: var(--planner-custom-bg, color-mix(in srgb, var(--primary-blue) 20%, var(--planner-cell-base, var(--day-cell-bg))));
 }
 
 .plannerRangeDay {
-  background: color-mix(in srgb, var(--range-color, #0d9488) 24%, var(--day-cell-bg));
+  background: color-mix(in srgb, var(--range-color, #0d9488) 24%, var(--planner-cell-base, var(--day-cell-bg)));
 }
 
 .plannerToday {

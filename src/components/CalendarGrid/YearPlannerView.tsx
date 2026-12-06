@@ -175,6 +175,7 @@ export const YearPlannerView: React.FC<YearPlannerViewProps> = ({
             <td
                 key={month}
                 data-date={dateStr}
+                data-month={month + 1}
                 className={cellClassName}
                 style={Object.keys(cellStyle).length > 0 ? cellStyle : undefined}
                 title={title || undefined}
