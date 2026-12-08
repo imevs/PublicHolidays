@@ -206,14 +206,6 @@
   z-index: 4;
 }
 
-.dCell.sharedOverlap {
-  box-shadow: inset 0 0 0 1.5px var(--mint-border);
-}
-
-.dCell.selected.sharedOverlap {
-  box-shadow: inset 0 0 0 2px var(--selected-cell-ring);
-}
-
 .dCellHead {
   display: flex;
   align-items: center;
@@ -313,14 +305,6 @@
   padding: 3.5px 6px;
   box-shadow: var(--shadow-card);
   min-width: 0;
-}
-
-.holidayEventPill.sharedPill {
-  border-color: var(--mint-border);
-}
-
-.holidayEventPill.dimmedPill {
-  opacity: 0.52;
 }
 
 .holidayEventPill span {

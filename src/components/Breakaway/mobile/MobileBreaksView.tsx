@@ -75,7 +75,6 @@ export const MobileBreaksView: React.FC<MobileBreaksViewProps> = ({
                 countrySubregions,
                 {
                     includeBridges: layers.bridgeDays,
-                    overlapMode: layers.overlapMode,
                 },
             ),
         [
@@ -85,7 +84,6 @@ export const MobileBreaksView: React.FC<MobileBreaksViewProps> = ({
             primaryCountry,
             countrySubregions,
             layers.bridgeDays,
-            layers.overlapMode,
         ],
     );
 

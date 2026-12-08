@@ -7,67 +7,42 @@
 }
 
 .monthHeader {
-  padding: 6px 12px 6px;
+  padding: 8px 14px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 4px;
+  gap: 10px;
   flex-shrink: 0;
-}
-
-.monthNavLeft {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.backYearBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 36px;
-  padding: 5px 8px;
-  border-radius: 10px;
-  border: 0;
-  background: var(--bg-muted);
-  color: var(--de-ink);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  position: relative;
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-
-.backYearBtn::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
 }
 
 .monthSwitcher {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 16px;
+  gap: 8px;
+  min-width: 0;
+  font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--text-primary);
   white-space: nowrap;
 }
 
+.monthLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .navArrow {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   border: 0;
   background: var(--bg-muted);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--text-secondary);
   position: relative;
@@ -78,23 +53,24 @@
 .navArrow::after {
   content: "";
   position: absolute;
-  inset: -7px;
+  inset: -4px;
 }
 
 .topNavGroup {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .todayPill {
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 700;
   color: var(--text-primary);
   background: var(--bg-muted);
   border: 0;
   min-height: 36px;
-  padding: 5px 10px;
+  padding: 0 12px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
@@ -112,9 +88,9 @@
 }
 
 .iconBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   border: 0;
   background: var(--bg-muted);
   display: inline-flex;
@@ -134,16 +110,9 @@
 
 .controlsStrip {
   display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.monthSubControls {
-  padding: 0 12px 6px;
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 10px;
+  padding: 4px 14px 10px;
   flex-shrink: 0;
 }
 
@@ -157,11 +126,11 @@
 }
 
 .segItem {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--text-secondary);
-  padding: 5px 11px;
-  min-height: 30px;
+  padding: 6px 13px;
+  min-height: 32px;
   border-radius: 8px;
   border: 0;
   background: transparent;
@@ -176,7 +145,7 @@
 .segItem::after {
   content: "";
   position: absolute;
-  inset: -7px 0;
+  inset: -6px 0;
 }
 
 .segItem.active {
@@ -185,46 +154,15 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
-.miniLegend {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-}
-
-.legendPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  padding: 2.5px 7px;
-  border-radius: 999px;
-}
-
-.legendPill.mint {
-  background: var(--mint-bg);
-  color: var(--mint-ink);
-  border-color: var(--mint-border);
-}
-
-.legendPill.bridge {
-  background: var(--bridge-bg);
-  color: var(--mint-text);
-  border: 1.5px dashed var(--mint-text);
-}
-
 .chipsRow {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 12px 8px;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
   overflow-x: auto;
   scrollbar-width: none;
-  flex-shrink: 0;
 }
 
 .chipsRow::-webkit-scrollbar {
@@ -234,11 +172,11 @@
 .countryChip {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
-  min-height: 28px;
+  gap: 6px;
+  padding: 5px 11px;
+  min-height: 32px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   border: 1px solid var(--border);
   background: var(--bg-surface);
@@ -252,15 +190,7 @@
 .countryChip::after {
   content: "";
   position: absolute;
-  inset: -8px 0;
-}
-
-.schoolHint {
-  font-size: 10.5px;
-  color: var(--text-muted);
-  font-weight: 600;
-  margin-inline-start: auto;
-  white-space: nowrap;
+  inset: -6px 0;
 }
 
 .monthBody {
@@ -602,53 +532,50 @@
 
 @media (orientation: landscape) and (max-height: 540px) {
   .monthHeader {
-    padding: 3px 12px 3px;
+    padding: 4px 12px 3px;
   }
 
-  .backYearBtn,
-  .todayPill,
-  .iconBtn {
+  .monthSwitcher {
+    font-size: 15px;
+    gap: 6px;
+  }
+
+  .navArrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+
+  .todayPill {
     min-height: 30px;
     height: 30px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  .iconBtn {
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    border-radius: 9px;
   }
 
   .controlsStrip {
-    flex-direction: row;
-    align-items: center;
     gap: 8px;
-    padding: 0 12px 3px;
-  }
-
-  .monthSubControls {
-    display: contents;
-  }
-
-  .segmented {
-    order: 1;
+    padding: 4px 12px 3px;
   }
 
   .segItem {
     min-height: 24px;
-    padding: 3px 9px;
+    padding: 3px 10px;
     font-size: 11.5px;
   }
 
-  .chipsRow {
-    order: 2;
-    padding: 0;
-    flex: 1;
-    min-width: 0;
-  }
-
   .countryChip {
-    min-height: 24px;
-    padding: 3px 8px;
-  }
-
-  .miniLegend {
-    order: 3;
-    flex-shrink: 0;
-    flex-wrap: nowrap;
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 11.5px;
   }
 
   .monthBody {

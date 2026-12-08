@@ -112,10 +112,9 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
                 countrySubregions,
                 {
                     includeBridges: layers.bridgeDays,
-                    overlapMode: layers.overlapMode,
                 },
             ),
-        [year, holidaysData, selectedCountries, primaryCountry, countrySubregions, layers.bridgeDays, layers.overlapMode],
+        [year, holidaysData, selectedCountries, primaryCountry, countrySubregions, layers.bridgeDays],
     );
 
     const breakById = useMemo(() => {
@@ -322,34 +321,24 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
     return (
         <div className={styles.root}>
             <div className={styles.monthHeader}>
-                <div className={styles.monthNavLeft}>
+                <div className={styles.monthSwitcher}>
                     <button
                         type="button"
-                        className={styles.backYearBtn}
-                        aria-label={format(t.breakaway.backToYearAria, { year })}
-                        onClick={onBackToYear}
+                        className={styles.navArrow}
+                        aria-label={t.controls.previousMonthAria}
+                        onClick={() => onNavigateMonth(-1)}
                     >
-                        ‹ {year}
+                        ‹
                     </button>
-                    <div className={styles.monthSwitcher}>
-                        <button
-                            type="button"
-                            className={styles.navArrow}
-                            aria-label={t.controls.previousMonthAria}
-                            onClick={() => onNavigateMonth(-1)}
-                        >
-                            ‹
-                        </button>
-                        <span>{monthYearLabel}</span>
-                        <button
-                            type="button"
-                            className={styles.navArrow}
-                            aria-label={t.controls.nextMonthAria}
-                            onClick={() => onNavigateMonth(1)}
-                        >
-                            ›
-                        </button>
-                    </div>
+                    <span className={styles.monthLabel}>{monthYearLabel}</span>
+                    <button
+                        type="button"
+                        className={styles.navArrow}
+                        aria-label={t.controls.nextMonthAria}
+                        onClick={() => onNavigateMonth(1)}
+                    >
+                        ›
+                    </button>
                 </div>
 
                 <div className={styles.topNavGroup}>
@@ -386,36 +375,24 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
             </div>
 
             <div className={styles.controlsStrip}>
-                <div className={styles.monthSubControls}>
-                    <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
-                        <button
-                            type="button"
-                            className={styles.segItem}
-                            role="tab"
-                            aria-selected="false"
-                            onClick={onBackToYear}
-                        >
-                            {t.breakaway.year}
-                        </button>
-                        <button
-                            type="button"
-                            className={`${styles.segItem} ${styles.active}`}
-                            role="tab"
-                            aria-selected="true"
-                        >
-                            {t.breakaway.month}
-                        </button>
-                    </div>
-                    {(layers.longWeekends || layers.bridgeDays) && (
-                        <div className={styles.miniLegend}>
-                            {layers.longWeekends && (
-                                <span className={`${styles.legendPill} ${styles.mint}`}>{t.breakaway.longWkndShort}</span>
-                            )}
-                            {layers.bridgeDays && (
-                                <span className={`${styles.legendPill} ${styles.bridge}`}>{t.breakaway.bridgePlusOne}</span>
-                            )}
-                        </div>
-                    )}
+                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
+                    <button
+                        type="button"
+                        className={styles.segItem}
+                        role="tab"
+                        aria-selected="false"
+                        onClick={onBackToYear}
+                    >
+                        {t.breakaway.year}
+                    </button>
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${styles.active}`}
+                        role="tab"
+                        aria-selected="true"
+                    >
+                        {t.breakaway.month}
+                    </button>
                 </div>
 
                 <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
@@ -428,19 +405,16 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
                                 className={styles.countryChip}
                                 style={{
                                     background: accent.soft,
-                                    borderColor: accent.main,
+                                    borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
                                     color: accent.ink,
                                 }}
                                 onClick={onOpenCountries}
                             >
-                                <CountryFlag countryCode={cc} size={14} decorative />
+                                <CountryFlag countryCode={cc} size={15} decorative />
                                 <span>{cc}</span>
                             </button>
                         );
                     })}
-                    {layers.schoolHolidays && (
-                        <span className={styles.schoolHint}>{t.breakaway.barEqualsSchool}</span>
-                    )}
                 </div>
             </div>
 

@@ -13,7 +13,6 @@ export interface GroupedDayHoliday {
     localNames: string[];
     countryCodes: CountryCode[];
     events: HolidayWithCountry[];
-    isSharedByAll: boolean;
 }
 
 export interface DayEventsSummary {

@@ -310,9 +310,6 @@ export interface TranslationDictionary {
         bridgeDays: string;
         bridgeDaysSub: string;
         bridgeDaysLayerAria: string;
-        overlapMode: string;
-        overlapModeSub: string;
-        overlapModeMobileSub: string;
         highlightsTitle: string;
         breaksCount: string;
         peakMonth: string;
@@ -490,7 +487,6 @@ export interface TranslationDictionary {
         livePreview: string;
         livePreviewHint: string;
         layerPreviewAria: string;
-        overlapOn: string;
         previewBreak: string;
         previewPto: string;
         publicHolidaysVisible: string;

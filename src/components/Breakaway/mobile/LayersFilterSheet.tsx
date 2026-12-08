@@ -222,23 +222,6 @@ export const LayersFilterSheet: React.FC<LayersFilterSheetProps> = ({
                         </div>
                     </div>
                 )}
-
-                <div className={`${styles.layerRow} ${styles.overlapCard}`}>
-                    <div>
-                        <div className={styles.lrTitle}>{t.breakaway.overlapMode}</div>
-                        <div className={styles.lrSub}>{t.breakaway.overlapModeMobileSub}</div>
-                    </div>
-                    <button
-                        type="button"
-                        className={`${styles.iosToggle} ${layers.overlapMode ? styles.on : ""}`}
-                        role="switch"
-                        aria-checked={layers.overlapMode}
-                        aria-label={t.breakaway.overlapMode}
-                        onClick={() => onToggleLayer("overlapMode")}
-                    >
-                        <span className={styles.knob} />
-                    </button>
-                </div>
             </div>
         </>
     );

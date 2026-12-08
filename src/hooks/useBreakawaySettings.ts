@@ -13,7 +13,6 @@ export interface CalendarLayers {
     schoolHolidays: boolean;
     longWeekends: boolean;
     bridgeDays: boolean;
-    overlapMode: boolean;
 }
 
 export interface SubregionOption {
@@ -34,7 +33,6 @@ export const DEFAULT_CALENDAR_LAYERS: CalendarLayers = {
     schoolHolidays: true,
     longWeekends: true,
     bridgeDays: true,
-    overlapMode: false,
 };
 
 function safeReadStorage(key: string): string | null {
@@ -115,7 +113,6 @@ function readInitialLayers(): CalendarLayers {
             schoolHolidays: typeof parsed.schoolHolidays === "boolean" ? parsed.schoolHolidays : DEFAULT_CALENDAR_LAYERS.schoolHolidays,
             longWeekends: typeof parsed.longWeekends === "boolean" ? parsed.longWeekends : DEFAULT_CALENDAR_LAYERS.longWeekends,
             bridgeDays: typeof parsed.bridgeDays === "boolean" ? parsed.bridgeDays : DEFAULT_CALENDAR_LAYERS.bridgeDays,
-            overlapMode: typeof parsed.overlapMode === "boolean" ? parsed.overlapMode : DEFAULT_CALENDAR_LAYERS.overlapMode,
         };
     } catch {
         return { ...DEFAULT_CALENDAR_LAYERS };

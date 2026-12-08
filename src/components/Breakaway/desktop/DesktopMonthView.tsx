@@ -116,7 +116,6 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
 
     const legendCountries = selectedCountries.slice(0, 3);
     const monthLabel = `${getMonthName(month)} ${year}`;
-    const overlapActive = settings.layers.overlapMode && selectedCountries.length >= 2;
 
     return (
         <section className={styles.mainCalendarPane} aria-label={format(t.breakaway.monthViewAria, { month: monthLabel })}>
@@ -291,10 +290,6 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                                         language,
                                     );
 
-                                    const isSharedOverlap =
-                                        overlapActive &&
-                                        daySummary.publicHolidays.some((g) => g.isSharedByAll);
-
                                     const cellClassName = [
                                         styles.dCell,
                                         isOut && styles.out,
@@ -303,7 +298,6 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                                         isBridge && styles.bridgeCell,
                                         isToday && styles.isToday,
                                         isSelected && styles.selected,
-                                        isSharedOverlap && styles.sharedOverlap,
                                     ]
                                         .filter(Boolean)
                                         .join(" ");
@@ -329,13 +323,7 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                                                     {visiblePills.map((group) => (
                                                         <div
                                                             key={group.key}
-                                                            className={[
-                                                                styles.holidayEventPill,
-                                                                overlapActive && group.isSharedByAll && styles.sharedPill,
-                                                                overlapActive && !group.isSharedByAll && styles.dimmedPill,
-                                                            ]
-                                                                .filter(Boolean)
-                                                                .join(" ")}
+                                                            className={styles.holidayEventPill}
                                                             title={group.displayName}
                                                         >
                                                             <FlagStack

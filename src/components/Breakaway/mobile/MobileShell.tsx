@@ -134,7 +134,6 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                 settings.countrySubregions,
                 {
                     includeBridges: settings.layers.bridgeDays,
-                    overlapMode: settings.layers.overlapMode,
                 },
             ),
         [
@@ -144,7 +143,6 @@ export const MobileShell: React.FC<MobileShellProps> = ({
             settings.primaryCountry,
             settings.countrySubregions,
             settings.layers.bridgeDays,
-            settings.layers.overlapMode,
         ],
     );
 

@@ -162,7 +162,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 settings.countrySubregions,
                 {
                     includeBridges: settings.layers.bridgeDays,
-                    overlapMode: settings.layers.overlapMode,
                 },
             ),
         [
@@ -172,7 +171,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             settings.primaryCountry,
             settings.countrySubregions,
             settings.layers.bridgeDays,
-            settings.layers.overlapMode,
         ],
     );
 
@@ -186,7 +184,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 settings.countrySubregions,
                 {
                     includeBridges: settings.layers.bridgeDays,
-                    overlapMode: settings.layers.overlapMode,
                 },
             ),
         [
@@ -196,7 +193,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             settings.primaryCountry,
             settings.countrySubregions,
             settings.layers.bridgeDays,
-            settings.layers.overlapMode,
         ],
     );
 
@@ -206,7 +202,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             : "ALL";
 
     const breaksBasePlan = useMemo(() => {
-        if (effectiveBreaksCountryFilter !== "ALL" && !settings.layers.overlapMode) {
+        if (effectiveBreaksCountryFilter !== "ALL") {
             return computeBreaksForYear(
                 year,
                 holidaysData,
@@ -215,14 +211,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 settings.countrySubregions,
                 {
                     includeBridges: settings.layers.bridgeDays,
-                    overlapMode: false,
                 },
             );
         }
         return aggregatedBreakPlan;
     }, [
         effectiveBreaksCountryFilter,
-        settings.layers.overlapMode,
         settings.layers.bridgeDays,
         settings.countrySubregions,
         year,

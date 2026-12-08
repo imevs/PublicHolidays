@@ -143,7 +143,6 @@ describe("Breakaway v2 UI interactions", () => {
                 { name: "School holidays", key: "schoolHolidays", initial: "true", next: "false" },
                 { name: "Long weekends", key: "longWeekends", initial: "true", next: "false" },
                 { name: "Bridge-day suggestions", key: "bridgeDays", initial: "true", next: "false" },
-                { name: /Overlap mode/i, key: "overlapMode", initial: "false", next: "true" },
             ] as const;
 
             for (const spec of layerSpecs) {
@@ -159,7 +158,6 @@ describe("Breakaway v2 UI interactions", () => {
                 schoolHolidays: false,
                 longWeekends: false,
                 bridgeDays: false,
-                overlapMode: true,
             });
         });
 
@@ -485,7 +483,7 @@ describe("Breakaway v2 UI interactions", () => {
                     ["DE", "FR"],
                     "DE",
                     settings.countrySubregions,
-                    { includeBridges: true, overlapMode: false },
+                    { includeBridges: true },
                 );
                 return (
                     <LanguageProvider>
@@ -523,7 +521,7 @@ describe("Breakaway v2 UI interactions", () => {
                 ["LV"],
                 "LV",
                 {},
-                { includeBridges: true, overlapMode: false },
+                { includeBridges: true },
             );
 
             const AllViewsHarness: React.FC<{ schoolHolidays: boolean; monthStr: "2026-03-01" | "2026-06-01" | "2026-12-01" }> = ({
@@ -714,7 +712,7 @@ describe("Breakaway v2 UI interactions", () => {
                 ["LV"],
                 "LV",
                 {},
-                { includeBridges: true, overlapMode: false },
+                { includeBridges: true },
             );
 
             const MobileAndDetailHarness: React.FC<{
@@ -723,7 +721,6 @@ describe("Breakaway v2 UI interactions", () => {
                     schoolHolidays: boolean;
                     longWeekends: boolean;
                     bridgeDays: boolean;
-                    overlapMode: boolean;
                 };
             }> = ({ layers }) => {
                 const settings = useBreakawaySettings(["LV"]);
@@ -803,15 +800,19 @@ describe("Breakaway v2 UI interactions", () => {
                         schoolHolidays: true,
                         longWeekends: true,
                         bridgeDays: true,
-                        overlapMode: false,
                     }}
                 />,
             );
 
-            expect(within(screen.getByTestId("mob-year")).getByLabelText("Year view legend")).toBeInTheDocument();
-            expect(within(screen.getByTestId("mob-month")).getAllByText("Long wknd").length).toBeGreaterThan(0);
-            expect(within(screen.getByTestId("mob-month")).getByText("+1 Bridge")).toBeInTheDocument();
-            expect(within(screen.getByTestId("mob-month")).getByText("Bar = School")).toBeInTheDocument();
+            const mobYearLegend = within(screen.getByTestId("mob-year")).getByLabelText("Year view legend");
+            expect(mobYearLegend).toBeInTheDocument();
+            expect(within(mobYearLegend).getByText("Long wknd")).toBeInTheDocument();
+            expect(within(mobYearLegend).getByText("+1 Bridge")).toBeInTheDocument();
+            expect(within(mobYearLegend).getByText("School bar")).toBeInTheDocument();
+            const mobMonth = screen.getByTestId("mob-month");
+            expect(within(mobMonth).getByText("4 days")).toBeInTheDocument();
+            expect(within(mobMonth).getAllByText("Long wknd").length).toBeGreaterThan(0);
+            expect(within(mobMonth).getAllByText("Public").length).toBeGreaterThan(0);
             expect(within(screen.getByTestId("right-panel")).getByText("Long-Weekend Opportunity")).toBeInTheDocument();
             expect(within(screen.getByTestId("right-panel")).getByText("School Holiday Status")).toBeInTheDocument();
             expect(within(screen.getByTestId("detail-sheet")).getByText("Long weekend opportunity")).toBeInTheDocument();
@@ -824,15 +825,14 @@ describe("Breakaway v2 UI interactions", () => {
                         schoolHolidays: false,
                         longWeekends: false,
                         bridgeDays: false,
-                        overlapMode: false,
                     }}
                 />,
             );
 
             expect(within(screen.getByTestId("mob-year")).queryByLabelText("Year view legend")).not.toBeInTheDocument();
-            expect(within(screen.getByTestId("mob-month")).queryByText("Long wknd")).not.toBeInTheDocument();
-            expect(within(screen.getByTestId("mob-month")).queryByText("+1 Bridge")).not.toBeInTheDocument();
-            expect(within(screen.getByTestId("mob-month")).queryByText("Bar = School")).not.toBeInTheDocument();
+            expect(within(mobMonth).queryByText("4 days")).not.toBeInTheDocument();
+            expect(within(mobMonth).queryByText("Long wknd")).not.toBeInTheDocument();
+            expect(within(mobMonth).queryByText("Public")).not.toBeInTheDocument();
             expect(within(screen.getByTestId("right-panel")).queryByText("Long-Weekend Opportunity")).not.toBeInTheDocument();
             expect(within(screen.getByTestId("right-panel")).queryByText("School Holiday Status")).not.toBeInTheDocument();
             expect(within(screen.getByTestId("detail-sheet")).queryByText("Long weekend opportunity")).not.toBeInTheDocument();
