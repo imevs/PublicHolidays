@@ -7,11 +7,11 @@
 }
 
 .topNav {
-  padding: 6px 12px 6px;
+  padding: 8px 14px 6px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -26,7 +26,7 @@
   letter-spacing: -0.02em;
   color: var(--text-primary);
   background: var(--bg-muted);
-  padding: 6px 10px;
+  padding: 0 12px;
   border-radius: 10px;
   position: relative;
   white-space: nowrap;
@@ -53,9 +53,9 @@
 }
 
 .iconBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   border: 0;
   background: var(--bg-muted);
   display: inline-flex;
