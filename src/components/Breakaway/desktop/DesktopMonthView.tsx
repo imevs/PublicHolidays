@@ -1,0 +1,456 @@
+import React, { useMemo } from "react";
+import type { CountryCode } from "../../../data/countryNames.ts";
+import { getSubregionName } from "../../../data/subregionNames.ts";
+import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
+import { getLocalizedHolidayName } from "../../../i18n/holidayNames.ts";
+import { useTranslation } from "../../../i18n/useTranslation.ts";
+import type { CalendarEvent } from "../../../types/index.ts";
+import {
+    type BreakPlanResult,
+    buildMonthGridDates,
+    computeSchoolHolidayBarsForWeek,
+} from "../../../utils/breakPlanner.ts";
+import { formatDateString, isWeekend } from "../../../utils/dateUtils.ts";
+import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
+import styles from "./DesktopMonthView.module.css";
+import {
+    buildFilteredEventsIndex,
+    formatCountryCodeLabel,
+    getDayEventsSummary,
+    getSelectedCountryAccent,
+    getWeekdayHeaders,
+} from "./utils.ts";
+
+export interface DesktopMonthViewProps {
+    currentDate: UTCDate;
+    holidaysData: readonly CalendarEvent[];
+    selectedCountries: readonly CountryCode[];
+    settings: BreakawaySettingsResult;
+    breakPlan: BreakPlanResult;
+    selectedDateStr: DateString;
+    onSelectDate: (dateStr: DateString) => void;
+}
+
+interface WeekCapsuleSegment {
+    breakId: string;
+    startCol: number; // 1..7
+    endCol: number; // 1..7
+    totalDays: number;
+    openLeft: boolean;
+    openRight: boolean;
+    showBadge: boolean;
+}
+
+export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
+    currentDate,
+    holidaysData,
+    selectedCountries,
+    settings,
+    breakPlan,
+    selectedDateStr,
+    onSelectDate,
+}) => {
+    const { t, format, language, getMonthName } = useTranslation();
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    const weekdayHeaders = useMemo(
+        () => getWeekdayHeaders(settings.weekStart, t.dates.weekdaysShort),
+        [settings.weekStart, t.dates.weekdaysShort],
+    );
+
+    const weeks = useMemo(
+        () => buildMonthGridDates(year, month, settings.weekStart),
+        [year, month, settings.weekStart],
+    );
+
+    const eventsByDate = useMemo(
+        () =>
+            buildFilteredEventsIndex(
+                holidaysData,
+                selectedCountries,
+                settings.countrySubregions,
+            ),
+        [holidaysData, selectedCountries, settings.countrySubregions],
+    );
+
+    const monthEventCount = useMemo(() => {
+        const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}-`;
+        let publicCount = 0;
+        const schoolKeys = new Set<string>();
+
+        for (const [dateStr, list] of eventsByDate.entries()) {
+            if (!dateStr.startsWith(monthPrefix)) continue;
+            const summary = getDayEventsSummary(
+                dateStr,
+                eventsByDate,
+                breakPlan,
+                selectedCountries,
+                settings.primaryCountry,
+                language,
+            );
+            if (settings.layers.publicHolidays) {
+                publicCount += summary.publicHolidays.length + summary.otherEvents.length;
+            }
+            if (settings.layers.schoolHolidays) {
+                for (const sh of list) {
+                    if (sh.kind === "publicHoliday" && sh.type?.includes("School Holiday")) {
+                        schoolKeys.add(`${sh.countryCode}::${sh.name}`);
+                    }
+                }
+            }
+        }
+        return publicCount + schoolKeys.size;
+    }, [
+        eventsByDate,
+        year,
+        month,
+        breakPlan,
+        selectedCountries,
+        settings.primaryCountry,
+        settings.layers.publicHolidays,
+        settings.layers.schoolHolidays,
+        language,
+    ]);
+
+    const legendCountries = selectedCountries.slice(0, 3);
+    const monthLabel = `${getMonthName(month)} ${year}`;
+    const overlapActive = settings.layers.overlapMode && selectedCountries.length >= 2;
+
+    return (
+        <section className={styles.mainCalendarPane} aria-label={format(t.breakaway.monthViewAria, { month: monthLabel })}>
+            <div className={styles.calToolbarMeta}>
+                <div className={styles.legendRow}>
+                    {settings.layers.publicHolidays && (
+                        <span className={styles.legendChip}>
+                            {legendCountries.length > 0 && (
+                                <FlagStack
+                                    countries={legendCountries}
+                                    size={12}
+                                    max={3}
+                                    density="compact"
+                                />
+                            )}
+                            {t.breakaway.publicHoliday}
+                        </span>
+                    )}
+                    {settings.layers.schoolHolidays && (
+                        <span className={styles.legendChip}>
+                            <span className={styles.legendSchBar} aria-hidden="true" />
+                            {t.breakaway.schoolBreakBar}
+                        </span>
+                    )}
+                    {settings.layers.longWeekends && (
+                        <span className={`${styles.legendChip} ${styles.legendChipMint}`}>
+                            {t.breakaway.longWeekend}
+                        </span>
+                    )}
+                    {settings.layers.bridgeDays && (
+                        <span className={`${styles.legendChip} ${styles.legendChipBridge}`}>
+                            {t.breakaway.bridgeDay}
+                        </span>
+                    )}
+                </div>
+                <span className={styles.eventCountMeta}>
+                    {format(
+                        monthEventCount === 1 ? t.breakaway.eventInMonth : t.breakaway.eventsInMonth,
+                        { count: monthEventCount, month: monthLabel },
+                    )}
+                </span>
+            </div>
+
+            <div className={styles.monthGridCard} role="grid" aria-label={format(t.breakaway.monthCalendarAria, { month: monthLabel })}>
+                <div className={styles.deskDowRow} role="row">
+                    {weekdayHeaders.map((dayName, idx) => (
+                        <span key={idx} role="columnheader">
+                            {dayName.toUpperCase()}
+                        </span>
+                    ))}
+                </div>
+
+                <div
+                    className={styles.deskWeeks}
+                    style={{ gridTemplateRows: `repeat(${weeks.length}, 1fr)` }}
+                >
+                    {weeks.map((weekDates, weekIdx) => {
+                        const rawSchoolBars = settings.layers.schoolHolidays
+                            ? computeSchoolHolidayBarsForWeek(
+                                weekDates,
+                                holidaysData,
+                                selectedCountries,
+                                settings.countrySubregions,
+                            )
+                            : [];
+                        const visibleSchoolBars = rawSchoolBars.filter((b) => b.trackIndex < 3);
+                        const trackCount =
+                            visibleSchoolBars.length > 0
+                                ? Math.max(...visibleSchoolBars.map((b) => b.trackIndex)) + 1
+                                : 0;
+
+                        const schLanePad = trackCount > 0 ? 8 + trackCount * 20 : 0;
+                        const capsuleBottom = trackCount > 0 ? 8 + trackCount * 20 : 6;
+                        const bridgeBottom = trackCount > 0 ? 10 + trackCount * 20 : 6;
+
+                        const capsuleSegments: WeekCapsuleSegment[] = [];
+                        if (settings.layers.longWeekends) {
+                            let col = 1;
+                            while (col <= weekDates.length) {
+                                const dStr = formatDateString(weekDates[col - 1]);
+                                const meta = breakPlan.longWeekendDateMap.get(dStr);
+                                if (!meta) {
+                                    col++;
+                                    continue;
+                                }
+                                const startCol = col;
+                                let lastMeta = meta;
+                                while (col + 1 <= weekDates.length) {
+                                    const nextStr = formatDateString(weekDates[col]);
+                                    const nextMeta = breakPlan.longWeekendDateMap.get(nextStr);
+                                    if (nextMeta && nextMeta.breakId === meta.breakId) {
+                                        lastMeta = nextMeta;
+                                        col++;
+                                    } else {
+                                        break;
+                                    }
+                                }
+                                const endCol = col;
+                                capsuleSegments.push({
+                                    breakId: meta.breakId,
+                                    startCol,
+                                    endCol,
+                                    totalDays: meta.totalDays,
+                                    openLeft: startCol === 1 && !meta.isStart,
+                                    openRight: endCol === weekDates.length && !lastMeta.isEnd,
+                                    showBadge: lastMeta.isEnd,
+                                });
+                                col++;
+                            }
+                        }
+
+                        return (
+                            <div
+                                key={weekIdx}
+                                className={styles.deskWeekRow}
+                                role="row"
+                                style={
+                                    {
+                                        "--sch-lane-pad": `${schLanePad}px`,
+                                        "--capsule-bottom": `${capsuleBottom}px`,
+                                        "--bridge-bottom": `${bridgeBottom}px`,
+                                    } as React.CSSProperties
+                                }
+                            >
+                                {capsuleSegments.map((seg) => (
+                                    <div
+                                        key={`${seg.breakId}-${seg.startCol}`}
+                                        className={[
+                                            styles.dLwCapsule,
+                                            seg.openLeft && styles.openLeft,
+                                            seg.openRight && styles.openRight,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(" ")}
+                                        style={{
+                                            left: `calc(${seg.startCol - 1} * 100% / 7 + 4px)`,
+                                            right: `calc(${7 - seg.endCol} * 100% / 7 + 4px)`,
+                                        }}
+                                        aria-hidden="true"
+                                    >
+                                        {seg.showBadge && (
+                                            <span
+                                                className={[
+                                                    styles.dLwBadge,
+                                                    seg.startCol === seg.endCol && styles.compactBadge,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(" ")}
+                                            >
+                                                {format(t.breakaway.daysCount, { count: seg.totalDays })}
+                                            </span>
+                                        )}
+                                    </div>
+                                ))}
+
+                                {weekDates.map((d) => {
+                                    const dateStr = formatDateString(d);
+                                    const isOut = d.getMonth() !== month || d.getFullYear() !== year;
+                                    const isWknd = isWeekend(d.getDay());
+                                    const lwMeta = breakPlan.longWeekendDateMap.get(dateStr);
+                                    const inLw = settings.layers.longWeekends && Boolean(lwMeta);
+                                    const isBridge = settings.layers.bridgeDays && Boolean(lwMeta?.isBridge);
+                                    const isToday = d.isToday();
+                                    const isSelected = dateStr === selectedDateStr;
+
+                                    const daySummary = getDayEventsSummary(
+                                        dateStr,
+                                        eventsByDate,
+                                        breakPlan,
+                                        selectedCountries,
+                                        settings.primaryCountry,
+                                        language,
+                                    );
+
+                                    const isSharedOverlap =
+                                        overlapActive &&
+                                        daySummary.publicHolidays.some((g) => g.isSharedByAll);
+
+                                    const cellClassName = [
+                                        styles.dCell,
+                                        isOut && styles.out,
+                                        isWknd && styles.wknd,
+                                        inLw && styles.inLw,
+                                        isBridge && styles.bridgeCell,
+                                        isToday && styles.isToday,
+                                        isSelected && styles.selected,
+                                        isSharedOverlap && styles.sharedOverlap,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ");
+
+                                    const visiblePills = settings.layers.publicHolidays
+                                        ? daySummary.publicHolidays.slice(0, 3)
+                                        : [];
+                                    const hiddenCount = settings.layers.publicHolidays
+                                        ? Math.max(0, daySummary.publicHolidays.length - visiblePills.length)
+                                        : 0;
+
+                                    const cellHeadAndPills = (
+                                        <>
+                                            <div className={styles.dCellHead}>
+                                                <span className={styles.dNum}>{d.getDate()}</span>
+                                                {isToday && (
+                                                    <span className={styles.todayChip}>{t.controls.today}</span>
+                                                )}
+                                            </div>
+
+                                            {(visiblePills.length > 0 || daySummary.otherEvents.length > 0) && (
+                                                <div className={styles.holidayPills}>
+                                                    {visiblePills.map((group) => (
+                                                        <div
+                                                            key={group.key}
+                                                            className={[
+                                                                styles.holidayEventPill,
+                                                                overlapActive && group.isSharedByAll && styles.sharedPill,
+                                                                overlapActive && !group.isSharedByAll && styles.dimmedPill,
+                                                            ]
+                                                                .filter(Boolean)
+                                                                .join(" ")}
+                                                            title={group.displayName}
+                                                        >
+                                                            <FlagStack
+                                                                countries={group.countryCodes}
+                                                                size={15}
+                                                                max={3}
+                                                            />
+                                                            <span>{group.displayName}</span>
+                                                        </div>
+                                                    ))}
+
+                                                    {daySummary.otherEvents.slice(0, 2).map((ev, idx) => (
+                                                        <div
+                                                            key={`other-${idx}-${ev.name}`}
+                                                            className={styles.holidayEventPill}
+                                                            title={ev.name}
+                                                        >
+                                                            {ev.icon && (
+                                                                <span className={styles.customEventIcon} aria-hidden="true">
+                                                                    {ev.icon}
+                                                                </span>
+                                                            )}
+                                                            <span>{ev.name}</span>
+                                                        </div>
+                                                    ))}
+
+                                                    {hiddenCount > 0 && (
+                                                        <span className={styles.moreEventsHint}>
+                                                            {format(t.breakaway.moreCount, { count: hiddenCount })}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </>
+                                    );
+
+                                    return (
+                                        <div
+                                            key={dateStr}
+                                            className={cellClassName}
+                                            role="gridcell"
+                                            tabIndex={0}
+                                            aria-selected={isSelected}
+                                            aria-label={dateStr}
+                                            onClick={() => onSelectDate(dateStr)}
+                                            onKeyDown={(e) => {
+                                                if (e.key === "Enter" || e.key === " ") {
+                                                    e.preventDefault();
+                                                    onSelectDate(dateStr);
+                                                }
+                                            }}
+                                        >
+                                            {isBridge ? (
+                                                <div className={styles.dBridgeBox}>
+                                                    {cellHeadAndPills}
+                                                    <span className={styles.bridgePill}>{t.breakaway.bridgeShort}</span>
+                                                </div>
+                                            ) : (
+                                                cellHeadAndPills
+                                            )}
+                                        </div>
+                                    );
+                                })}
+
+                                {visibleSchoolBars.map((bar, barIdx) => {
+                                    const accent = getSelectedCountryAccent(bar.countryCode, selectedCountries);
+                                    const localizedTitle = getLocalizedHolidayName(
+                                        bar.name,
+                                        bar.countryCode,
+                                        language,
+                                    );
+                                    const ccLabel = formatCountryCodeLabel(bar.countryCode);
+                                    const regionText = bar.subregion
+                                        ? ` (${getSubregionName(bar.subregion)})`
+                                        : bar.continuesPrev
+                                            ? t.breakaway.continuedSuffix
+                                            : "";
+                                    const label = `${localizedTitle} · ${ccLabel}${regionText}`;
+                                    const barStartDateStr = formatDateString(weekDates[bar.startCol - 1]);
+
+                                    return (
+                                        <button
+                                            key={`${bar.countryCode}-${bar.subregion ?? "all"}-${bar.name}-${barIdx}`}
+                                            type="button"
+                                            className={[
+                                                styles.dSchBar,
+                                                bar.continuesPrev && styles.continuesPrev,
+                                                bar.continuesNext && styles.continuesNext,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" ")}
+                                            style={{
+                                                left: `calc(${bar.startCol - 1} * 100% / 7 + 6px)`,
+                                                right: `calc(${7 - bar.endCol} * 100% / 7 + 6px)`,
+                                                bottom: `${6 + bar.trackIndex * 20}px`,
+                                                background: accent.schoolBg,
+                                                color: accent.schoolInk,
+                                            }}
+                                            title={label}
+                                            onClick={() => onSelectDate(barStartDateStr)}
+                                        >
+                                            <CountryFlag
+                                                countryCode={bar.countryCode}
+                                                size={12}
+                                                decorative
+                                            />
+                                            <span>{label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </section>
+    );
+};

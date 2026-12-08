@@ -512,6 +512,7 @@ describe("Performance & Bundle optimizations (Section 3)", () => {
             disconnect: jest.fn(),
         }));
 
+        window.localStorage.clear();
         window.location.hash = "date=2025-01-01&countries=LV";
 
         try {
@@ -521,31 +522,53 @@ describe("Performance & Bundle optimizations (Section 3)", () => {
             await waitFor(() => {
                 expect(screen.getAllByText("New Year's Day").length).toBeGreaterThan(0);
             });
+            expect(screen.getByRole("button", { name: /Remove Latvia/i })).toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: /Remove Germany/i })).not.toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole("button", { name: "2025-11-18" }));
+            await waitFor(() => {
+                expect(screen.getByText("Republic of Latvia Proclamation Day")).toBeInTheDocument();
+            });
             expect(screen.queryByText("Day of German Unity")).not.toBeInTheDocument();
 
             // Add Germany via hashchange
             await act(async () => {
-                window.location.hash = "date=2025-01-01&countries=LV,DE";
+                window.location.hash = "date=2025-10-03&countries=LV,DE";
                 window.dispatchEvent(new HashChangeEvent("hashchange"));
             });
 
+            await waitFor(() => {
+                expect(screen.getByRole("button", { name: /Remove Germany/i })).toBeInTheDocument();
+            });
+            fireEvent.click(screen.getByRole("button", { name: "2025-10-03" }));
             await waitFor(() => {
                 expect(screen.getAllByText("Day of German Unity").length).toBeGreaterThan(0);
             });
-            expect(screen.getAllByText("Republic of Latvia Proclamation Day")).toHaveLength(1);
+
+            fireEvent.click(screen.getByRole("button", { name: "2025-11-18" }));
+            await waitFor(() => {
+                expect(screen.getAllByText("Republic of Latvia Proclamation Day")).toHaveLength(1);
+            });
 
             // Switch to Germany only
             await act(async () => {
-                window.location.hash = "date=2025-01-01&countries=DE";
+                window.location.hash = "date=2025-10-03&countries=DE";
                 window.dispatchEvent(new HashChangeEvent("hashchange"));
             });
 
             await waitFor(() => {
-                expect(screen.queryByText("Republic of Latvia Proclamation Day")).not.toBeInTheDocument();
+                expect(screen.queryByRole("button", { name: /Remove Latvia/i })).not.toBeInTheDocument();
             });
-            expect(screen.getAllByText("Day of German Unity").length).toBeGreaterThan(0);
+            fireEvent.click(screen.getByRole("button", { name: "2025-11-18" }));
+            expect(screen.queryByText("Republic of Latvia Proclamation Day")).not.toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole("button", { name: "2025-10-03" }));
+            await waitFor(() => {
+                expect(screen.getAllByText("Day of German Unity").length).toBeGreaterThan(0);
+            });
         } finally {
             window.location.hash = "";
+            window.localStorage.clear();
             HTMLElement.prototype.scrollIntoView = origScrollIntoView;
             globalThis.ResizeObserver = origResizeObserver;
         }
@@ -1357,7 +1380,7 @@ describe("CountryFilter Reset button & Year planner-only school holidays", () =>
         expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
     });
 
-    it("Holidays renders Show school holidays checkbox in planner mode and hides it in year (Multi-country) mode", async () => {
+    it("Holidays normalizes legacy planner mode to Year view and toggles the School holidays layer switch across views", async () => {
         const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
         HTMLElement.prototype.scrollIntoView = jest.fn();
         const origResizeObserver = globalThis.ResizeObserver;
@@ -1367,25 +1390,32 @@ describe("CountryFilter Reset button & Year planner-only school holidays", () =>
             disconnect: jest.fn(),
         }));
 
+        window.localStorage.clear();
         window.location.hash = "date=2025-05-01&countries=LV&mode=planner";
 
         try {
             render(<Holidays />);
 
-            const schoolCheckbox = await screen.findByLabelText("Show school holidays");
-            const alignCheckbox = screen.getByLabelText("Align by top");
-            expect(schoolCheckbox).toBeInTheDocument();
-            expect(schoolCheckbox.closest("div")).toBe(alignCheckbox.closest("div"));
-            expect(schoolCheckbox.closest("#calendar-grid-print-container")).not.toBeNull();
+            await screen.findByRole("button", { name: /Remove Latvia/i });
+            expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute("aria-current", "page");
+
+            const schoolSwitch = screen.getByRole("switch", { name: "School holidays" });
+            expect(schoolSwitch).toHaveAttribute("aria-checked", "true");
+
+            fireEvent.click(schoolSwitch);
+            expect(schoolSwitch).toHaveAttribute("aria-checked", "false");
+            expect(JSON.parse(window.localStorage.getItem("breakaway_layers") || "{}").schoolHolidays).toBe(false);
 
             await act(async () => {
-                window.location.hash = "date=2025-05-01&countries=LV&mode=year";
+                window.location.hash = "date=2025-05-01&countries=LV&mode=month";
                 window.dispatchEvent(new HashChangeEvent("hashchange"));
             });
 
-            expect(screen.queryByLabelText("Show school holidays")).not.toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Month" })).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("switch", { name: "School holidays" })).toHaveAttribute("aria-checked", "false");
         } finally {
             window.location.hash = "";
+            window.localStorage.clear();
             HTMLElement.prototype.scrollIntoView = origScrollIntoView;
             globalThis.ResizeObserver = origResizeObserver;
         }

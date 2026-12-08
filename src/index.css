@@ -1,3 +1,5 @@
+@import "./styles/breakawayTokens.css";
+
 * {
   margin: 0;
   padding: 0;
@@ -7,6 +9,106 @@
 :root,
 body {
   font-size: 16px;
+  font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Breakaway Light theme fallback mapping for legacy components & /EditEvents */
+:root,
+[data-theme='light'] {
+  --app-bg-gradient: var(--bg-app);
+  --text-main: var(--text-primary);
+  --text-header: var(--text-primary);
+
+  --container-bg: var(--bg-surface);
+  --container-shadow: rgba(15, 23, 42, 0.06);
+
+  --button-bg: var(--btn-primary-bg);
+  --button-text: var(--btn-primary-ink);
+  --button-shadow: rgba(15, 23, 42, 0.14);
+
+  --grid-bg: var(--bg-subtle);
+  --grid-header-bg: var(--bg-muted);
+  --grid-header-text: var(--text-secondary);
+
+  --day-cell-bg: var(--bg-surface);
+  --day-border: var(--border);
+  --day-hover: var(--bg-hover);
+
+  --holiday-bg: var(--mint-bg);
+  --selected-day-bg: var(--selected-cell-bg);
+
+  --popup-bg: var(--bg-surface);
+  --popup-border: var(--border);
+
+  --input-bg: var(--bg-surface);
+  --input-border: var(--border-strong);
+
+  --weekend-bg: var(--bg-subtle);
+
+  --controls-bg-gradient: var(--bg-subtle);
+  --controls-border: var(--border);
+  --controls-label: var(--text-secondary);
+  --input-text: var(--text-primary);
+  --input-focus-border: var(--focus-ring);
+
+  --link-color: var(--de-ink);
+  --link-hover: var(--de);
+
+  --primary-gradient: linear-gradient(135deg, #5B5BD6 0%, #4F46E5 100%);
+  --primary-blue: var(--de);
+  --primary-blue-hover: var(--focus-ring);
+
+  --checkbox-checked-bg: var(--de);
+  --checkbox-mark-color: #ffffff;
+
+  --status-valid-bg: var(--mint-bg);
+  --status-valid-text: var(--mint-text);
+  --status-valid-border: var(--mint-border);
+
+  --status-invalid-bg: var(--fr-soft);
+  --status-invalid-text: var(--fr-ink);
+  --status-invalid-border: var(--fr);
+
+  --tooltip-bg: var(--bg-surface);
+  --tooltip-border: var(--border-strong);
+  --tooltip-border-hover: var(--focus-ring);
+  --tooltip-text: var(--text-primary);
+
+  --overlay-bg: var(--scrim-bg);
+
+  --emoji-popup-bg: var(--bg-surface);
+  --emoji-popup-border: var(--border);
+  --emoji-popup-shadow: rgba(15, 23, 42, 0.14);
+  --emoji-button-bg: var(--de);
+
+  --header-text-shadow: none;
+
+  --theme-toggle-bg: var(--bg-muted);
+  --theme-toggle-border: var(--border);
+  --theme-toggle-hover-bg: var(--bg-hover);
+
+  --event-bg-gradient: linear-gradient(135deg, #5B5BD6 0%, #4F46E5 100%);
+  --event-shadow: rgba(15, 23, 42, 0.08);
+
+  --holiday-text: var(--fr-ink);
+
+  --highlight-month-bg: var(--selected-cell-bg);
+
+  --select-focus-shadow: rgba(79, 70, 229, 0.18);
+  --button-disabled-bg: var(--border-strong);
+
+  --text-inverse: #ffffff;
+  --input-border-dark: var(--border-strong);
+  --checkbox-bg: var(--bg-surface);
+  --text-white: #ffffff;
+  --flag-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
+
+  --planner-weekend-bg: var(--bg-muted);
+  --planner-holiday-bg: var(--fr-soft);
+  --planner-school-holiday-bg: var(--mint-bg);
+  --planner-custom-bg: var(--de-soft);
 }
 
 /* Neutral Theme - Clean and professional gray tones */
@@ -109,110 +211,99 @@ body {
 
 
 [data-theme='dark'] {
-  --app-bg-gradient: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-  --text-main: #e5e7eb;
-  /* gray-200 */
-  --text-header: #f3f4f6;
-  /* gray-100 */
-  --text-muted: rgba(255, 255, 255, 0.7);
+  --app-bg-gradient: var(--bg-app);
+  --text-main: var(--text-primary);
+  --text-header: var(--text-primary);
 
-  --container-bg: #1f2937;
-  /* gray-800 */
-  --container-shadow: rgba(0, 0, 0, 0.5);
+  --container-bg: var(--bg-surface);
+  --container-shadow: rgba(0, 0, 0, 0.45);
 
-  --button-bg: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  /* blue-500 to blue-600 */
-  --button-text: white;
-  --button-shadow: rgba(59, 130, 246, 0.4);
+  --button-bg: linear-gradient(135deg, #7B7BF2 0%, #5B5BD6 100%);
+  --button-text: #ffffff;
+  --button-shadow: rgba(91, 91, 214, 0.35);
 
-  --grid-bg: #374151;
-  /* gray-700 */
-  --grid-header-bg: #111827;
-  /* gray-900 */
-  --grid-header-text: #e5e7eb;
+  --grid-bg: var(--bg-subtle);
+  --grid-header-bg: var(--bg-muted);
+  --grid-header-text: var(--text-secondary);
 
-  --day-cell-bg: #1f2937;
-  --day-border: #374151;
-  --day-hover: #374151;
+  --day-cell-bg: var(--bg-surface);
+  --day-border: var(--border);
+  --day-hover: var(--bg-hover);
 
-  --holiday-bg: #451a1a;
-  /* Dark red/brown */
-  --selected-day-bg: #374151;
+  --holiday-bg: var(--mint-bg);
+  --selected-day-bg: var(--selected-cell-bg);
 
-  --popup-bg: #1f2937;
-  --popup-border: #374151;
+  --popup-bg: var(--bg-surface);
+  --popup-border: var(--border);
 
-  --input-bg: #374151;
-  --input-border: #4b5563;
+  --input-bg: var(--bg-subtle);
+  --input-border: var(--border-strong);
 
-  --weekend-bg: #8b3a3a;
-  /* Darker coral */
+  --weekend-bg: var(--bg-muted);
 
-  --controls-bg-gradient: linear-gradient(90deg, #111827 0%, #1f2937 100%);
-  --controls-border: #374151;
-  --controls-label: #e5e7eb;
-  --input-text: #e5e7eb;
-  --input-focus-border: #3b82f6;
+  --controls-bg-gradient: var(--bg-subtle);
+  --controls-border: var(--border);
+  --controls-label: var(--text-secondary);
+  --input-text: var(--text-primary);
+  --input-focus-border: var(--focus-ring);
 
-  --link-color: #60a5fa;
-  /* blue-400 for better contrast on dark */
-  --link-hover: #93c5fd;
-  /* blue-300 */
+  --link-color: var(--de-ink);
+  --link-hover: var(--de);
 
   /* Extracted Colors */
-  --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  --primary-blue: #3b82f6;
-  --primary-blue-hover: #2563eb;
+  --primary-gradient: linear-gradient(135deg, #7B7BF2 0%, #5B5BD6 100%);
+  --primary-blue: var(--de);
+  --primary-blue-hover: var(--focus-ring);
 
-  --checkbox-checked-bg: #3b82f6;
-  --checkbox-mark-color: #fff;
+  --checkbox-checked-bg: var(--de);
+  --checkbox-mark-color: #ffffff;
 
-  --status-valid-bg: #064e3b;
-  --status-valid-text: #6ee7b7;
-  --status-valid-border: #065f46;
+  --status-valid-bg: var(--mint-bg);
+  --status-valid-text: var(--mint-text);
+  --status-valid-border: var(--mint-border);
 
-  --status-invalid-bg: #7f1d1d;
-  --status-invalid-text: #fca5a5;
-  --status-invalid-border: #991b1b;
+  --status-invalid-bg: var(--fr-soft);
+  --status-invalid-text: var(--fr-ink);
+  --status-invalid-border: var(--fr);
 
-  --tooltip-bg: #374151;
-  --tooltip-border: #9ca3af;
-  --tooltip-border-hover: #f87171;
-  --tooltip-text: #e5e7eb;
+  --tooltip-bg: var(--bg-subtle);
+  --tooltip-border: var(--border-strong);
+  --tooltip-border-hover: var(--focus-ring);
+  --tooltip-text: var(--text-primary);
 
-  --overlay-bg: rgba(0, 0, 0, 0.7);
+  --overlay-bg: var(--scrim-bg);
 
-  --emoji-popup-bg: #1f2937;
-  --emoji-popup-border: #4b5563;
+  --emoji-popup-bg: var(--bg-surface);
+  --emoji-popup-border: var(--border);
   --emoji-popup-shadow: rgba(0, 0, 0, 0.5);
-  --emoji-button-bg: #3b82f6;
+  --emoji-button-bg: var(--de);
 
-  --header-text-shadow: rgba(0, 0, 0, 0.5);
+  --header-text-shadow: none;
 
-  --theme-toggle-bg: rgba(0, 0, 0, 0.2);
-  --theme-toggle-border: rgba(255, 255, 255, 0.1);
-  --theme-toggle-hover-bg: rgba(255, 255, 255, 0.1);
+  --theme-toggle-bg: var(--bg-muted);
+  --theme-toggle-border: var(--border);
+  --theme-toggle-hover-bg: var(--bg-hover);
 
-  --event-bg-gradient: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-  --event-shadow: rgba(0, 0, 0, 0.5);
+  --event-bg-gradient: linear-gradient(135deg, #FF6B70 0%, #DC2626 100%);
+  --event-shadow: rgba(0, 0, 0, 0.45);
 
-  --holiday-text: #fca5a5;
+  --holiday-text: var(--fr-ink);
 
-  --highlight-month-bg: rgba(59, 130, 246, 0.2);
+  --highlight-month-bg: var(--selected-cell-bg);
 
-  --select-focus-shadow: rgba(59, 130, 246, 0.2);
-  --button-disabled-bg: #4b5563;
+  --select-focus-shadow: rgba(165, 180, 252, 0.22);
+  --button-disabled-bg: var(--border-strong);
 
-  --text-inverse: #e5e7eb;
-  --input-border-dark: #9ca3af;
-  --checkbox-bg: #374151;
-  --text-white: white;
-  --flag-shadow: 0 0 1px rgba(255, 255, 255, 0.4);
+  --text-inverse: #0B0D12;
+  --input-border-dark: var(--border-strong);
+  --checkbox-bg: var(--bg-subtle);
+  --text-white: #ffffff;
+  --flag-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
 
-  --planner-weekend-bg: #2d3748;
-  --planner-holiday-bg: #7f1d1d;
-  --planner-school-holiday-bg: #14532d;
-  --planner-custom-bg: #1e3a5f;
+  --planner-weekend-bg: var(--bg-muted);
+  --planner-holiday-bg: var(--fr-soft);
+  --planner-school-holiday-bg: var(--mint-bg);
+  --planner-custom-bg: var(--de-soft);
 }
 
 /* Vibrant Theme - Bold purple gradients and vivid colors */

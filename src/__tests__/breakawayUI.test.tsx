@@ -1,0 +1,898 @@
+import "@testing-library/jest-dom";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+
+let mockSearchParams = new URLSearchParams();
+jest.mock("react-router", () => ({
+    useNavigate: () => jest.fn(),
+    useSearchParams: () => [mockSearchParams],
+    useInRouterContext: () => false,
+}));
+
+import { Holidays } from "../Holidays.tsx";
+import { DesktopMonthView } from "../components/Breakaway/desktop/DesktopMonthView.tsx";
+import { DesktopYearView } from "../components/Breakaway/desktop/DesktopYearView.tsx";
+import { RightDetailPanel } from "../components/Breakaway/desktop/RightDetailPanel.tsx";
+import { HolidayDetailSheet } from "../components/Breakaway/mobile/HolidayDetailSheet.tsx";
+import { MobileMonthView } from "../components/Breakaway/mobile/MobileMonthView.tsx";
+import { MobileYearView } from "../components/Breakaway/mobile/MobileYearView.tsx";
+import { holidays_DE } from "../data/holidays_v2/DE.ts";
+import { holidays_LV } from "../data/holidays_v2/LV.ts";
+import {
+    BREAKAWAY_LAYERS_KEY,
+    BREAKAWAY_THEME_KEY,
+    BREAKAWAY_WEEK_START_KEY,
+    useBreakawaySettings,
+} from "../hooks/useBreakawaySettings.ts";
+import { LanguageProvider } from "../i18n/LanguageContext.tsx";
+import { setStoredLanguage } from "../i18n/languageStore.ts";
+import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY } from "../i18n/locales/index.ts";
+import type { CalendarEvent } from "../types/index.ts";
+import {
+    computeBreaksForYear,
+    computeSchoolHolidayBarsForWeek,
+} from "../utils/breakPlanner.ts";
+import { convertEvents } from "../utils/convertEvents.ts";
+import { UTCDate } from "../utils/UTCDate.ts";
+
+function installViewportMock(width: number, prefersDark = false) {
+    Object.defineProperty(window, "innerWidth", {
+        configurable: true,
+        writable: true,
+        value: width,
+    });
+    window.matchMedia = jest.fn().mockImplementation((query: string) => {
+        let matches = false;
+        if (query.includes("max-width: 767px")) {
+            matches = width <= 767;
+        } else if (query.includes("prefers-color-scheme: dark")) {
+            matches = prefersDark;
+        }
+        return {
+            matches,
+            media: query,
+            onchange: null,
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn(),
+            addListener: jest.fn(),
+            removeListener: jest.fn(),
+            dispatchEvent: jest.fn(),
+        };
+    });
+}
+
+describe("Breakaway v2 UI interactions", () => {
+    const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    const origResizeObserver = globalThis.ResizeObserver;
+
+    beforeAll(() => {
+        HTMLElement.prototype.scrollIntoView = jest.fn();
+        globalThis.ResizeObserver = class {
+            observe = jest.fn();
+            unobserve = jest.fn();
+            disconnect = jest.fn();
+        };
+    });
+
+    afterAll(() => {
+        HTMLElement.prototype.scrollIntoView = origScrollIntoView;
+        globalThis.ResizeObserver = origResizeObserver;
+    });
+
+    beforeEach(() => {
+        window.localStorage.clear();
+        window.sessionStorage.clear();
+        window.location.hash = "";
+        setStoredLanguage(DEFAULT_LANGUAGE);
+        document.documentElement.removeAttribute("data-theme");
+        document.documentElement.lang = "en";
+        mockSearchParams = new URLSearchParams();
+    });
+
+    afterEach(() => {
+        cleanup();
+        window.localStorage.clear();
+        window.localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+        window.location.hash = "";
+    });
+
+    describe("Desktop view (>= 1280px)", () => {
+        beforeEach(() => {
+            installViewportMock(1280);
+            window.location.hash = "date=2025-05-01&countries=LV";
+        });
+
+        it("switches between Year, Month, and Breaks views", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            await screen.findByRole("button", { name: /Remove Latvia/i });
+
+            const yearBtn = screen.getByRole("button", { name: "Year" });
+            const monthBtn = screen.getByRole("button", { name: "Month" });
+            const breaksBtn = screen.getByRole("button", { name: "Breaks" });
+
+            expect(yearBtn).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("grid", { name: "2025 12-month calendar grid" })).toBeInTheDocument();
+
+            fireEvent.click(monthBtn);
+            expect(monthBtn).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("grid", { name: "May 2025 calendar" })).toBeInTheDocument();
+
+            fireEvent.click(breaksBtn);
+            expect(breaksBtn).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("region", { name: "2025 long weekend breaks" })).toBeInTheDocument();
+
+            fireEvent.click(yearBtn);
+            expect(yearBtn).toHaveAttribute("aria-current", "page");
+        });
+
+        it("toggles all 5 sidebar layer switches and persists them", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            await screen.findByRole("button", { name: /Remove Latvia/i });
+
+            const layerSpecs = [
+                { name: "Public holidays", key: "publicHolidays", initial: "true", next: "false" },
+                { name: "School holidays", key: "schoolHolidays", initial: "true", next: "false" },
+                { name: "Long weekends", key: "longWeekends", initial: "true", next: "false" },
+                { name: "Bridge-day suggestions", key: "bridgeDays", initial: "true", next: "false" },
+                { name: /Overlap mode/i, key: "overlapMode", initial: "false", next: "true" },
+            ] as const;
+
+            for (const spec of layerSpecs) {
+                const sw = screen.getByRole("switch", { name: spec.name });
+                expect(sw).toHaveAttribute("aria-checked", spec.initial);
+                fireEvent.click(sw);
+                expect(sw).toHaveAttribute("aria-checked", spec.next);
+            }
+
+            const persisted = JSON.parse(window.localStorage.getItem(BREAKAWAY_LAYERS_KEY) || "{}");
+            expect(persisted).toEqual({
+                publicHolidays: false,
+                schoolHolidays: false,
+                longWeekends: false,
+                bridgeDays: false,
+                overlapMode: true,
+            });
+        });
+
+        it("opens SearchModal with Cmd+K and AddCountryModal from sidebar", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            await screen.findByRole("button", { name: /Remove Latvia/i });
+
+            // Open SearchModal via Cmd+K
+            fireEvent.keyDown(window, { key: "k", metaKey: true });
+            const searchDialog = screen.getByRole("dialog");
+            expect(
+                within(searchDialog).getByRole("heading", { name: /Search 2025 Holidays/i }),
+            ).toBeInTheDocument();
+
+            const searchInput = within(searchDialog).getByLabelText("Search holidays and school breaks");
+            fireEvent.change(searchInput, { target: { value: "Proclamation" } });
+            await waitFor(() => {
+                expect(within(searchDialog).getByText("Republic of Latvia Proclamation Day")).toBeInTheDocument();
+            });
+
+            fireEvent.click(within(searchDialog).getByRole("button", { name: "Close search dialog" }));
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+            // Open AddCountryModal via "+ Add country"
+            fireEvent.click(screen.getByRole("button", { name: /\+ Add country/i }));
+            const countryDialog = screen.getByRole("dialog");
+            expect(within(countryDialog).getByRole("heading", { name: "Add Countries" })).toBeInTheDocument();
+
+            const countrySearch = within(countryDialog).getByLabelText("Search countries");
+            fireEvent.change(countrySearch, { target: { value: "Germany" } });
+            const germanySwitch = within(countryDialog).getByRole("switch", { name: /Germany \(DE\)/i });
+            expect(germanySwitch).toHaveAttribute("aria-checked", "false");
+            fireEvent.click(germanySwitch);
+
+            fireEvent.click(within(countryDialog).getByRole("button", { name: "Done" }));
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+            await screen.findByRole("button", { name: /Remove Germany/i });
+        });
+
+        it("opens SettingsModal and updates Week starts on (Sun) and Theme (Dark)", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            await screen.findByRole("button", { name: /Remove Latvia/i });
+
+            fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
+            const settingsDialog = screen.getByRole("dialog");
+            expect(within(settingsDialog).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+
+            fireEvent.click(within(settingsDialog).getByRole("button", { name: "Sun" }));
+            expect(window.localStorage.getItem(BREAKAWAY_WEEK_START_KEY)).toBe("sun");
+
+            fireEvent.click(within(settingsDialog).getByRole("radio", { name: "Dark" }));
+            expect(window.localStorage.getItem(BREAKAWAY_THEME_KEY)).toBe("dark");
+            expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+
+            fireEvent.click(within(settingsDialog).getByRole("button", { name: "Done" }));
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+            // Switch to Month view and confirm Sunday is the first column header
+            fireEvent.click(screen.getByRole("button", { name: "Month" }));
+            const headers = screen.getAllByRole("columnheader");
+            expect(headers[0]).toHaveTextContent("SU");
+        });
+    });
+
+    describe("Mobile view (< 768px)", () => {
+        beforeEach(() => {
+            installViewportMock(390);
+            window.location.hash = "date=2025-05-01&countries=LV";
+        });
+
+        it("switches between all 4 bottom tabs (Calendar, Breaks, Countries, Settings)", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            const nav = screen.getByRole("navigation", { name: "Primary" });
+            const calendarTab = within(nav).getByRole("button", { name: "Calendar" });
+            const breaksTab = within(nav).getByRole("button", { name: "Breaks" });
+            const countriesTab = within(nav).getByRole("button", { name: "Countries" });
+            const settingsTab = within(nav).getByRole("button", { name: "Settings" });
+
+            expect(calendarTab).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("region", { name: "2025 12-month calendar overview" })).toBeInTheDocument();
+
+            fireEvent.click(breaksTab);
+            expect(breaksTab).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("heading", { name: "Breaks" })).toBeInTheDocument();
+
+            fireEvent.click(countriesTab);
+            expect(countriesTab).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("heading", { name: "My countries" })).toBeInTheDocument();
+
+            fireEvent.click(settingsTab);
+            expect(settingsTab).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+
+            fireEvent.click(calendarTab);
+            expect(calendarTab).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("region", { name: "2025 12-month calendar overview" })).toBeInTheDocument();
+        });
+
+        it("opens LayersFilterSheet and applies layer changes immediately", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            fireEvent.click(screen.getByRole("button", { name: "Layers and filters" }));
+            const sheet = screen.getByRole("dialog");
+            expect(within(sheet).getByRole("heading", { name: "Layers & Filters" })).toBeInTheDocument();
+            expect(within(sheet).queryByRole("button", { name: /apply filters/i })).toBeNull();
+
+            const lwSwitch = within(sheet).getByRole("switch", { name: "Long weekends layer" });
+            expect(lwSwitch).toHaveAttribute("aria-checked", "true");
+            fireEvent.click(lwSwitch);
+            expect(lwSwitch).toHaveAttribute("aria-checked", "false");
+
+            const persisted = JSON.parse(window.localStorage.getItem(BREAKAWAY_LAYERS_KEY) || "{}");
+            expect(persisted.longWeekends).toBe(false);
+
+            fireEvent.click(within(sheet).getByRole("button", { name: "Reset all" }));
+            expect(lwSwitch).toHaveAttribute("aria-checked", "true");
+            const resetPersisted = JSON.parse(window.localStorage.getItem(BREAKAWAY_LAYERS_KEY) || "{}");
+            expect(resetPersisted.longWeekends).toBe(true);
+
+            fireEvent.click(within(sheet).getByRole("button", { name: "Close layers and filters" }));
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        });
+
+        it("toggles a country in the Countries tab", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            const nav = screen.getByRole("navigation", { name: "Primary" });
+            fireEvent.click(within(nav).getByRole("button", { name: "Countries" }));
+
+            const searchInput = screen.getByLabelText("Search countries or school regions");
+            fireEvent.change(searchInput, { target: { value: "Germany" } });
+
+            const germanyToggle = screen.getByRole("switch", { name: "Toggle Germany calendar" });
+            expect(germanyToggle).toHaveAttribute("aria-checked", "false");
+
+            fireEvent.click(germanyToggle);
+            await waitFor(() => {
+                expect(screen.getByRole("switch", { name: "Toggle Germany calendar" })).toHaveAttribute(
+                    "aria-checked",
+                    "true",
+                );
+            });
+            expect(screen.getByText(/2(\/\d+)? selected/)).toBeInTheDocument();
+        });
+
+        it("renders and dismisses the MobileYearView region banner and opens Countries on Manage", async () => {
+            window.location.hash = "date=2027-05-01&countries=DE,FR";
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            await screen.findByText(/Germany detected \(\+1 added\)/i);
+            fireEvent.click(screen.getByRole("button", { name: /Manage/i }));
+            expect(screen.getByRole("heading", { name: "My countries" })).toBeInTheDocument();
+
+            const nav = screen.getByRole("navigation", { name: "Primary" });
+            fireEvent.click(within(nav).getByRole("button", { name: "Calendar" }));
+
+            const dismissBtn = await screen.findByRole("button", { name: "Dismiss region banner" });
+            fireEvent.click(dismissBtn);
+            expect(screen.queryByText(/Germany detected/i)).not.toBeInTheDocument();
+            expect(window.localStorage.getItem("breakaway_region_banner_dismissed")).toBe("1");
+        });
+
+        it("changes the year via the mobile year select and updates the displayed year", async () => {
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            expect(screen.getByRole("region", { name: "2025 12-month calendar overview" })).toBeInTheDocument();
+            const yearSelect = screen.getByLabelText("Select Year");
+            expect(yearSelect).toHaveValue("2025");
+
+            fireEvent.change(yearSelect, { target: { value: "2026" } });
+
+            await waitFor(() => {
+                expect(screen.getByRole("region", { name: "2026 12-month calendar overview" })).toBeInTheDocument();
+            });
+            expect(screen.getByLabelText("Select Year")).toHaveValue("2026");
+            expect(screen.getByText("2026 ▾")).toBeInTheDocument();
+        });
+    });
+
+    describe("Multi-country Breaks & Month bridge pills", () => {
+        it("Desktop Breaks aggregates multi-country breaks, filters by non-primary country, and keeps banner consistent", async () => {
+            installViewportMock(1280);
+            window.location.hash = "date=2027-05-01&countries=DE,FR&mode=breaks";
+
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            const breaksRegion = await screen.findByRole("region", { name: "2027 long weekend breaks" });
+            const countryGroup = within(breaksRegion).getByRole("group", { name: "Filter by country" });
+            const frPill = within(countryGroup).getByRole("button", { name: /FR/i });
+
+            fireEvent.click(frPill);
+
+            await waitFor(() => {
+                const heading = within(breaksRegion).getByRole("heading", { level: 3 });
+                expect(heading.textContent).toMatch(/for FR in 2027/i);
+                const match = heading.textContent?.match(/^(\d+)\s+long/);
+                expect(match).not.toBeNull();
+                const bigNum = heading.parentElement?.nextElementSibling;
+                expect(bigNum?.textContent).toBe(match?.[1]);
+                expect(Number(match?.[1])).toBeGreaterThan(0);
+            });
+        });
+
+        it("Desktop Breaks updates BreaksAnalyticsPanel KPIs and monthly chart when filtering by country or length", async () => {
+            installViewportMock(1280);
+            window.location.hash = "date=2027-05-01&countries=DE,FR&mode=breaks";
+
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            const breaksRegion = await screen.findByRole("region", { name: "2027 long weekend breaks" });
+            const analyticsPanel = screen.getByRole("complementary", { name: "2027 break analytics" });
+
+            const readKpiValue = (label: string) =>
+                Number(within(analyticsPanel).getByText(label).previousElementSibling?.textContent);
+            const readMonthBarValues = () =>
+                ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map(
+                    (m) => {
+                        const col = analyticsPanel.querySelector(`[title^="${m}: "]`);
+                        return Number(col?.querySelector("span")?.textContent ?? "0");
+                    },
+                );
+
+            let combinedTotalDays = 0;
+            await waitFor(() => {
+                combinedTotalDays = readKpiValue("Total break days");
+                expect(combinedTotalDays).toBeGreaterThan(0);
+            });
+            const combinedMonthly = readMonthBarValues();
+            expect(combinedMonthly.reduce((sum, n) => sum + n, 0)).toBe(combinedTotalDays);
+
+            // Click FR country filter pill
+            const countryGroup = within(breaksRegion).getByRole("group", { name: "Filter by country" });
+            fireEvent.click(within(countryGroup).getByRole("button", { name: /FR/i }));
+
+            let frTotalDays = 0;
+            await waitFor(() => {
+                frTotalDays = readKpiValue("Total break days");
+                expect(frTotalDays).toBeGreaterThan(0);
+                expect(frTotalDays).toBeLessThan(combinedTotalDays);
+            });
+            const frMonthly = readMonthBarValues();
+            expect(frMonthly.reduce((sum, n) => sum + n, 0)).toBe(frTotalDays);
+            expect(frMonthly).not.toEqual(combinedMonthly);
+
+            // Click "Needs bridge day" length filter pill while FR is selected
+            const lengthGroup = within(breaksRegion).getByRole("group", { name: "Filter by break length" });
+            fireEvent.click(within(lengthGroup).getByRole("button", { name: "Needs bridge day" }));
+
+            await waitFor(() => {
+                const frBridgeTotalDays = readKpiValue("Total break days");
+                const frBridgePtoDays = readKpiValue("Bridge PTO days");
+                expect(frBridgeTotalDays).toBeLessThan(frTotalDays);
+                expect(frBridgePtoDays).toBeGreaterThan(0);
+            });
+        });
+
+        it("Desktop Month renders holidayPills inside dBridgeBox when a bridge day also has a holiday pill", () => {
+            const events: CalendarEvent[] = [
+                {
+                    date: "2027-05-06",
+                    name: "Ascension Day",
+                    localName: "Christi Himmelfahrt",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                {
+                    date: "2027-05-07",
+                    name: "Secondary Holiday",
+                    localName: "Secondary Holiday",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "France",
+                    countryCode: "FR",
+                },
+            ];
+
+            const Harness: React.FC = () => {
+                const settings = useBreakawaySettings(["DE", "FR"]);
+                const breakPlan = computeBreaksForYear(
+                    2027,
+                    events,
+                    ["DE", "FR"],
+                    "DE",
+                    settings.countrySubregions,
+                    { includeBridges: true, overlapMode: false },
+                );
+                return (
+                    <LanguageProvider>
+                        <DesktopMonthView
+                            currentDate={new UTCDate("2027-05-01")}
+                            holidaysData={events}
+                            selectedCountries={["DE", "FR"]}
+                            settings={settings}
+                            breakPlan={breakPlan}
+                            selectedDateStr="2027-05-06"
+                            onSelectDate={jest.fn()}
+                        />
+                    </LanguageProvider>
+                );
+            };
+
+            render(<Harness />);
+            const bridgeCell = screen.getByRole("gridcell", { name: "2027-05-07" });
+            const bridgeBadge = within(bridgeCell).getByText("+1 bridge");
+            const holidayText = within(bridgeCell).getByText("Secondary Holiday");
+
+            // Holiday pill is nested inside the same bridge box container as +1 bridge, not directly under the gridcell
+            const bridgeBox = bridgeBadge.parentElement;
+            expect(bridgeBox).not.toBe(bridgeCell);
+            expect(bridgeBox?.contains(holidayText)).toBe(true);
+        });
+    });
+
+    describe("School holidays rendering, layer legend visibility, and LeftSidebar country persistence", () => {
+        it("renders LV 2026 school holiday bars in DesktopMonthView, DesktopYearView, MobileMonthView, and MobileYearView when schoolHolidays is true and hides them when false", () => {
+            const lvEvents = convertEvents([holidays_LV]);
+            const breakPlan = computeBreaksForYear(
+                2026,
+                lvEvents,
+                ["LV"],
+                "LV",
+                {},
+                { includeBridges: true, overlapMode: false },
+            );
+
+            const AllViewsHarness: React.FC<{ schoolHolidays: boolean; monthStr: "2026-03-01" | "2026-06-01" | "2026-12-01" }> = ({
+                schoolHolidays,
+                monthStr,
+            }) => {
+                const settings = useBreakawaySettings(["LV"]);
+                const customSettings = {
+                    ...settings,
+                    layers: {
+                        ...settings.layers,
+                        schoolHolidays,
+                    },
+                };
+                const targetDate = new UTCDate(monthStr);
+                return (
+                    <LanguageProvider>
+                        <div data-testid="desktop-month">
+                            <DesktopMonthView
+                                currentDate={targetDate}
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                settings={customSettings}
+                                breakPlan={breakPlan}
+                                selectedDateStr={monthStr}
+                                onSelectDate={jest.fn()}
+                            />
+                        </div>
+                        <div data-testid="desktop-year">
+                            <DesktopYearView
+                                currentDate={targetDate}
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                settings={customSettings}
+                                breakPlan={breakPlan}
+                                selectedDateStr={monthStr}
+                                onSelectDate={jest.fn()}
+                                onOpenMonth={jest.fn()}
+                            />
+                        </div>
+                        <div data-testid="mobile-month">
+                            <MobileMonthView
+                                currentDate={targetDate}
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                primaryCountry="LV"
+                                countrySubregions={customSettings.countrySubregions}
+                                weekStart={customSettings.weekStart}
+                                layers={customSettings.layers}
+                                onBackToYear={jest.fn()}
+                                onNavigateMonth={jest.fn()}
+                                onToday={jest.fn()}
+                                onOpenSearch={jest.fn()}
+                                onOpenLayers={jest.fn()}
+                                onOpenCountries={jest.fn()}
+                                onSelectDate={jest.fn()}
+                            />
+                        </div>
+                        <div data-testid="mobile-year">
+                            <MobileYearView
+                                currentDate={targetDate}
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                primaryCountry="LV"
+                                countrySubregions={customSettings.countrySubregions}
+                                weekStart={customSettings.weekStart}
+                                layers={customSettings.layers}
+                                onYearChange={jest.fn()}
+                                onSelectMonth={jest.fn()}
+                                onSwitchToMonth={jest.fn()}
+                                onToday={jest.fn()}
+                                onOpenSearch={jest.fn()}
+                                onOpenLayers={jest.fn()}
+                                onOpenCountries={jest.fn()}
+                            />
+                        </div>
+                    </LanguageProvider>
+                );
+            };
+
+            const { rerender } = render(<AllViewsHarness schoolHolidays={true} monthStr="2026-03-01" />);
+
+            // March 2026 has LV Spring holidays (Mar 9-15)
+            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Spring holidays · LV/i).length).toBeGreaterThan(0);
+            expect(screen.getByTestId("desktop-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]").length).toBeGreaterThan(0);
+            expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]").length).toBeGreaterThan(0);
+            expect(screen.getByTestId("mobile-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]").length).toBeGreaterThan(0);
+
+            // June 2026 & December 2026 also render LV school holiday bars
+            rerender(<AllViewsHarness schoolHolidays={true} monthStr="2026-06-01" />);
+            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Summer holidays · LV/i).length).toBeGreaterThan(0);
+            expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]").length).toBeGreaterThan(0);
+
+            rerender(<AllViewsHarness schoolHolidays={true} monthStr="2026-12-01" />);
+            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Winter holidays · LV/i).length).toBeGreaterThan(0);
+            expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]").length).toBeGreaterThan(0);
+
+            // Disappear everywhere when schoolHolidays is false
+            rerender(<AllViewsHarness schoolHolidays={false} monthStr="2026-03-01" />);
+            expect(within(screen.getByTestId("desktop-month")).queryByTitle(/Spring holidays · LV/i)).not.toBeInTheDocument();
+            expect(screen.getByTestId("desktop-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]")).toHaveLength(0);
+            expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]")).toHaveLength(0);
+            expect(screen.getByTestId("mobile-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]")).toHaveLength(0);
+        });
+
+        it("collapses DE school holiday case variants in computeSchoolHolidayBarsForWeek so LV remains visible alongside DE in 2026", () => {
+            const combinedEvents = convertEvents([holidays_DE, holidays_LV]);
+            const decWeek = Array.from({ length: 7 }, (_, i) => new UTCDate(`2026-12-${21 + i}`));
+            const bars = computeSchoolHolidayBarsForWeek(decWeek, combinedEvents, ["DE", "LV"], {});
+
+            const deBars = bars.filter((b) => b.countryCode === "DE");
+            const lvBars = bars.filter((b) => b.countryCode === "LV");
+            expect(deBars).toHaveLength(1);
+            expect(lvBars).toHaveLength(1);
+            expect(lvBars[0].trackIndex).toBe(1);
+        });
+
+        it("hides and shows legend chips, month public counts, and detail sections when toggling layers", async () => {
+            installViewportMock(1280);
+            window.location.hash = "date=2026-05-01&countries=LV";
+
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            await screen.findByRole("button", { name: /Remove Latvia/i });
+
+            // Year view initially shows all 4 legend chips
+            expect(screen.getByText("Shared holiday")).toBeInTheDocument();
+            expect(screen.getByText("School break")).toBeInTheDocument();
+            expect(screen.getByText("Long weekend")).toBeInTheDocument();
+            expect(screen.getByText("Bridge day")).toBeInTheDocument();
+
+            // Select a long-weekend date in May 2026 (2026-05-01 is Friday -> May 1-3 long weekend)
+            const may1Btn = await screen.findByRole("button", { name: "2026-05-01" });
+            fireEvent.click(may1Btn);
+            await waitFor(() => {
+                expect(screen.getByText("Long-Weekend Opportunity")).toBeInTheDocument();
+            });
+            expect(screen.getByText("School Holiday Status")).toBeInTheDocument();
+
+            // Toggle all 4 layers off via sidebar switches
+            fireEvent.click(screen.getByRole("switch", { name: "Public holidays" }));
+            fireEvent.click(screen.getByRole("switch", { name: "School holidays" }));
+            fireEvent.click(screen.getByRole("switch", { name: "Long weekends" }));
+            fireEvent.click(screen.getByRole("switch", { name: "Bridge-day suggestions" }));
+
+            // Year view legend chips and detail panel sections disappear
+            expect(screen.queryByText("Shared holiday")).not.toBeInTheDocument();
+            expect(screen.queryByText("School break")).not.toBeInTheDocument();
+            expect(screen.queryByText("Long weekend")).not.toBeInTheDocument();
+            expect(screen.queryByText("Bridge day")).not.toBeInTheDocument();
+            expect(screen.queryByText("Long-Weekend Opportunity")).not.toBeInTheDocument();
+            expect(screen.queryByText("School Holiday Status")).not.toBeInTheDocument();
+
+            // Year view month count badges should be 0 when publicHolidays is false
+            const yearGrid = screen.getByRole("grid", { name: "2026 12-month calendar grid" });
+            const monthHeaders = within(yearGrid).getAllByRole("button", { name: /^Open .* 2026$/i });
+            expect(monthHeaders).toHaveLength(12);
+            monthHeaders.forEach((btn) => {
+                expect(btn.querySelectorAll("span")[1]?.textContent).toBe("0");
+            });
+
+            // Switch to Month view: legend chips remain hidden
+            fireEvent.click(screen.getByRole("button", { name: "Month" }));
+            const mainPane = screen.getByRole("main");
+            expect(within(mainPane).queryByText("Public holiday")).not.toBeInTheDocument();
+            expect(within(mainPane).queryByText("School break bar")).not.toBeInTheDocument();
+            expect(within(mainPane).queryByText("Long weekend")).not.toBeInTheDocument();
+            expect(within(mainPane).queryByText("+1 bridge day")).not.toBeInTheDocument();
+
+            // Re-enable Public holidays and School holidays -> Month legend chips appear again
+            fireEvent.click(screen.getByRole("switch", { name: "Public holidays" }));
+            fireEvent.click(screen.getByRole("switch", { name: "School holidays" }));
+            expect(within(mainPane).getByText("Public holiday")).toBeInTheDocument();
+            expect(within(mainPane).getByText("School break bar")).toBeInTheDocument();
+            expect(within(mainPane).queryByText("Long weekend")).not.toBeInTheDocument();
+            expect(within(mainPane).queryByText("+1 bridge day")).not.toBeInTheDocument();
+        });
+
+        it("hides MobileYearView, MobileMonthView, RightDetailPanel, and HolidayDetailSheet layer-dependent elements when layers are disabled", () => {
+            const lvEvents = convertEvents([holidays_LV]);
+            const breakPlan = computeBreaksForYear(
+                2026,
+                lvEvents,
+                ["LV"],
+                "LV",
+                {},
+                { includeBridges: true, overlapMode: false },
+            );
+
+            const MobileAndDetailHarness: React.FC<{
+                layers: {
+                    publicHolidays: boolean;
+                    schoolHolidays: boolean;
+                    longWeekends: boolean;
+                    bridgeDays: boolean;
+                    overlapMode: boolean;
+                };
+            }> = ({ layers }) => {
+                const settings = useBreakawaySettings(["LV"]);
+                const customSettings = { ...settings, layers };
+                const may1 = new UTCDate("2026-05-01");
+                const opp = breakPlan.breaks[0] ?? null;
+
+                return (
+                    <LanguageProvider>
+                        <div data-testid="mob-year">
+                            <MobileYearView
+                                currentDate={may1}
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                primaryCountry="LV"
+                                countrySubregions={customSettings.countrySubregions}
+                                weekStart="mon"
+                                layers={layers}
+                                onYearChange={jest.fn()}
+                                onSelectMonth={jest.fn()}
+                                onSwitchToMonth={jest.fn()}
+                                onToday={jest.fn()}
+                                onOpenSearch={jest.fn()}
+                                onOpenLayers={jest.fn()}
+                                onOpenCountries={jest.fn()}
+                            />
+                        </div>
+                        <div data-testid="mob-month">
+                            <MobileMonthView
+                                currentDate={may1}
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                primaryCountry="LV"
+                                countrySubregions={customSettings.countrySubregions}
+                                weekStart="mon"
+                                layers={layers}
+                                onBackToYear={jest.fn()}
+                                onNavigateMonth={jest.fn()}
+                                onToday={jest.fn()}
+                                onOpenSearch={jest.fn()}
+                                onOpenLayers={jest.fn()}
+                                onOpenCountries={jest.fn()}
+                                onSelectDate={jest.fn()}
+                            />
+                        </div>
+                        <div data-testid="right-panel">
+                            <RightDetailPanel
+                                currentDate={may1}
+                                selectedDateStr="2026-05-01"
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                settings={customSettings}
+                                breakPlan={breakPlan}
+                                onSelectDate={jest.fn()}
+                            />
+                        </div>
+                        <div data-testid="detail-sheet">
+                            <HolidayDetailSheet
+                                date="2026-05-01"
+                                breakOpportunity={opp}
+                                holidaysData={lvEvents}
+                                selectedCountries={["LV"]}
+                                countrySubregions={customSettings.countrySubregions}
+                                showSchoolHolidays={layers.schoolHolidays}
+                                showLongWeekends={layers.longWeekends}
+                                onClose={jest.fn()}
+                            />
+                        </div>
+                    </LanguageProvider>
+                );
+            };
+
+            const { rerender } = render(
+                <MobileAndDetailHarness
+                    layers={{
+                        publicHolidays: true,
+                        schoolHolidays: true,
+                        longWeekends: true,
+                        bridgeDays: true,
+                        overlapMode: false,
+                    }}
+                />,
+            );
+
+            expect(within(screen.getByTestId("mob-year")).getByLabelText("Year view legend")).toBeInTheDocument();
+            expect(within(screen.getByTestId("mob-month")).getAllByText("Long wknd").length).toBeGreaterThan(0);
+            expect(within(screen.getByTestId("mob-month")).getByText("+1 Bridge")).toBeInTheDocument();
+            expect(within(screen.getByTestId("mob-month")).getByText("Bar = School")).toBeInTheDocument();
+            expect(within(screen.getByTestId("right-panel")).getByText("Long-Weekend Opportunity")).toBeInTheDocument();
+            expect(within(screen.getByTestId("right-panel")).getByText("School Holiday Status")).toBeInTheDocument();
+            expect(within(screen.getByTestId("detail-sheet")).getByText("Long weekend opportunity")).toBeInTheDocument();
+            expect(within(screen.getByTestId("detail-sheet")).getByText("School Holiday Status")).toBeInTheDocument();
+
+            rerender(
+                <MobileAndDetailHarness
+                    layers={{
+                        publicHolidays: false,
+                        schoolHolidays: false,
+                        longWeekends: false,
+                        bridgeDays: false,
+                        overlapMode: false,
+                    }}
+                />,
+            );
+
+            expect(within(screen.getByTestId("mob-year")).queryByLabelText("Year view legend")).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("mob-month")).queryByText("Long wknd")).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("mob-month")).queryByText("+1 Bridge")).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("mob-month")).queryByText("Bar = School")).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("right-panel")).queryByText("Long-Weekend Opportunity")).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("right-panel")).queryByText("School Holiday Status")).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("detail-sheet")).queryByText("Long weekend opportunity")).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("detail-sheet")).queryByText("School Holiday Status")).not.toBeInTheDocument();
+        });
+
+        it("keeps unchecked country visible in LeftSidebar until AddCountryModal or SettingsModal is opened and closed", async () => {
+            installViewportMock(1280);
+            window.location.hash = "date=2026-05-01&countries=LV,DE";
+
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            const removeDeBtn = await screen.findByRole("button", { name: /Remove Germany/i });
+            expect(removeDeBtn).toHaveAttribute("aria-pressed", "true");
+
+            // Uncheck Germany in LeftSidebar -> stays visible in unchecked state
+            fireEvent.click(removeDeBtn);
+            const toggleDeBtn = await screen.findByRole("button", { name: /Toggle Germany/i });
+            expect(toggleDeBtn).toBeInTheDocument();
+            expect(toggleDeBtn).toHaveAttribute("aria-pressed", "false");
+            expect(toggleDeBtn).toHaveTextContent("");
+            expect(screen.getByText("Germany")).toBeInTheDocument();
+
+            // Can re-enable it directly by clicking the unchecked checkbox
+            fireEvent.click(toggleDeBtn);
+            const recheckedDeBtn = await screen.findByRole("button", { name: /Remove Germany/i });
+            expect(recheckedDeBtn).toHaveAttribute("aria-pressed", "true");
+
+            // Uncheck again, then open and close AddCountryModal -> Germany is pruned from sidebar
+            fireEvent.click(recheckedDeBtn);
+            await screen.findByRole("button", { name: /Toggle Germany/i });
+
+            fireEvent.click(screen.getByRole("button", { name: /\+ Add country/i }));
+            const countryDialog = screen.getByRole("dialog");
+            fireEvent.click(within(countryDialog).getByRole("button", { name: "Done" }));
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+            await waitFor(() => {
+                expect(screen.queryByRole("button", { name: /Toggle Germany/i })).not.toBeInTheDocument();
+                expect(screen.queryByRole("button", { name: /Remove Germany/i })).not.toBeInTheDocument();
+            });
+            expect(screen.queryByText("Germany")).not.toBeInTheDocument();
+
+            // Also verify SettingsModal close syncs sidebarCountries
+            const removeLvBtn = screen.getByRole("button", { name: /Remove Latvia/i });
+            fireEvent.click(removeLvBtn);
+            expect(await screen.findByRole("button", { name: /Toggle Latvia/i })).toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole("button", { name: "Open settings" }));
+            const settingsDialog = screen.getByRole("dialog");
+            fireEvent.click(within(settingsDialog).getByRole("button", { name: "Done" }));
+            expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+            await waitFor(() => {
+                expect(screen.queryByRole("button", { name: /Toggle Latvia/i })).not.toBeInTheDocument();
+            });
+        });
+    });
+});

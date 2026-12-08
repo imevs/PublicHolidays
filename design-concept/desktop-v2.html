@@ -1,0 +1,4565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breakaway — Desktop Web App Design Mockup v2 (2027)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Page Showcase Surface */
+      --showcase-bg: #E9EDF3;
+      --showcase-ink: #111827;
+      --showcase-sub: #4B5563;
+
+      /* App Light Theme Tokens (WCAG 2.2 AA Compliant) */
+      --bg-app: #F2F4F7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #F1F5F9;
+      --bg-hover: #E2E8F0;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #5B6474;
+      --text-out: #6B7280;
+      --border: #E5E7EB;
+      --border-soft: #F1F5F9;
+      --flag-ring: #FFFFFF;
+
+      /* Country Colors */
+      --de: #5B5BD6;
+      --de-soft: #EEF2FF;
+      --de-ink: #3B3BB2;
+      --fr: #F2555A;
+      --fr-soft: #FEF2F2;
+      --fr-ink: #C82E34;
+      --es: #F5A524;
+      --es-soft: #FFFBEB;
+      --es-ink: #92400E;
+      --uk: #12A594;
+      --uk-soft: #F0FDFA;
+      --uk-ink: #0B786B;
+
+      /* School-Holiday Bar Contrast Tokens (Light) */
+      --sch-de-bg: #4F46E5;
+      --sch-de-ink: #FFFFFF;
+      --sch-fr-bg: #C81E24;
+      --sch-fr-ink: #FFFFFF;
+      --sch-es-bg: #F5A524;
+      --sch-es-ink: #111827;
+      --sch-uk-bg: #0D7A6E;
+      --sch-uk-ink: #FFFFFF;
+
+      /* Semantic Colors */
+      --mint-bg: #DCFCE7;
+      --mint-bg-grad: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+      --mint-text: #15803D;
+      --mint-ink: #14532D;
+      --mint-border: #22C55E;
+      --today-ring: #111827;
+      --bridge-bg: rgba(255, 255, 255, 0.9);
+      --selected-cell-bg: rgba(91, 91, 214, 0.08);
+      --selected-cell-ring: #5B5BD6;
+      --focus-ring: #4F46E5;
+
+      /* Browser Chrome */
+      --chrome-bg: #F3F4F6;
+      --chrome-border: #E5E7EB;
+      --url-bg: #FFFFFF;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-float: 0 14px 36px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Dark Theme Tokens */
+    .theme-dark {
+      --bg-app: #0B0D12;
+      --bg-surface: #151821;
+      --bg-subtle: #1A1E29;
+      --bg-muted: #202533;
+      --bg-hover: #2A3042;
+      --text-primary: #E6E8EE;
+      --text-secondary: #B4BACB;
+      --text-muted: #8A90A2;
+      --text-out: #7B8296;
+      --border: #252A38;
+      --border-soft: #1D222E;
+      --flag-ring: #151821;
+
+      /* Lifted Dark Mode Country Accents (Mobile Parity) */
+      --de: #7B7BF2;
+      --de-soft: rgba(123, 123, 242, 0.18);
+      --de-ink: #A5B4FC;
+      --fr: #FF6B70;
+      --fr-soft: rgba(255, 107, 112, 0.18);
+      --fr-ink: #FCA5A5;
+      --es: #FFB838;
+      --es-soft: rgba(255, 184, 56, 0.18);
+      --es-ink: #FCD34D;
+      --uk: #2DD4BF;
+      --uk-soft: rgba(45, 212, 191, 0.18);
+      --uk-ink: #5EEAD4;
+
+      /* School-Holiday Bar Contrast Tokens (Dark >= 4.5:1) */
+      --sch-de-bg: #5B5BD6;
+      --sch-de-ink: #FFFFFF;
+      --sch-fr-bg: #DC2626;
+      --sch-fr-ink: #FFFFFF;
+      --sch-es-bg: #FFB838;
+      --sch-es-ink: #0B0D12;
+      --sch-uk-bg: #2DD4BF;
+      --sch-uk-ink: #0B0D12;
+
+      --mint-bg: #12351F;
+      --mint-bg-grad: linear-gradient(135deg, #102B1A 0%, #12351F 100%);
+      --mint-text: #4ADE80;
+      --mint-ink: #BBF7D0;
+      --mint-border: rgba(74, 222, 128, 0.36);
+      --today-ring: #E6E8EE;
+      --bridge-bg: rgba(21, 24, 33, 0.9);
+      --selected-cell-bg: rgba(123, 123, 242, 0.16);
+      --selected-cell-ring: #A5B4FC;
+      --focus-ring: #A5B4FC;
+
+      --chrome-bg: #11141C;
+      --chrome-border: #232836;
+      --url-bg: #1B202C;
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.25);
+      --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    button {
+      font-family: inherit;
+      background: none;
+      border: none;
+      color: inherit;
+      text-align: inherit;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      background: var(--showcase-bg);
+      color: var(--showcase-ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.4;
+      padding: 44px 28px 96px;
+    }
+
+    .page-wrap {
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* Page Header */
+    .page-header {
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto 40px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1px solid #DCE1E8;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4B5563;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 14px;
+    }
+
+    .brand-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .brand-dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .page-header h1 {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: #111827;
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      font-size: 16px;
+      color: #4B5563;
+      line-height: 1.55;
+    }
+
+    /* Floating Page-Level Theme Toggle */
+    .floating-theme-bar {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 999;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid #D5DCE6;
+      padding: 7px 12px;
+      border-radius: 999px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .floating-theme-btn {
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #111827;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .floating-theme-btn:hover {
+      background: #1F2937;
+    }
+
+    .floating-theme-btn:active {
+      transform: scale(0.97);
+    }
+
+    .floating-theme-btn.is-dark {
+      background: #4ADE80;
+      color: #0B0D12;
+    }
+
+    .floating-theme-btn.is-dark:hover {
+      background: #22C55E;
+    }
+
+    /* Vertical Stack of Browser Windows */
+    .frames-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+      margin-bottom: 72px;
+    }
+
+    .frame-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .frame-caption {
+      width: 100%;
+      max-width: 1440px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+    }
+
+    .frame-caption-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cap-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #111827;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .frame-caption h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #111827;
+    }
+
+    .frame-caption p {
+      font-size: 13.5px;
+      color: #4B5563;
+    }
+
+    .frame-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid #D5DCE6;
+      color: #374151;
+    }
+
+    /* Responsive 1440x900 Browser Viewport Wrapper */
+    .window-stage {
+      width: 100%;
+      max-width: 1440px;
+      position: relative;
+      overflow: visible;
+    }
+
+    .browser-window {
+      width: 1440px;
+      height: 900px;
+      transform-origin: top left;
+      border-radius: 16px;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      box-shadow:
+        0 28px 64px -18px rgba(15, 23, 42, 0.2),
+        0 6px 20px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* macOS Browser Chrome */
+    .browser-chrome {
+      height: 40px;
+      background: var(--chrome-bg);
+      border-bottom: 1px solid var(--chrome-border);
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 180px 1fr 180px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .chrome-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .traffic-lights i {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .tl-red { background: #FF5F56; border: 0.5px solid rgba(0, 0, 0, 0.12); }
+    .tl-yellow { background: #FFBD2E; border: 0.5px solid rgba(0, 0, 0, 0.12); }
+    .tl-green { background: #27C93F; border: 0.5px solid rgba(0, 0, 0, 0.12); }
+
+    .chrome-nav-arrows {
+      display: flex;
+      gap: 6px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .url-bar {
+      margin: 0 auto;
+      width: 360px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--url-bg);
+      border: 1px solid var(--chrome-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .chrome-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* =======================================================
+       ROUND SVG FLAGS & OVERLAPPING STACKS
+       ======================================================= */
+    .flag-svg {
+      display: block;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 0.75px rgba(15, 23, 42, 0.14);
+    }
+
+    .flag-16 { width: 16px; height: 16px; }
+    .flag-15 { width: 15px; height: 15px; }
+    .flag-14 { width: 14px; height: 14px; }
+    .flag-12 { width: 12px; height: 12px; }
+    .flag-11 { width: 11px; height: 11px; }
+    .flag-10 { width: 10px; height: 10px; }
+    .flag-18 { width: 18px; height: 18px; }
+    .flag-20 { width: 20px; height: 20px; }
+    .flag-28 { width: 28px; height: 28px; }
+
+    .flag-stack {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .flag-stack .flag-svg,
+    .flag-stack .flag-more {
+      box-shadow: 0 0 0 1.5px var(--flag-ring), inset 0 0 0 0.6px rgba(15, 23, 42, 0.15);
+    }
+
+    .flag-stack > * + * {
+      margin-left: -4.5px;
+    }
+
+    .flag-stack.compact > * + * {
+      margin-left: -3.5px;
+    }
+
+    .flag-stack.year-flags > * + * {
+      margin-left: -2.5px;
+    }
+
+    .flag-more {
+      height: 15px;
+      min-width: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-size: 9px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 2;
+    }
+
+    .flag-stack.compact .flag-more {
+      height: 12px;
+      min-width: 14px;
+      padding: 0 3px;
+      font-size: 7.5px;
+    }
+
+    .flag-stack.year-flags .flag-more {
+      height: 12px;
+      min-width: 15px;
+      padding: 0 3.5px;
+      font-size: 7.5px;
+    }
+
+    /* =======================================================
+       SHARED DESKTOP APP SHELL
+       ======================================================= */
+    .app-shell {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-app);
+    }
+
+    /* Top App Bar */
+    .app-topbar {
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .tb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .date-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .today-btn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .today-btn:hover {
+      background: var(--bg-hover);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-item {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 5px 16px;
+      border-radius: 7px;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-item:not(.active):hover {
+      color: var(--text-primary);
+      background: var(--bg-hover);
+    }
+
+    .seg-item.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .tb-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .tb-search {
+      width: 204px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .tb-search:hover {
+      border-color: var(--text-muted);
+      background: var(--bg-surface);
+    }
+
+    .tb-search-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .kbd-chip {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .tb-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .tb-icon-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .tb-icon-btn.active {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      border-color: var(--de);
+    }
+
+    .avatar-pill {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #4F46E5 0%, #0D7A6E 100%);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    /* 3-Column Body */
+    .app-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* Left Sidebar (~260px, scrollable for 6+ countries) */
+    .left-sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+    }
+
+    .left-sidebar > * {
+      flex-shrink: 0;
+    }
+
+    .sb-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sb-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .logo-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, 6px);
+      gap: 2.5px;
+      place-content: center;
+    }
+
+    .logo-mark i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .year-pill-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .add-country-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .add-country-btn:hover {
+      opacity: 0.9;
+    }
+
+    .add-country-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* Sidebar Mini Month Calendar */
+    .sb-mini-cal {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 9px 8px;
+    }
+
+    .smc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .smc-arrows {
+      display: flex;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .smc-arrow-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .smc-arrow-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .smc-dow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .smc-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 2px;
+    }
+
+    .smc-d {
+      height: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-radius: 6px;
+      position: relative;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .smc-d.out { color: var(--text-out); }
+    .smc-d.wk { color: var(--text-muted); }
+    .smc-d.lw { background: var(--mint-bg); color: var(--mint-ink); border-radius: 4px; }
+    .smc-d.today { box-shadow: inset 0 0 0 1.5px var(--today-ring); border-radius: 999px; font-weight: 800; }
+    .smc-d.sel { background: var(--sch-de-bg); color: #FFFFFF; border-radius: 6px; font-weight: 700; }
+
+    .sb-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sb-countries {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sb-country-item {
+      width: 100%;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sb-country-item:hover {
+      background: var(--bg-muted);
+      border-color: var(--text-muted);
+    }
+
+    .sb-c-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .sb-c-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .sb-c-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .primary-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--de-soft);
+      color: var(--de-ink);
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+    }
+
+    .sb-c-region {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .sb-c-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .color-chip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .chk-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .sb-layers {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sb-layer-row {
+      width: 100%;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sb-layer-row:hover {
+      background: var(--bg-muted);
+      border-color: var(--text-muted);
+    }
+
+    .sb-layer-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mini-switch {
+      width: 32px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--border);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .mini-switch.on {
+      background: var(--mint-text);
+      justify-content: flex-end;
+    }
+
+    .mini-switch i {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: block;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .theme-dark .mini-switch.on i {
+      background: #0B0D12;
+    }
+
+    .overlap-card {
+      width: 100%;
+      min-height: 44px;
+      margin-top: auto;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overlap-card:hover {
+      background: var(--bg-muted);
+      border-color: var(--text-muted);
+    }
+
+    .overlap-card strong {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .overlap-card span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* =======================================================
+       MAIN MONTH VIEW (FRAMES 1, 4, 5)
+       ======================================================= */
+    .main-calendar-pane {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cal-toolbar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .legend-chip.mint {
+      background: var(--mint-bg);
+      color: var(--mint-ink);
+      border-color: var(--mint-border);
+    }
+
+    .legend-chip.bridge {
+      background: var(--bg-surface);
+      color: var(--mint-text);
+      border: 1px dashed var(--mint-text);
+    }
+
+    .month-grid-card {
+      flex: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+    }
+
+    .desk-dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .desk-dow-row span {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-right: 1px solid var(--border-soft);
+    }
+
+    .desk-dow-row span:last-child {
+      border-right: none;
+    }
+
+    .desk-weeks {
+      flex: 1;
+      display: grid;
+      grid-template-rows: repeat(6, 1fr);
+    }
+
+    .desk-week-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-bottom: 1px solid var(--border-soft);
+      min-height: 0;
+    }
+
+    .desk-week-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Long-Weekend Capsule in Desktop Month Cell */
+    .d-lw-capsule {
+      position: absolute;
+      top: 5px;
+      bottom: 6px;
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      border-radius: 10px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Clear dedicated school-bar lane on weeks containing school bars */
+    .desk-week-row.has-sch .d-lw-capsule {
+      bottom: 28px;
+    }
+
+    .desk-week-row.has-sch-2 .d-lw-capsule {
+      bottom: 48px;
+    }
+
+    .d-lw-capsule.open-left {
+      border-top-left-radius: 2px;
+      border-bottom-left-radius: 2px;
+      border-left: none;
+    }
+
+    .d-lw-capsule.open-right {
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+      border-right: none;
+    }
+
+    .d-col-1-1 { left: 4px; right: calc(6 * 100% / 7 + 4px); }
+    .d-col-4-7 { left: calc(3 * 100% / 7 + 4px); right: 4px; }
+    .d-col-6-7 { left: calc(5 * 100% / 7 + 4px); right: 4px; }
+
+    .d-lw-badge {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      background: var(--mint-text);
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .d-col-1-1 .d-lw-badge {
+      right: 5px;
+      padding: 2px 6px;
+      font-size: 9px;
+    }
+
+    .theme-dark .d-lw-badge {
+      color: #0B0D12;
+    }
+
+    .d-cell {
+      position: relative;
+      z-index: 2;
+      border-right: 1px solid var(--border-soft);
+      padding: 7px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .d-cell:last-child {
+      border-right: none;
+    }
+
+    .d-cell.selected {
+      background: var(--selected-cell-bg);
+      box-shadow: inset 0 0 0 1.5px var(--selected-cell-ring);
+      border-radius: 8px;
+      z-index: 4;
+    }
+
+    .d-cell-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .d-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .d-cell.out .d-num {
+      color: var(--text-out);
+      font-weight: 500;
+    }
+
+    .d-cell.wknd .d-num {
+      color: var(--text-muted);
+    }
+
+    .d-cell.in-lw .d-num {
+      color: var(--mint-ink);
+      font-weight: 800;
+    }
+
+    .d-cell.is-today .d-num {
+      border: 2px solid var(--today-ring);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .today-chip {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    /* Dedicated bottom lane reserved for school bars (7px top, 6px sides, 30px bottom) */
+    .d-bridge-box {
+      position: absolute;
+      inset: 7px 6px 30px;
+      border: 1.5px dashed var(--mint-text);
+      border-radius: 8px;
+      background: var(--bridge-bg);
+      z-index: 3;
+      padding: 5px 7px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .desk-week-row.has-sch-2 .d-bridge-box {
+      inset: 7px 6px 50px;
+    }
+
+    .bridge-pill {
+      align-self: flex-start;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--mint-text);
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .holiday-event-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3.5px 6px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .holiday-event-pill span {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Spanning School Holiday Bars in Month View (Bottom Lane) */
+    .d-sch-bar {
+      position: absolute;
+      bottom: 6px;
+      height: 18px;
+      border-radius: 6px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      gap: 6px;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .d-sch-bar.track-2 {
+      bottom: 26px;
+    }
+
+    .d-sch-bar.de { background: var(--sch-de-bg); color: var(--sch-de-ink); }
+    .d-sch-bar.fr { background: var(--sch-fr-bg); color: var(--sch-fr-ink); }
+    .d-sch-bar.es { background: var(--sch-es-bg); color: var(--sch-es-ink); }
+    .d-sch-bar.uk { background: var(--sch-uk-bg); color: var(--sch-uk-ink); }
+
+    .d-sch-bar.fr-asc { left: calc(3 * 100% / 7 + 6px); right: 6px; background: var(--sch-fr-bg); color: var(--sch-fr-ink); }
+    .d-sch-bar.de-pf1 { left: calc(1 * 100% / 7 + 6px); right: 6px; background: var(--sch-de-bg); color: var(--sch-de-ink); border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+    .d-sch-bar.de-pf2 { left: 6px; right: calc(1 * 100% / 7 + 6px); background: var(--sch-de-bg); color: var(--sch-de-ink); border-top-left-radius: 2px; border-bottom-left-radius: 2px; }
+    .d-sch-bar.uk-half { left: 6px; right: calc(6 * 100% / 7 + 6px); background: var(--sch-uk-bg); color: var(--sch-uk-ink); }
+
+    /* =======================================================
+       RIGHT PANEL (~320px)
+       ======================================================= */
+    .right-panel {
+      width: 320px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .rp-eyebrow {
+      align-self: flex-start;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mint-ink);
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .rp-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .rp-sub {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .rp-sec-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .obs-list {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .obs-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .obs-chip.de { background: var(--de-soft); color: var(--de-ink); }
+    .obs-chip.fr { background: var(--fr-soft); color: var(--fr-ink); }
+
+    .lw-opp-card {
+      background: var(--mint-bg-grad);
+      border: 1px solid var(--mint-border);
+      border-radius: 14px;
+      padding: 11px 12px;
+    }
+
+    .lw-opp-head {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--mint-text);
+      margin-bottom: 3px;
+    }
+
+    .lw-opp-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--mint-ink);
+      margin-bottom: 8px;
+    }
+
+    .mini-strip-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .ms-day {
+      background: var(--bg-surface);
+      border: 1px solid var(--mint-border);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .ms-day.bridge {
+      border: 1.5px dashed var(--mint-text);
+    }
+
+    .ms-d { font-size: 10px; font-weight: 700; color: var(--text-primary); }
+    .ms-t { font-size: 9px; font-weight: 700; color: var(--mint-text); margin-top: 1px; }
+
+    .sch-status-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sch-status-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+
+    .sch-status-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sch-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .sch-pill.off { background: var(--fr-soft); color: var(--fr-ink); }
+    .sch-pill.soon { background: var(--de-soft); color: var(--de-ink); }
+    .sch-pill.in { background: var(--bg-muted); color: var(--text-secondary); }
+
+    .upcoming-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .up-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .up-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .up-date {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      width: 48px;
+      flex-shrink: 0;
+    }
+
+    .up-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rp-actions {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn-primary {
+      height: 38px;
+      border-radius: 10px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-secondary {
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    /* =======================================================
+       YEAR VIEW (FRAME 2)
+       ======================================================= */
+    .year-main {
+      flex: 1;
+      min-width: 0;
+      padding: 12px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    .year-top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .year-hint-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .year-grid-4x3 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 11px;
+      min-height: 0;
+    }
+
+    .ym-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 10px 7px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .ym-card:hover {
+      border-color: var(--de);
+    }
+
+    .ym-card.active-month {
+      border-color: var(--de);
+      box-shadow: 0 0 0 1px var(--de), var(--shadow-card);
+    }
+
+    .ym-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .ym-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .ym-card.active-month .ym-title {
+      color: var(--de);
+    }
+
+    .theme-dark .ym-card.active-month .ym-title {
+      color: var(--de-ink);
+    }
+
+    .ym-cnt {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--mint-ink);
+      background: var(--mint-bg);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .ym-dow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .ym-days {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      row-gap: 2px;
+    }
+
+    .yd {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 1px 0 6px;
+      position: relative;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      border-radius: 4px;
+    }
+
+    .yd-num {
+      line-height: 1.05;
+    }
+
+    .yd.wk { color: var(--text-muted); }
+    .yd.lw-s, .yd.lw-m, .yd.lw-e, .yd.lw-1 {
+      background: var(--mint-bg);
+      color: var(--mint-ink);
+      font-weight: 700;
+    }
+    .yd.lw-s { border-radius: 5px 0 0 5px; }
+    .yd.lw-e { border-radius: 0 5px 5px 0; }
+    .yd.lw-m { border-radius: 0; }
+    .yd.lw-1 { border-radius: 5px; }
+
+    .yd.br {
+      outline: 1.5px dashed var(--mint-text);
+      outline-offset: -1.5px;
+      border-radius: 5px;
+    }
+
+    .yd.today .yd-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      font-size: 8.5px;
+      border-radius: 999px;
+      border: 1.5px solid var(--today-ring);
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .yd.hovered {
+      box-shadow: inset 0 0 0 1.5px var(--de);
+      border-radius: 5px;
+    }
+
+    .yd-flags {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      height: 12px;
+    }
+
+    .yd-sch {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      opacity: 0.9;
+    }
+
+    .yd-sch2 {
+      position: absolute;
+      bottom: 2.5px;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      opacity: 0.85;
+    }
+
+    /* Year Hover Tooltip Example (positioned at May 17 in Col 1, Row 2) */
+    .year-tooltip {
+      position: absolute;
+      left: 44px;
+      top: 448px;
+      z-index: 30;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      box-shadow: var(--shadow-float);
+      width: 222px;
+      pointer-events: none;
+    }
+
+    .yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .yt-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .yt-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--mint-text);
+    }
+
+    .yt-cursor {
+      position: absolute;
+      top: -12px;
+      left: 18px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+    }
+
+    /* =======================================================
+       BREAKS VIEW (FRAME 3)
+       ======================================================= */
+    .breaks-main {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .breaks-banner {
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--mint-bg-grad);
+      border: 1px solid var(--mint-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .breaks-banner h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--mint-ink);
+      letter-spacing: -0.02em;
+    }
+
+    .breaks-banner p {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mint-text);
+      margin-top: 2px;
+    }
+
+    .breaks-count-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .breaks-big-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--mint-text);
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-dark .breaks-big-num {
+      color: #0B0D12;
+    }
+
+    .breaks-filters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .f-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .f-pill:not(.active):hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .f-pill.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .breaks-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      align-content: start;
+    }
+
+    .b-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.15s ease;
+    }
+
+    .b-card:hover {
+      border-color: var(--text-muted);
+    }
+
+    .b-card.highlight {
+      border-color: var(--mint-border);
+    }
+
+    .b-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .b-dates {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .b-title {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-top: 1px;
+    }
+
+    .b-len-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mint-ink);
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .b-mid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Contiguous Chronological Day Strip */
+    .day-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .ds-box {
+      min-width: 31px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 9.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5px;
+      white-space: nowrap;
+    }
+
+    .ds-box.off {
+      background: var(--mint-bg);
+      color: var(--mint-ink);
+      border: 1px solid var(--mint-border);
+    }
+
+    .ds-box.bridge {
+      background: var(--bg-surface);
+      color: var(--mint-text);
+      border: 1.5px dashed var(--mint-text);
+    }
+
+    .b-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .b-country-codes {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .add-cal-mini {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .add-cal-mini:hover {
+      background: var(--bg-hover);
+      border-color: var(--text-muted);
+    }
+
+    /* Breaks Right Panel Chart */
+    .chart-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+    }
+
+    .chart-bars {
+      height: 150px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+      align-items: end;
+      padding-top: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .cb-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+
+    .cb-val {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cb-bar {
+      width: 100%;
+      border-radius: 5px 5px 2px 2px;
+      background: var(--mint-text);
+      opacity: 0.78;
+    }
+
+    .cb-bar.peak {
+      opacity: 1;
+      box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25);
+    }
+
+    .cb-labels {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 5px;
+      text-align: center;
+      margin-top: 5px;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+
+    .kpi-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    /* =======================================================
+       SETTINGS MODAL (FRAME 5)
+       ======================================================= */
+    .modal-scrim {
+      position: absolute;
+      inset: 40px 0 0 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-modal {
+      width: 780px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 28px 64px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: visible;
+    }
+
+    .sm-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sm-header h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .sm-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .sm-close:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .sm-tabs {
+      padding: 0 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 22px;
+      background: var(--bg-subtle);
+    }
+
+    .sm-tab {
+      padding: 11px 2px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease;
+    }
+
+    .sm-tab:not(.active):hover {
+      color: var(--text-primary);
+    }
+
+    .sm-tab.active {
+      color: var(--de-ink);
+      font-weight: 700;
+      border-bottom-color: var(--de);
+    }
+
+    .theme-dark .sm-tab.active {
+      color: var(--de-ink);
+      border-bottom-color: var(--de-ink);
+    }
+
+    .sm-body {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+    }
+
+    .sm-field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .sm-field-hint {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .theme-cards-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .theme-preview-card {
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .theme-preview-card:not(.selected):hover {
+      border-color: var(--text-muted);
+      background: var(--bg-muted);
+    }
+
+    .theme-preview-card.selected {
+      border-color: var(--de);
+      background: var(--de-soft);
+    }
+
+    .tpc-screen {
+      height: 68px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      padding: 7px;
+      display: flex;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .tpc-screen.light { background: #F8FAFC; }
+    .tpc-screen.dark { background: #0B0D12; border-color: #252A38; }
+    .tpc-screen.sys { background: linear-gradient(90deg, #F8FAFC 50%, #0B0D12 50%); }
+
+    .tpc-sb {
+      width: 24%;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.25);
+    }
+
+    .tpc-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tpc-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.35);
+      width: 65%;
+    }
+
+    .tpc-mint {
+      height: 14px;
+      border-radius: 4px;
+      background: #DCFCE7;
+      border: 1px solid #22C55E;
+      width: 85%;
+    }
+
+    .tpc-screen.dark .tpc-mint {
+      background: #12351F;
+      border-color: rgba(74, 222, 128, 0.4);
+    }
+
+    .tpc-foot {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tpc-radio {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface);
+    }
+
+    .theme-preview-card.selected .tpc-radio {
+      border-color: var(--de);
+      background: var(--de);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .sm-split-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .lang-dropdown-wrap {
+      position: relative;
+    }
+
+    .lang-select-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--de);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .lang-menu-open {
+      position: absolute;
+      top: 44px;
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      box-shadow: var(--shadow-float);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lang-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: background 0.12s ease;
+    }
+
+    .lang-option:not(.active):hover {
+      background: var(--bg-muted);
+    }
+
+    .lang-option.active {
+      background: var(--de-soft);
+      color: var(--de-ink);
+      font-weight: 700;
+    }
+
+    .sm-prefs-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sm-pref-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .sm-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 0 0 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sm-footer-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .sm-footer-btns {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* =======================================================
+       DESIGN SYSTEM SECTION
+       ======================================================= */
+    .ds-section {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 24px;
+      padding: 36px 40px;
+      box-shadow: 0 10px 32px rgba(15, 23, 42, 0.05);
+    }
+
+    .ds-header {
+      margin-bottom: 28px;
+      border-bottom: 1px solid #E5E7EB;
+      padding-bottom: 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .ds-header h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .ds-header p {
+      font-size: 14px;
+      color: #4B5563;
+    }
+
+    .ds-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr 1fr 1fr;
+      gap: 28px;
+    }
+
+    @media (max-width: 1180px) {
+      .ds-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .ds-grid { grid-template-columns: 1fr; }
+    }
+
+    .ds-col-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5B6474;
+      margin-bottom: 12px;
+    }
+
+    .flags-gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .flag-tile {
+      background: #F8FAFC;
+      border: 1px solid #E5E7EB;
+      border-radius: 12px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .flag-tile strong {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .flag-tile span {
+      font-size: 10px;
+      color: #5B6474;
+    }
+
+    .swatch-group-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4B5563;
+      margin: 12px 0 8px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .swatch-card {
+      border: 1px solid #E5E7EB;
+      border-radius: 11px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #F8FAFC;
+    }
+
+    .swatch-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .swatch-name { font-size: 11px; font-weight: 700; color: #111827; }
+    .swatch-hex { font-size: 10px; font-weight: 600; color: #5B6474; font-family: ui-monospace, SFMono-Regular, monospace; }
+
+    .type-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .type-row {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E5E7EB;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .type-meta {
+      font-size: 10.5px;
+      color: #5B6474;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E5E7EB;
+    }
+
+    .legend-preview {
+      width: 72px;
+      height: 44px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .legend-item h4 { font-size: 12.5px; font-weight: 700; color: #111827; }
+    .legend-item p { font-size: 11px; color: #4B5563; margin-top: 1px; }
+
+    /* Respect user reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================
+       INLINE SVG FLAG SYMBOLS (Circular clipPath, reused via <use>)
+       ======================================================= -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+    <defs>
+      <clipPath id="flag-circle-clip">
+        <circle cx="12" cy="12" r="12" />
+      </clipPath>
+
+      <!-- Germany: Black / Red / Gold horizontal -->
+      <symbol id="flag-de" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="24" height="8" y="0" fill="#111111" />
+          <rect width="24" height="8" y="8" fill="#DD0000" />
+          <rect width="24" height="8" y="16" fill="#FFCE00" />
+        </g>
+      </symbol>
+
+      <!-- France: Blue / White / Red vertical -->
+      <symbol id="flag-fr" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="8" height="24" x="0" fill="#0055A4" />
+          <rect width="8" height="24" x="8" fill="#FFFFFF" />
+          <rect width="8" height="24" x="16" fill="#EF4135" />
+        </g>
+      </symbol>
+
+      <!-- Spain: Red 25% / Yellow 50% / Red 25% horizontal -->
+      <symbol id="flag-es" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="24" height="6" y="0" fill="#AA151B" />
+          <rect width="24" height="12" y="6" fill="#F1BF00" />
+          <rect width="24" height="6" y="18" fill="#AA151B" />
+        </g>
+      </symbol>
+
+      <!-- United Kingdom: Simplified Union Jack -->
+      <symbol id="flag-gb" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="24" height="24" fill="#012169" />
+          <path d="M0 0 L24 24 M24 0 L0 24" stroke="#FFFFFF" stroke-width="4.6" />
+          <path d="M0 0 L24 24 M24 0 L0 24" stroke="#C8102E" stroke-width="2.2" />
+          <path d="M12 0 V24 M0 12 H24" stroke="#FFFFFF" stroke-width="6.8" />
+          <path d="M12 0 V24 M0 12 H24" stroke="#C8102E" stroke-width="4" />
+        </g>
+      </symbol>
+
+      <!-- Italy: Green / White / Red vertical -->
+      <symbol id="flag-it" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="8" height="24" x="0" fill="#009246" />
+          <rect width="8" height="24" x="8" fill="#FFFFFF" />
+          <rect width="8" height="24" x="16" fill="#CE2B37" />
+        </g>
+      </symbol>
+
+      <!-- Netherlands: Red / White / Blue horizontal -->
+      <symbol id="flag-nl" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="24" height="8" y="0" fill="#AE1C28" />
+          <rect width="24" height="8" y="8" fill="#FFFFFF" />
+          <rect width="24" height="8" y="16" fill="#21468B" />
+        </g>
+      </symbol>
+
+      <!-- Switzerland: Red field + White cross -->
+      <symbol id="flag-ch" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="24" height="24" fill="#D52B1E" />
+          <rect x="9.5" y="5" width="5" height="14" fill="#FFFFFF" />
+          <rect x="5" y="9.5" width="14" height="5" fill="#FFFFFF" />
+        </g>
+      </symbol>
+
+      <!-- Ukraine: Blue / Yellow horizontal -->
+      <symbol id="flag-ua" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="24" height="12" y="0" fill="#005BBB" />
+          <rect width="24" height="12" y="12" fill="#FFD500" />
+        </g>
+      </symbol>
+
+      <!-- Poland: White / Red horizontal -->
+      <symbol id="flag-pl" viewBox="0 0 24 24">
+        <g clip-path="url(#flag-circle-clip)">
+          <rect width="24" height="12" y="0" fill="#FFFFFF" />
+          <rect width="24" height="12" y="12" fill="#DC143C" />
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Floating Page-Level Theme Toggle for Frames 1-3 -->
+  <div class="floating-theme-bar">
+    <span>Frames 1–3 Preview:</span>
+    <button type="button" class="floating-theme-btn" id="pageThemeToggle" aria-pressed="false">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span id="pageThemeLabel">Switch to Dark</span>
+    </button>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+      <div class="brand-eyebrow">
+        <span class="brand-dots" aria-hidden="true">
+          <i style="background: var(--de)"></i>
+          <i style="background: var(--fr)"></i>
+          <i style="background: var(--es)"></i>
+          <i style="background: var(--uk)"></i>
+        </span>
+        Desktop Web App Concept v2 · 1440×900 · 2027 Calendar Dataset · WCAG 2.2 AA
+      </div>
+      <h1>Breakaway — Desktop v2</h1>
+      <p>Accessible contrast tokens, collision-free multi-track school bars, legible 12px Year flags, contiguous chronological break strips, scrollable multi-country sidebar, and semantic HTML across Germany (Bavaria), France (Zone C), Spain (Madrid), and United Kingdom (England).</p>
+    </header>
+
+    <!-- 5 DESKTOP BROWSER FRAMES -->
+    <main class="frames-stack">
+
+      <!-- =====================================================
+           FRAME 1: Month View (May 2027) — Light Theme
+           ===================================================== -->
+      <section class="frame-unit">
+        <div class="frame-caption">
+          <div class="frame-caption-left">
+            <span class="cap-num">1</span>
+            <div>
+              <h2>Month View (May 2027) — 3-Column Workspace</h2>
+              <p>Dedicated bottom school-bar lane clearing +1 bridge pills, Primary country badge, scrollable 6+ country sidebar, and WCAG AA contrast tokens.</p>
+            </div>
+          </div>
+          <span class="frame-badge">1440×900 · Toggleable Light / Dark</span>
+        </div>
+
+        <div class="window-stage">
+          <div class="browser-window switchable-frame">
+            <!-- macOS Browser Chrome -->
+            <div class="browser-chrome">
+              <div class="chrome-left">
+                <div class="traffic-lights"><i class="tl-red"></i><i class="tl-yellow"></i><i class="tl-green"></i></div>
+                <div class="chrome-nav-arrows" aria-hidden="true"><span>‹</span><span>›</span></div>
+              </div>
+              <div class="url-bar">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span>breakaway.app</span>
+              </div>
+              <div class="chrome-right"><span>2027 · May</span></div>
+            </div>
+
+            <!-- App Shell -->
+            <div class="app-shell">
+              <!-- Top Bar -->
+              <header class="app-topbar">
+                <div class="tb-left">
+                  <div class="date-switcher">
+                    <button type="button" class="nav-btn" aria-label="Previous month">‹</button>
+                    <span>May 2027</span>
+                    <button type="button" class="nav-btn" aria-label="Next month">›</button>
+                  </div>
+                  <button type="button" class="today-btn">Today</button>
+                </div>
+
+                <nav class="segmented" aria-label="Calendar view">
+                  <button type="button" class="seg-item">Year</button>
+                  <button type="button" class="seg-item active" aria-current="page">Month</button>
+                  <button type="button" class="seg-item">Breaks</button>
+                </nav>
+
+                <div class="tb-right">
+                  <div class="tb-search" role="search">
+                    <span class="tb-search-left">
+                      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
+                      <span>Search holidays…</span>
+                    </span>
+                    <span class="kbd-chip">⌘K</span>
+                  </div>
+                  <button type="button" class="tb-icon-btn" title="Theme" aria-label="Toggle color theme">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                  </button>
+                  <button type="button" class="tb-icon-btn" title="Settings" aria-label="Open settings">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                  <div class="avatar-pill" aria-label="User profile VM">VM</div>
+                </div>
+              </header>
+
+              <!-- 3-Column Body -->
+              <div class="app-body">
+                <!-- Left Sidebar (~260px) -->
+                <aside class="left-sidebar" aria-label="Countries and layers">
+                  <div class="sb-brand-row">
+                    <div class="sb-logo">
+                      <span class="logo-mark" aria-hidden="true">
+                        <i style="background: var(--de)"></i>
+                        <i style="background: var(--fr)"></i>
+                        <i style="background: var(--es)"></i>
+                        <i style="background: var(--uk)"></i>
+                      </span>
+                      <span>Breakaway</span>
+                    </div>
+                    <span class="year-pill-tag">2027</span>
+                  </div>
+
+                  <button type="button" class="add-country-btn">+ Add country</button>
+
+                  <!-- Mini Month Calendar -->
+                  <div class="sb-mini-cal">
+                    <div class="smc-head">
+                      <span>May 2027</span>
+                      <span class="smc-arrows">
+                        <button type="button" class="smc-arrow-btn" aria-label="Previous mini month">‹</button>
+                        <button type="button" class="smc-arrow-btn" aria-label="Next mini month">›</button>
+                      </span>
+                    </div>
+                    <div class="smc-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                    <div class="smc-days">
+                      <span class="smc-d out">26</span><span class="smc-d out">27</span><span class="smc-d out">28</span><span class="smc-d out">29</span><span class="smc-d out">30</span><span class="smc-d wk lw">1</span><span class="smc-d wk lw">2</span>
+                      <span class="smc-d lw">3</span><span class="smc-d today">4</span><span class="smc-d">5</span><span class="smc-d sel">6</span><span class="smc-d lw">7</span><span class="smc-d wk lw">8</span><span class="smc-d wk lw">9</span>
+                      <span class="smc-d">10</span><span class="smc-d">11</span><span class="smc-d">12</span><span class="smc-d">13</span><span class="smc-d">14</span><span class="smc-d wk lw">15</span><span class="smc-d wk lw">16</span>
+                      <span class="smc-d lw">17</span><span class="smc-d">18</span><span class="smc-d">19</span><span class="smc-d">20</span><span class="smc-d">21</span><span class="smc-d wk">22</span><span class="smc-d wk">23</span>
+                      <span class="smc-d">24</span><span class="smc-d">25</span><span class="smc-d">26</span><span class="smc-d lw">27</span><span class="smc-d lw">28</span><span class="smc-d wk lw">29</span><span class="smc-d wk lw">30</span>
+                      <span class="smc-d lw">31</span><span class="smc-d out">1</span><span class="smc-d out">2</span><span class="smc-d out">3</span><span class="smc-d out">4</span><span class="smc-d out">5</span><span class="smc-d out">6</span>
+                    </div>
+                  </div>
+
+                  <!-- My Countries -->
+                  <div>
+                    <div class="sb-section-label"><span>My countries</span><span>4 active</span></div>
+                    <div class="sb-countries">
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left">
+                          <svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-de"/></svg>
+                          <div>
+                            <div class="sb-c-title-row">
+                              <span class="sb-c-name">Germany</span>
+                              <span class="primary-badge">Primary</span>
+                            </div>
+                            <div class="sb-c-region">Bavaria ▾</div>
+                          </div>
+                        </div>
+                        <div class="sb-c-right">
+                          <i class="color-chip" style="background: var(--de)" aria-hidden="true"></i>
+                          <span class="chk-box" aria-hidden="true">✓</span>
+                        </div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left">
+                          <svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-fr"/></svg>
+                          <div>
+                            <div class="sb-c-name">France</div>
+                            <div class="sb-c-region">Zone C ▾</div>
+                          </div>
+                        </div>
+                        <div class="sb-c-right">
+                          <i class="color-chip" style="background: var(--fr)" aria-hidden="true"></i>
+                          <span class="chk-box" aria-hidden="true">✓</span>
+                        </div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left">
+                          <svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-es"/></svg>
+                          <div>
+                            <div class="sb-c-name">Spain</div>
+                            <div class="sb-c-region">Madrid ▾</div>
+                          </div>
+                        </div>
+                        <div class="sb-c-right">
+                          <i class="color-chip" style="background: var(--es)" aria-hidden="true"></i>
+                          <span class="chk-box" aria-hidden="true">✓</span>
+                        </div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left">
+                          <svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-gb"/></svg>
+                          <div>
+                            <div class="sb-c-name">United Kingdom</div>
+                            <div class="sb-c-region">England ▾</div>
+                          </div>
+                        </div>
+                        <div class="sb-c-right">
+                          <i class="color-chip" style="background: var(--uk)" aria-hidden="true"></i>
+                          <span class="chk-box" aria-hidden="true">✓</span>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Layers -->
+                  <div>
+                    <div class="sb-section-label"><span>Layers</span></div>
+                    <div class="sb-layers">
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true">
+                        <span class="sb-layer-left">
+                          <span class="flag-stack compact" aria-hidden="true"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span>
+                          <span>Public holidays</span>
+                        </span>
+                        <span class="mini-switch on" aria-hidden="true"><i></i></span>
+                      </button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true">
+                        <span class="sb-layer-left">
+                          <span style="width:14px;height:4px;border-radius:99px;background:var(--sch-de-bg);display:inline-block" aria-hidden="true"></span>
+                          <span>School holidays</span>
+                        </span>
+                        <span class="mini-switch on" aria-hidden="true"><i></i></span>
+                      </button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true">
+                        <span class="sb-layer-left">
+                          <span style="width:14px;height:10px;border-radius:4px;background:var(--mint-bg);border:1px solid var(--mint-border);display:inline-block" aria-hidden="true"></span>
+                          <span>Long weekends</span>
+                        </span>
+                        <span class="mini-switch on" aria-hidden="true"><i></i></span>
+                      </button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true">
+                        <span class="sb-layer-left">
+                          <span style="width:13px;height:12px;border-radius:4px;border:1.5px dashed var(--mint-text);display:inline-block" aria-hidden="true"></span>
+                          <span>Bridge-day suggestions</span>
+                        </span>
+                        <span class="mini-switch on" aria-hidden="true"><i></i></span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Overlap Mode -->
+                  <button type="button" class="overlap-card" role="switch" aria-checked="false">
+                    <div>
+                      <strong>Overlap mode</strong>
+                      <span>Highlight shared days off</span>
+                    </div>
+                    <span class="mini-switch" aria-hidden="true"><i></i></span>
+                  </button>
+                </aside>
+
+                <!-- Main Calendar Grid -->
+                <section class="main-calendar-pane" aria-label="May 2027 month view">
+                  <div class="cal-toolbar-meta">
+                    <div class="legend-row">
+                      <span class="legend-chip">
+                        <span class="flag-stack compact" aria-hidden="true"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg><svg class="flag-svg flag-12"><use href="#flag-es"/></svg></span>
+                        Public holiday
+                      </span>
+                      <span class="legend-chip">
+                        <span style="width:14px;height:4px;border-radius:99px;background:var(--sch-de-bg);display:inline-block" aria-hidden="true"></span>
+                        School break bar
+                      </span>
+                      <span class="legend-chip mint">Long weekend</span>
+                      <span class="legend-chip bridge">+1 bridge day</span>
+                    </div>
+                    <span style="font-size:11.5px;font-weight:600;color:var(--text-muted)">8 events in May 2027</span>
+                  </div>
+
+                  <div class="month-grid-card" role="grid" aria-label="May 2027 calendar">
+                    <div class="desk-dow-row" role="row">
+                      <span role="columnheader">MON</span><span role="columnheader">TUE</span><span role="columnheader">WED</span><span role="columnheader">THU</span><span role="columnheader">FRI</span><span role="columnheader">SAT</span><span role="columnheader">SUN</span>
+                    </div>
+
+                    <div class="desk-weeks">
+                      <!-- Week 1: Apr 26 - May 2 -->
+                      <div class="desk-week-row" role="row">
+                        <div class="d-lw-capsule d-col-6-7 open-right" aria-hidden="true"></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">26</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">27</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">28</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">29</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">30</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell">
+                          <div class="d-cell-head"><span class="d-num">1</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg><svg class="flag-svg flag-15"><use href="#flag-es"/></svg></span>
+                            <span>Labour Day</span>
+                          </div>
+                        </div>
+                        <div class="d-cell wknd in-lw" role="gridcell">
+                          <div class="d-cell-head"><span class="d-num">2</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-es"/></svg></span>
+                            <span>Madrid Day</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Week 2: May 3 - May 9 -->
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-1-1 open-left" aria-hidden="true"><span class="d-lw-badge">3 days</span></div>
+                        <div class="d-lw-capsule d-col-4-7" aria-hidden="true"><span class="d-lw-badge">4 days</span></div>
+                        <div class="d-cell in-lw" role="gridcell">
+                          <div class="d-cell-head"><span class="d-num">3</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-gb"/></svg></span>
+                            <span>Early May Bank Hol.</span>
+                          </div>
+                        </div>
+                        <div class="d-cell is-today" role="gridcell">
+                          <div class="d-cell-head">
+                            <span class="d-num">4</span>
+                            <span class="today-chip">Today</span>
+                          </div>
+                        </div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">5</span></div></div>
+                        <div class="d-cell in-lw selected" role="gridcell" aria-selected="true">
+                          <div class="d-cell-head"><span class="d-num">6</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg></span>
+                            <span>Ascension Day</span>
+                          </div>
+                        </div>
+                        <div class="d-cell in-lw" role="gridcell">
+                          <div class="d-bridge-box">
+                            <div class="d-cell-head"><span class="d-num">7</span></div>
+                            <span class="bridge-pill">+1 bridge</span>
+                          </div>
+                        </div>
+                        <div class="d-cell wknd in-lw" role="gridcell">
+                          <div class="d-cell-head"><span class="d-num">8</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg></span>
+                            <span>VE Day (1945)</span>
+                          </div>
+                        </div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">9</span></div></div>
+                        <div class="d-sch-bar fr-asc">
+                          <svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-fr"/></svg>
+                          <span>Pont de l'Ascension · FR (Zone C)</span>
+                        </div>
+                      </div>
+
+                      <!-- Week 3: May 10 - May 16 -->
+                      <div class="desk-week-row" role="row">
+                        <div class="d-lw-capsule d-col-6-7 open-right" aria-hidden="true"></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">10</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">11</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">12</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">13</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">14</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">15</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">16</span></div></div>
+                      </div>
+
+                      <!-- Week 4: May 17 - May 23 -->
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-1-1 open-left" aria-hidden="true"><span class="d-lw-badge">3 days</span></div>
+                        <div class="d-cell in-lw" role="gridcell">
+                          <div class="d-cell-head"><span class="d-num">17</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg></span>
+                            <span>Whit Monday</span>
+                          </div>
+                        </div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">18</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">19</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">20</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">21</span></div></div>
+                        <div class="d-cell wknd" role="gridcell"><div class="d-cell-head"><span class="d-num">22</span></div></div>
+                        <div class="d-cell wknd" role="gridcell"><div class="d-cell-head"><span class="d-num">23</span></div></div>
+                        <div class="d-sch-bar de-pf1">
+                          <svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-de"/></svg>
+                          <span>Pfingstferien · DE (Bavaria)</span>
+                        </div>
+                      </div>
+
+                      <!-- Week 5: May 24 - May 30 -->
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-4-7" aria-hidden="true"><span class="d-lw-badge">4 days</span></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">24</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">25</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">26</span></div></div>
+                        <div class="d-cell in-lw" role="gridcell">
+                          <div class="d-cell-head"><span class="d-num">27</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg></span>
+                            <span>Corpus Christi</span>
+                          </div>
+                        </div>
+                        <div class="d-cell in-lw" role="gridcell">
+                          <div class="d-bridge-box">
+                            <div class="d-cell-head"><span class="d-num">28</span></div>
+                            <span class="bridge-pill">+1 bridge</span>
+                          </div>
+                        </div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">29</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">30</span></div></div>
+                        <div class="d-sch-bar de-pf2">
+                          <svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-de"/></svg>
+                          <span>Pfingstferien · DE (cont.)</span>
+                        </div>
+                      </div>
+
+                      <!-- Week 6: May 31 - Jun 6 -->
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-1-1 open-left" aria-hidden="true"><span class="d-lw-badge">3 days</span></div>
+                        <div class="d-cell in-lw" role="gridcell">
+                          <div class="d-cell-head"><span class="d-num">31</span></div>
+                          <div class="holiday-event-pill">
+                            <span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-gb"/></svg></span>
+                            <span>Spring Bank Hol.</span>
+                          </div>
+                        </div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">1</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">2</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">3</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">4</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">5</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">6</span></div></div>
+                        <div class="d-sch-bar uk-half">
+                          <svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-gb"/></svg>
+                          <span>Half Term · UK</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- Right Detail Panel (~320px) -->
+                <aside class="right-panel" aria-label="Selected holiday details">
+                  <span class="rp-eyebrow">Public Holiday · Long Weekend</span>
+                  <div>
+                    <div class="rp-title">Ascension Day</div>
+                    <div class="rp-sub">Thu 6 May 2027 · Christi Himmelfahrt / Ascension</div>
+                  </div>
+
+                  <div>
+                    <div class="rp-sec-label">Observing Countries (2 of 4)</div>
+                    <div class="obs-list">
+                      <span class="obs-chip de"><svg class="flag-svg flag-15" aria-hidden="true"><use href="#flag-de"/></svg>DE · Bavaria</span>
+                      <span class="obs-chip fr"><svg class="flag-svg flag-15" aria-hidden="true"><use href="#flag-fr"/></svg>FR · Zone C</span>
+                    </div>
+                  </div>
+
+                  <div class="lw-opp-card">
+                    <div class="lw-opp-head">Long-Weekend Opportunity</div>
+                    <div class="lw-opp-title">Take Fri 7 May off → 4 days</div>
+                    <div class="mini-strip-4">
+                      <div class="ms-day"><div class="ms-d">Thu 6</div><div class="ms-t">Public</div></div>
+                      <div class="ms-day bridge"><div class="ms-d">Fri 7</div><div class="ms-t">+1 Bridge</div></div>
+                      <div class="ms-day"><div class="ms-d">Sat 8</div><div class="ms-t">Wknd · FR</div></div>
+                      <div class="ms-day"><div class="ms-d">Sun 9</div><div class="ms-t">Weekend</div></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="rp-sec-label">School Holiday Status</div>
+                    <div class="sch-status-stack">
+                      <div class="sch-status-item">
+                        <span class="sch-status-left"><svg class="flag-svg flag-14" aria-hidden="true"><use href="#flag-fr"/></svg>France · Zone C</span>
+                        <span class="sch-pill off">Pont (May 6–9)</span>
+                      </div>
+                      <div class="sch-status-item">
+                        <span class="sch-status-left"><svg class="flag-svg flag-14" aria-hidden="true"><use href="#flag-de"/></svg>Germany · Bavaria</span>
+                        <span class="sch-pill soon">Starts May 18</span>
+                      </div>
+                      <div class="sch-status-item">
+                        <span class="sch-status-left"><svg class="flag-svg flag-14" aria-hidden="true"><use href="#flag-es"/></svg><svg class="flag-svg flag-14" style="margin-left:-4px" aria-hidden="true"><use href="#flag-gb"/></svg>ES &amp; UK</span>
+                        <span class="sch-pill in">In session</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
+                    <div class="rp-sec-label"><span>Upcoming in May 2027</span><span>8 items</span></div>
+                    <div class="upcoming-list">
+                      <div class="up-row">
+                        <div class="up-left">
+                          <span class="up-date">May 1–3</span>
+                          <span class="up-name">Labour Day &amp; Bank Hol.</span>
+                        </div>
+                        <span class="flag-stack compact"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg><svg class="flag-svg flag-12"><use href="#flag-es"/></svg><span class="flag-more">+1</span></span>
+                      </div>
+                      <div class="up-row">
+                        <div class="up-left">
+                          <span class="up-date">May 6–9</span>
+                          <span class="up-name">Ascension Bridge (4d)</span>
+                        </div>
+                        <span class="flag-stack compact"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span>
+                      </div>
+                      <div class="up-row">
+                        <div class="up-left">
+                          <span class="up-date">May 17</span>
+                          <span class="up-name">Whit Monday</span>
+                        </div>
+                        <span class="flag-stack compact"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span>
+                      </div>
+                      <div class="up-row">
+                        <div class="up-left">
+                          <span class="up-date">May 18–29</span>
+                          <span class="up-name">Pfingstferien Break</span>
+                        </div>
+                        <svg class="flag-svg flag-12"><use href="#flag-de"/></svg>
+                      </div>
+                      <div class="up-row">
+                        <div class="up-left">
+                          <span class="up-date">May 27–30</span>
+                          <span class="up-name">Corpus Christi (+1 bridge)</span>
+                        </div>
+                        <svg class="flag-svg flag-12"><use href="#flag-de"/></svg>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="rp-actions">
+                    <button type="button" class="btn-primary">Add to calendar</button>
+                    <button type="button" class="btn-secondary">Share</button>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           FRAME 2: Year View (2027)
+           ===================================================== -->
+      <section class="frame-unit">
+        <div class="frame-caption">
+          <div class="frame-caption-left">
+            <span class="cap-num">2</span>
+            <div>
+              <h2>Year Overview (2027) — 12-Month Grid</h2>
+              <p>4×3 calendar matrix with legible 12px circular flags (max 2 + +N overflow), clean separation above school bars, accurate event badges, and hover tooltip.</p>
+            </div>
+          </div>
+          <span class="frame-badge">1440×900 · Year View</span>
+        </div>
+
+        <div class="window-stage">
+          <div class="browser-window switchable-frame">
+            <div class="browser-chrome">
+              <div class="chrome-left">
+                <div class="traffic-lights"><i class="tl-red"></i><i class="tl-yellow"></i><i class="tl-green"></i></div>
+                <div class="chrome-nav-arrows" aria-hidden="true"><span>‹</span><span>›</span></div>
+              </div>
+              <div class="url-bar">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span>breakaway.app/2027</span>
+              </div>
+              <div class="chrome-right"><span>2027 · Year</span></div>
+            </div>
+
+            <div class="app-shell">
+              <header class="app-topbar">
+                <div class="tb-left">
+                  <div class="date-switcher">
+                    <button type="button" class="nav-btn" aria-label="Previous year">‹</button>
+                    <span>2027</span>
+                    <button type="button" class="nav-btn" aria-label="Next year">›</button>
+                  </div>
+                  <button type="button" class="today-btn">Today</button>
+                </div>
+
+                <nav class="segmented" aria-label="Calendar view">
+                  <button type="button" class="seg-item active" aria-current="page">Year</button>
+                  <button type="button" class="seg-item">Month</button>
+                  <button type="button" class="seg-item">Breaks</button>
+                </nav>
+
+                <div class="tb-right">
+                  <div class="tb-search" role="search">
+                    <span class="tb-search-left">
+                      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
+                      <span>Search 2027…</span>
+                    </span>
+                    <span class="kbd-chip">⌘K</span>
+                  </div>
+                  <button type="button" class="tb-icon-btn" title="Theme" aria-label="Toggle color theme">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                  </button>
+                  <button type="button" class="tb-icon-btn" title="Settings" aria-label="Open settings">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                  <div class="avatar-pill" aria-label="User profile VM">VM</div>
+                </div>
+              </header>
+
+              <div class="app-body">
+                <!-- Left Sidebar -->
+                <aside class="left-sidebar" aria-label="Countries and layers">
+                  <div class="sb-brand-row">
+                    <div class="sb-logo">
+                      <span class="logo-mark" aria-hidden="true">
+                        <i style="background: var(--de)"></i><i style="background: var(--fr)"></i><i style="background: var(--es)"></i><i style="background: var(--uk)"></i>
+                      </span>
+                      <span>Breakaway</span>
+                    </div>
+                    <span class="year-pill-tag">2027</span>
+                  </div>
+
+                  <button type="button" class="add-country-btn">+ Add country</button>
+
+                  <div class="sb-mini-cal">
+                    <div class="smc-head"><span>2027 Highlights</span><span style="font-size:10px;color:var(--mint-text);">14 breaks</span></div>
+                    <div style="display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--text-secondary);">
+                      <div style="display:flex;justify-content:space-between;"><span>Peak month</span><strong style="color:var(--text-primary)">May (8 events)</strong></div>
+                      <div style="display:flex;justify-content:space-between;"><span>Public holidays</span><strong style="color:var(--text-primary)">38 regional days</strong></div>
+                      <div style="display:flex;justify-content:space-between;"><span>Shared all 4</span><strong style="color:var(--text-primary)">Jan 1, Dec 25</strong></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="sb-section-label"><span>My countries</span><span>4 active</span></div>
+                    <div class="sb-countries">
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-de"/></svg><div><div class="sb-c-title-row"><span class="sb-c-name">Germany</span><span class="primary-badge">Primary</span></div><div class="sb-c-region">Bavaria ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--de)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-fr"/></svg><div><div class="sb-c-name">France</div><div class="sb-c-region">Zone C ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--fr)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-es"/></svg><div><div class="sb-c-name">Spain</div><div class="sb-c-region">Madrid ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--es)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-gb"/></svg><div><div class="sb-c-name">United Kingdom</div><div class="sb-c-region">England ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--uk)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="sb-section-label"><span>Layers</span></div>
+                    <div class="sb-layers">
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span class="flag-stack compact" aria-hidden="true"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span><span>Public holidays</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:14px;height:4px;border-radius:99px;background:var(--sch-de-bg);display:inline-block" aria-hidden="true"></span><span>School holidays</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:14px;height:10px;border-radius:4px;background:var(--mint-bg);border:1px solid var(--mint-border);display:inline-block" aria-hidden="true"></span><span>Long weekends</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:13px;height:12px;border-radius:4px;border:1.5px dashed var(--mint-text);display:inline-block" aria-hidden="true"></span><span>Bridge-day suggestions</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                    </div>
+                  </div>
+
+                  <button type="button" class="overlap-card" role="switch" aria-checked="false">
+                    <div><strong>Overlap mode</strong><span>Highlight shared days off</span></div>
+                    <span class="mini-switch" aria-hidden="true"><i></i></span>
+                  </button>
+                </aside>
+
+                <!-- 4x3 Year Grid -->
+                <section class="year-main" aria-label="2027 year overview">
+                  <div class="year-top-meta">
+                    <div class="legend-row">
+                      <span class="legend-chip"><span class="flag-stack year-flags" aria-hidden="true"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg><span class="flag-more">+2</span></span>Shared holiday</span>
+                      <span class="legend-chip"><span style="width:12px;height:3px;border-radius:99px;background:var(--sch-fr-bg);display:inline-block" aria-hidden="true"></span>School break</span>
+                      <span class="legend-chip mint">Long weekend</span>
+                      <span class="legend-chip bridge">Bridge day</span>
+                    </div>
+                    <span class="year-hint-pill">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                      Click a month to open
+                    </span>
+                  </div>
+
+                  <div class="year-grid-4x3" id="yearGrid2027" role="grid" aria-label="2027 12-month calendar grid"></div>
+
+                  <!-- Hover Tooltip Example over May 17 -->
+                  <div class="year-tooltip" role="tooltip">
+                    <svg class="yt-cursor" width="16" height="20" viewBox="0 0 16 20" fill="none" aria-hidden="true">
+                      <path d="M1 1L1 15L5 11.5L8.2 18.5L10.5 17.5L7.3 10.5L13 10.5L1 1Z" fill="#111827" stroke="#FFFFFF" stroke-width="1.5"/>
+                    </svg>
+                    <div class="yt-head">
+                      <span class="yt-title">Whit Monday · DE FR</span>
+                      <span class="flag-stack compact" aria-hidden="true">
+                        <svg class="flag-svg flag-14"><use href="#flag-de"/></svg>
+                        <svg class="flag-svg flag-14"><use href="#flag-fr"/></svg>
+                      </span>
+                    </div>
+                    <div class="yt-sub">Mon 17 May · 3-day weekend (May 15–17)</div>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           FRAME 3: Breaks View (2027)
+           ===================================================== -->
+      <section class="frame-unit">
+        <div class="frame-caption">
+          <div class="frame-caption-left">
+            <span class="cap-num">3</span>
+            <div>
+              <h2>Breaks View (2027) — Long Weekend Planner &amp; Monthly Chart</h2>
+              <p>Contiguous chronological day strips, verified 5-day Easter &amp; 5-bridge-day KPI math, contextual Next break jump, and monthly breakdown.</p>
+            </div>
+          </div>
+          <span class="frame-badge">1440×900 · Breaks View</span>
+        </div>
+
+        <div class="window-stage">
+          <div class="browser-window switchable-frame">
+            <div class="browser-chrome">
+              <div class="chrome-left">
+                <div class="traffic-lights"><i class="tl-red"></i><i class="tl-yellow"></i><i class="tl-green"></i></div>
+                <div class="chrome-nav-arrows" aria-hidden="true"><span>‹</span><span>›</span></div>
+              </div>
+              <div class="url-bar">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span>breakaway.app/breaks</span>
+              </div>
+              <div class="chrome-right"><span>2027 · Breaks</span></div>
+            </div>
+
+            <div class="app-shell">
+              <header class="app-topbar">
+                <div class="tb-left">
+                  <div class="date-switcher">
+                    <button type="button" class="nav-btn" aria-label="Previous year">‹</button>
+                    <span>2027 Breaks</span>
+                    <button type="button" class="nav-btn" aria-label="Next year">›</button>
+                  </div>
+                  <button type="button" class="today-btn">Next break</button>
+                </div>
+
+                <nav class="segmented" aria-label="Calendar view">
+                  <button type="button" class="seg-item">Year</button>
+                  <button type="button" class="seg-item">Month</button>
+                  <button type="button" class="seg-item active" aria-current="page">Breaks</button>
+                </nav>
+
+                <div class="tb-right">
+                  <div class="tb-search" role="search">
+                    <span class="tb-search-left">
+                      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
+                      <span>Filter breaks…</span>
+                    </span>
+                    <span class="kbd-chip">⌘K</span>
+                  </div>
+                  <button type="button" class="tb-icon-btn" title="Theme" aria-label="Toggle color theme">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                  </button>
+                  <button type="button" class="tb-icon-btn" title="Settings" aria-label="Open settings">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                  <div class="avatar-pill" aria-label="User profile VM">VM</div>
+                </div>
+              </header>
+
+              <div class="app-body">
+                <!-- Left Sidebar -->
+                <aside class="left-sidebar" aria-label="Countries and layers">
+                  <div class="sb-brand-row">
+                    <div class="sb-logo">
+                      <span class="logo-mark" aria-hidden="true">
+                        <i style="background: var(--de)"></i><i style="background: var(--fr)"></i><i style="background: var(--es)"></i><i style="background: var(--uk)"></i>
+                      </span>
+                      <span>Breakaway</span>
+                    </div>
+                    <span class="year-pill-tag">2027</span>
+                  </div>
+
+                  <button type="button" class="add-country-btn">+ Add country</button>
+
+                  <div>
+                    <div class="sb-section-label"><span>My countries</span><span>4 active</span></div>
+                    <div class="sb-countries">
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-de"/></svg><div><div class="sb-c-title-row"><span class="sb-c-name">Germany</span><span class="primary-badge">Primary</span></div><div class="sb-c-region">Bavaria ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--de)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-fr"/></svg><div><div class="sb-c-name">France</div><div class="sb-c-region">Zone C ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--fr)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-es"/></svg><div><div class="sb-c-name">Spain</div><div class="sb-c-region">Madrid ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--es)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                      <button type="button" class="sb-country-item" aria-pressed="true">
+                        <div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-gb"/></svg><div><div class="sb-c-name">United Kingdom</div><div class="sb-c-region">England ▾</div></div></div>
+                        <div class="sb-c-right"><i class="color-chip" style="background: var(--uk)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="sb-section-label"><span>Layers</span></div>
+                    <div class="sb-layers">
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span class="flag-stack compact" aria-hidden="true"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span><span>Public holidays</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:14px;height:4px;border-radius:99px;background:var(--sch-de-bg);display:inline-block" aria-hidden="true"></span><span>School holidays</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:14px;height:10px;border-radius:4px;background:var(--mint-bg);border:1px solid var(--mint-border);display:inline-block" aria-hidden="true"></span><span>Long weekends</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:13px;height:12px;border-radius:4px;border:1.5px dashed var(--mint-text);display:inline-block" aria-hidden="true"></span><span>Bridge-day suggestions</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                    </div>
+                  </div>
+
+                  <button type="button" class="overlap-card" role="switch" aria-checked="false">
+                    <div><strong>Overlap mode</strong><span>Highlight shared days off</span></div>
+                    <span class="mini-switch" aria-hidden="true"><i></i></span>
+                  </button>
+                </aside>
+
+                <!-- Main Breaks List / Grid -->
+                <section class="breaks-main" aria-label="2027 long weekend breaks">
+                  <div class="breaks-banner">
+                    <div>
+                      <h3>14 long weekends across 4 countries in 2027</h3>
+                      <p>9 natural 3–5 day breaks · 5 bridge-day opportunities (+1 PTO each)</p>
+                    </div>
+                    <div class="breaks-count-pill">
+                      <div class="breaks-big-num">14</div>
+                    </div>
+                  </div>
+
+                  <div class="breaks-filters">
+                    <div class="filter-group" role="group" aria-label="Filter by break length">
+                      <button type="button" class="f-pill active" aria-pressed="true">All lengths</button>
+                      <button type="button" class="f-pill" aria-pressed="false">≥4 days</button>
+                      <button type="button" class="f-pill" aria-pressed="false">Needs bridge day</button>
+                    </div>
+                    <div class="filter-group" role="group" aria-label="Filter by country">
+                      <button type="button" class="f-pill active" aria-pressed="true">All countries</button>
+                      <button type="button" class="f-pill" aria-pressed="false"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-de"/></svg>DE</button>
+                      <button type="button" class="f-pill" aria-pressed="false"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-fr"/></svg>FR</button>
+                      <button type="button" class="f-pill" aria-pressed="false"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-es"/></svg>ES</button>
+                      <button type="button" class="f-pill" aria-pressed="false"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-gb"/></svg>UK</button>
+                    </div>
+                  </div>
+
+                  <div class="breaks-grid">
+                    <!-- Break 1: Jan 1-3 (Fri-Sun) -->
+                    <article class="b-card">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">Jan 1 – Jan 3</div>
+                          <div class="b-title">New Year's Day Weekend</div>
+                        </div>
+                        <span class="b-len-badge">3 days</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-de"/></svg><svg class="flag-svg flag-16"><use href="#flag-fr"/></svg><svg class="flag-svg flag-16"><use href="#flag-es"/></svg><span class="flag-more">+1</span></span>
+                        <div class="day-strip" aria-label="Friday Jan 1 through Sunday Jan 3">
+                          <span class="ds-box off">F 1</span><span class="ds-box off">S 2</span><span class="ds-box off">S 3</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">DE · FR · ES · UK</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+
+                    <!-- Break 2: Mar 25-29 (Thu-Mon, 5 days) -->
+                    <article class="b-card">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">Mar 25 – Mar 29</div>
+                          <div class="b-title">Easter Weekend (Maundy Thu – Mon)</div>
+                        </div>
+                        <span class="b-len-badge">5 days</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-de"/></svg><svg class="flag-svg flag-16"><use href="#flag-fr"/></svg><svg class="flag-svg flag-16"><use href="#flag-es"/></svg><span class="flag-more">+1</span></span>
+                        <div class="day-strip" aria-label="Thursday Mar 25 through Monday Mar 29">
+                          <span class="ds-box off">T 25</span><span class="ds-box off">F 26</span><span class="ds-box off">S 27</span><span class="ds-box off">S 28</span><span class="ds-box off">M 29</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">DE · FR · ES · UK</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+
+                    <!-- Break 3: May 1-3 (Sat-Mon) -->
+                    <article class="b-card">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">May 1 – May 3</div>
+                          <div class="b-title">Labour Day &amp; Early May Bank Hol.</div>
+                        </div>
+                        <span class="b-len-badge">3 days</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-de"/></svg><svg class="flag-svg flag-16"><use href="#flag-fr"/></svg><svg class="flag-svg flag-16"><use href="#flag-es"/></svg><span class="flag-more">+1</span></span>
+                        <div class="day-strip" aria-label="Saturday May 1 through Monday May 3">
+                          <span class="ds-box off">S 1</span><span class="ds-box off">S 2</span><span class="ds-box off">M 3</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">DE · FR · ES · UK</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+
+                    <!-- Break 4: May 6-9 (Thu-Sun, +1 bridge May 7) -->
+                    <article class="b-card highlight">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">May 6 – May 9</div>
+                          <div class="b-title">Ascension Day Bridge (+1 PTO May 7)</div>
+                        </div>
+                        <span class="b-len-badge">4 days · 1 bridge</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-de"/></svg><svg class="flag-svg flag-16"><use href="#flag-fr"/></svg></span>
+                        <div class="day-strip" aria-label="Thursday May 6, bridge Friday May 7, Saturday May 8, Sunday May 9">
+                          <span class="ds-box off">T 6</span><span class="ds-box bridge" title="Bridge PTO">F 7</span><span class="ds-box off">S 8</span><span class="ds-box off">S 9</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">DE · FR (Zone C school break)</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+
+                    <!-- Break 5: May 15-17 (Sat-Mon) -->
+                    <article class="b-card">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">May 15 – May 17</div>
+                          <div class="b-title">Whit Monday Weekend</div>
+                        </div>
+                        <span class="b-len-badge">3 days</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-de"/></svg><svg class="flag-svg flag-16"><use href="#flag-fr"/></svg></span>
+                        <div class="day-strip" aria-label="Saturday May 15 through Monday May 17">
+                          <span class="ds-box off">S 15</span><span class="ds-box off">S 16</span><span class="ds-box off">M 17</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">DE · FR</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+
+                    <!-- Break 6: May 27-30 (Thu-Sun, +1 bridge May 28) -->
+                    <article class="b-card highlight">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">May 27 – May 30</div>
+                          <div class="b-title">Corpus Christi Bridge (+1 PTO May 28)</div>
+                        </div>
+                        <span class="b-len-badge">4 days · 1 bridge</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-de"/></svg></span>
+                        <div class="day-strip" aria-label="Thursday May 27, bridge Friday May 28, Saturday May 29, Sunday May 30">
+                          <span class="ds-box off">T 27</span><span class="ds-box bridge" title="Bridge PTO">F 28</span><span class="ds-box off">S 29</span><span class="ds-box off">S 30</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">DE · Bavaria</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+
+                    <!-- Break 7: Oct 9-12 (Sat-Tue, +1 bridge Oct 11) -->
+                    <article class="b-card highlight">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">Oct 9 – Oct 12</div>
+                          <div class="b-title">Fiesta Nacional Bridge (+1 PTO Oct 11)</div>
+                        </div>
+                        <span class="b-len-badge">4 days · 1 bridge</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-es"/></svg></span>
+                        <div class="day-strip" aria-label="Saturday Oct 9, Sunday Oct 10, bridge Monday Oct 11, Tuesday Oct 12">
+                          <span class="ds-box off">S 9</span><span class="ds-box off">S 10</span><span class="ds-box bridge" title="Bridge PTO">M 11</span><span class="ds-box off">T 12</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">ES · Madrid</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+
+                    <!-- Break 8: Dec 4-8 (Sat-Wed, +1 bridge Dec 7) -->
+                    <article class="b-card highlight">
+                      <div class="b-top">
+                        <div>
+                          <div class="b-dates">Dec 4 – Dec 8</div>
+                          <div class="b-title">Puente de Diciembre (+1 PTO Dec 7)</div>
+                        </div>
+                        <span class="b-len-badge">5 days · 1 bridge</span>
+                      </div>
+                      <div class="b-mid">
+                        <span class="flag-stack"><svg class="flag-svg flag-16"><use href="#flag-es"/></svg></span>
+                        <div class="day-strip" aria-label="Saturday Dec 4 through Wednesday Dec 8 with bridge Tuesday Dec 7">
+                          <span class="ds-box off">S 4</span><span class="ds-box off">S 5</span><span class="ds-box off">M 6</span><span class="ds-box bridge" title="Bridge PTO">T 7</span><span class="ds-box off">W 8</span>
+                        </div>
+                      </div>
+                      <div class="b-foot">
+                        <span class="b-country-codes">ES · Madrid</span>
+                        <button type="button" class="add-cal-mini">+ Add to calendar</button>
+                      </div>
+                    </article>
+                  </div>
+                </section>
+
+                <!-- Right Panel: Monthly Days-Off Chart -->
+                <aside class="right-panel" aria-label="2027 break analytics">
+                  <div>
+                    <div class="rp-sec-label">2027 Analytics</div>
+                    <div class="rp-title" style="font-size:17px;">Days Off by Month</div>
+                    <div class="rp-sub">Long-weekend &amp; holiday days across selected countries</div>
+                  </div>
+
+                  <div class="chart-card">
+                    <div class="chart-bars">
+                      <div class="cb-col"><span class="cb-val">4</span><div class="cb-bar" style="height:34%"></div></div>
+                      <div class="cb-col"><span class="cb-val">0</span><div class="cb-bar" style="height:4%;opacity:0.2"></div></div>
+                      <div class="cb-col"><span class="cb-val">5</span><div class="cb-bar" style="height:44%"></div></div>
+                      <div class="cb-col"><span class="cb-val">1</span><div class="cb-bar" style="height:12%"></div></div>
+                      <div class="cb-col"><span class="cb-val">11</span><div class="cb-bar peak" style="height:96%"></div></div>
+                      <div class="cb-col"><span class="cb-val">0</span><div class="cb-bar" style="height:4%;opacity:0.2"></div></div>
+                      <div class="cb-col"><span class="cb-val">1</span><div class="cb-bar" style="height:12%"></div></div>
+                      <div class="cb-col"><span class="cb-val">3</span><div class="cb-bar" style="height:26%"></div></div>
+                      <div class="cb-col"><span class="cb-val">0</span><div class="cb-bar" style="height:4%;opacity:0.2"></div></div>
+                      <div class="cb-col"><span class="cb-val">4</span><div class="cb-bar" style="height:36%"></div></div>
+                      <div class="cb-col"><span class="cb-val">5</span><div class="cb-bar" style="height:44%"></div></div>
+                      <div class="cb-col"><span class="cb-val">9</span><div class="cb-bar peak" style="height:80%"></div></div>
+                    </div>
+                    <div class="cb-labels" aria-hidden="true">
+                      <span>J</span><span>F</span><span>M</span><span>A</span><span style="color:var(--mint-text)">M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span style="color:var(--mint-text)">D</span>
+                    </div>
+                  </div>
+
+                  <div class="kpi-grid">
+                    <div class="kpi-box">
+                      <div class="kpi-num">43</div>
+                      <div class="kpi-label">Total break days</div>
+                    </div>
+                    <div class="kpi-box">
+                      <div class="kpi-num">5</div>
+                      <div class="kpi-label">Bridge PTO days</div>
+                    </div>
+                    <div class="kpi-box">
+                      <div class="kpi-num">May</div>
+                      <div class="kpi-label">Peak month (11d)</div>
+                    </div>
+                    <div class="kpi-box">
+                      <div class="kpi-num">5d</div>
+                      <div class="kpi-label">Longest (Dec 4–8)</div>
+                    </div>
+                  </div>
+
+                  <div class="lw-opp-card" style="margin-top:auto;">
+                    <div class="lw-opp-head">Bridge Efficiency Tip</div>
+                    <div class="lw-opp-title" style="font-size:12.5px;margin-bottom:4px;">Take 5 bridge days → 21 days off</div>
+                    <div style="font-size:11px;color:var(--mint-ink);line-height:1.45;">Combining May 7, May 28, Oct 11, Nov 12, and Dec 7 unlocks 5 extended 4–5 day breaks.</div>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           FRAME 4: Month View (May 2027) — DARK THEME
+           ===================================================== -->
+      <section class="frame-unit">
+        <div class="frame-caption">
+          <div class="frame-caption-left">
+            <span class="cap-num">4</span>
+            <div>
+              <h2>Month View (May 2027) — Dark Theme</h2>
+              <p>Deep slate surfaces (#0B0D12 / #151821), lifted dark accents (#7B7BF2 / #FF6B70 / #FFB838 / #2DD4BF), #7B8296 out-of-month numerals, and #12351F / #4ADE80 capsules.</p>
+            </div>
+          </div>
+          <span class="frame-badge">1440×900 · Dedicated Dark Theme</span>
+        </div>
+
+        <div class="window-stage">
+          <div class="browser-window theme-dark">
+            <div class="browser-chrome">
+              <div class="chrome-left">
+                <div class="traffic-lights"><i class="tl-red"></i><i class="tl-yellow"></i><i class="tl-green"></i></div>
+                <div class="chrome-nav-arrows" aria-hidden="true"><span>‹</span><span>›</span></div>
+              </div>
+              <div class="url-bar">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span>breakaway.app</span>
+              </div>
+              <div class="chrome-right"><span>Dark Mode</span></div>
+            </div>
+
+            <div class="app-shell">
+              <header class="app-topbar">
+                <div class="tb-left">
+                  <div class="date-switcher">
+                    <button type="button" class="nav-btn" aria-label="Previous month">‹</button>
+                    <span>May 2027</span>
+                    <button type="button" class="nav-btn" aria-label="Next month">›</button>
+                  </div>
+                  <button type="button" class="today-btn">Today</button>
+                </div>
+
+                <nav class="segmented" aria-label="Calendar view">
+                  <button type="button" class="seg-item">Year</button>
+                  <button type="button" class="seg-item active" aria-current="page">Month</button>
+                  <button type="button" class="seg-item">Breaks</button>
+                </nav>
+
+                <div class="tb-right">
+                  <div class="tb-search" role="search">
+                    <span class="tb-search-left">
+                      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
+                      <span>Search holidays…</span>
+                    </span>
+                    <span class="kbd-chip">⌘K</span>
+                  </div>
+                  <button type="button" class="tb-icon-btn active" title="Dark Mode Active" aria-label="Dark mode active">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                  </button>
+                  <button type="button" class="tb-icon-btn" title="Settings" aria-label="Open settings">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                  <div class="avatar-pill" aria-label="User profile VM">VM</div>
+                </div>
+              </header>
+
+              <div class="app-body">
+                <aside class="left-sidebar" aria-label="Countries and layers">
+                  <div class="sb-brand-row">
+                    <div class="sb-logo">
+                      <span class="logo-mark" aria-hidden="true">
+                        <i style="background: var(--de)"></i><i style="background: var(--fr)"></i><i style="background: var(--es)"></i><i style="background: var(--uk)"></i>
+                      </span>
+                      <span>Breakaway</span>
+                    </div>
+                    <span class="year-pill-tag">2027</span>
+                  </div>
+
+                  <button type="button" class="add-country-btn">+ Add country</button>
+
+                  <div class="sb-mini-cal">
+                    <div class="smc-head">
+                      <span>May 2027</span>
+                      <span class="smc-arrows">
+                        <button type="button" class="smc-arrow-btn" aria-label="Previous mini month">‹</button>
+                        <button type="button" class="smc-arrow-btn" aria-label="Next mini month">›</button>
+                      </span>
+                    </div>
+                    <div class="smc-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                    <div class="smc-days">
+                      <span class="smc-d out">26</span><span class="smc-d out">27</span><span class="smc-d out">28</span><span class="smc-d out">29</span><span class="smc-d out">30</span><span class="smc-d wk lw">1</span><span class="smc-d wk lw">2</span>
+                      <span class="smc-d lw">3</span><span class="smc-d today">4</span><span class="smc-d">5</span><span class="smc-d sel">6</span><span class="smc-d lw">7</span><span class="smc-d wk lw">8</span><span class="smc-d wk lw">9</span>
+                      <span class="smc-d">10</span><span class="smc-d">11</span><span class="smc-d">12</span><span class="smc-d">13</span><span class="smc-d">14</span><span class="smc-d wk lw">15</span><span class="smc-d wk lw">16</span>
+                      <span class="smc-d lw">17</span><span class="smc-d">18</span><span class="smc-d">19</span><span class="smc-d">20</span><span class="smc-d">21</span><span class="smc-d wk">22</span><span class="smc-d wk">23</span>
+                      <span class="smc-d">24</span><span class="smc-d">25</span><span class="smc-d">26</span><span class="smc-d lw">27</span><span class="smc-d lw">28</span><span class="smc-d wk lw">29</span><span class="smc-d wk lw">30</span>
+                      <span class="smc-d lw">31</span><span class="smc-d out">1</span><span class="smc-d out">2</span><span class="smc-d out">3</span><span class="smc-d out">4</span><span class="smc-d out">5</span><span class="smc-d out">6</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="sb-section-label"><span>My countries</span><span>4 active</span></div>
+                    <div class="sb-countries">
+                      <button type="button" class="sb-country-item" aria-pressed="true"><div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-de"/></svg><div><div class="sb-c-title-row"><span class="sb-c-name">Germany</span><span class="primary-badge">Primary</span></div><div class="sb-c-region">Bavaria ▾</div></div></div><div class="sb-c-right"><i class="color-chip" style="background: var(--de)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div></button>
+                      <button type="button" class="sb-country-item" aria-pressed="true"><div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-fr"/></svg><div><div class="sb-c-name">France</div><div class="sb-c-region">Zone C ▾</div></div></div><div class="sb-c-right"><i class="color-chip" style="background: var(--fr)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div></button>
+                      <button type="button" class="sb-country-item" aria-pressed="true"><div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-es"/></svg><div><div class="sb-c-name">Spain</div><div class="sb-c-region">Madrid ▾</div></div></div><div class="sb-c-right"><i class="color-chip" style="background: var(--es)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div></button>
+                      <button type="button" class="sb-country-item" aria-pressed="true"><div class="sb-c-left"><svg class="flag-svg flag-18" aria-hidden="true"><use href="#flag-gb"/></svg><div><div class="sb-c-name">United Kingdom</div><div class="sb-c-region">England ▾</div></div></div><div class="sb-c-right"><i class="color-chip" style="background: var(--uk)" aria-hidden="true"></i><span class="chk-box" aria-hidden="true">✓</span></div></button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="sb-section-label"><span>Layers</span></div>
+                    <div class="sb-layers">
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span class="flag-stack compact" aria-hidden="true"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span><span>Public holidays</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:14px;height:4px;border-radius:99px;background:var(--de);display:inline-block" aria-hidden="true"></span><span>School holidays</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:14px;height:10px;border-radius:4px;background:var(--mint-bg);border:1px solid var(--mint-border);display:inline-block" aria-hidden="true"></span><span>Long weekends</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                      <button type="button" class="sb-layer-row" role="switch" aria-checked="true"><span class="sb-layer-left"><span style="width:13px;height:12px;border-radius:4px;border:1.5px dashed var(--mint-text);display:inline-block" aria-hidden="true"></span><span>Bridge-day suggestions</span></span><span class="mini-switch on" aria-hidden="true"><i></i></span></button>
+                    </div>
+                  </div>
+
+                  <button type="button" class="overlap-card" role="switch" aria-checked="false">
+                    <div><strong>Overlap mode</strong><span>Highlight shared days off</span></div>
+                    <span class="mini-switch" aria-hidden="true"><i></i></span>
+                  </button>
+                </aside>
+
+                <section class="main-calendar-pane" aria-label="May 2027 dark mode month view">
+                  <div class="cal-toolbar-meta">
+                    <div class="legend-row">
+                      <span class="legend-chip"><span class="flag-stack compact" aria-hidden="true"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg><svg class="flag-svg flag-12"><use href="#flag-es"/></svg></span>Public holiday</span>
+                      <span class="legend-chip"><span style="width:14px;height:4px;border-radius:99px;background:var(--de);display:inline-block" aria-hidden="true"></span>School break bar</span>
+                      <span class="legend-chip mint">Long weekend</span>
+                      <span class="legend-chip bridge">+1 bridge day</span>
+                    </div>
+                    <span style="font-size:11.5px;font-weight:600;color:var(--text-muted)">8 events in May 2027</span>
+                  </div>
+
+                  <div class="month-grid-card" role="grid" aria-label="May 2027 dark mode calendar">
+                    <div class="desk-dow-row" role="row"><span role="columnheader">MON</span><span role="columnheader">TUE</span><span role="columnheader">WED</span><span role="columnheader">THU</span><span role="columnheader">FRI</span><span role="columnheader">SAT</span><span role="columnheader">SUN</span></div>
+                    <div class="desk-weeks">
+                      <div class="desk-week-row" role="row">
+                        <div class="d-lw-capsule d-col-6-7 open-right" aria-hidden="true"></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">26</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">27</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">28</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">29</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">30</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">1</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg><svg class="flag-svg flag-15"><use href="#flag-es"/></svg></span><span>Labour Day</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">2</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-es"/></svg></span><span>Madrid Day</span></div></div>
+                      </div>
+
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-1-1 open-left" aria-hidden="true"><span class="d-lw-badge">3 days</span></div>
+                        <div class="d-lw-capsule d-col-4-7" aria-hidden="true"><span class="d-lw-badge">4 days</span></div>
+                        <div class="d-cell in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">3</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-gb"/></svg></span><span>Early May Bank Hol.</span></div></div>
+                        <div class="d-cell is-today" role="gridcell"><div class="d-cell-head"><span class="d-num">4</span><span class="today-chip">Today</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">5</span></div></div>
+                        <div class="d-cell in-lw selected" role="gridcell" aria-selected="true"><div class="d-cell-head"><span class="d-num">6</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg></span><span>Ascension Day</span></div></div>
+                        <div class="d-cell in-lw" role="gridcell"><div class="d-bridge-box"><div class="d-cell-head"><span class="d-num">7</span></div><span class="bridge-pill">+1 bridge</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">8</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg></span><span>VE Day (1945)</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">9</span></div></div>
+                        <div class="d-sch-bar fr-asc"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-fr"/></svg><span>Pont de l'Ascension · FR (Zone C)</span></div>
+                      </div>
+
+                      <div class="desk-week-row" role="row">
+                        <div class="d-lw-capsule d-col-6-7 open-right" aria-hidden="true"></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">10</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">11</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">12</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">13</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">14</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">15</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">16</span></div></div>
+                      </div>
+
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-1-1 open-left" aria-hidden="true"><span class="d-lw-badge">3 days</span></div>
+                        <div class="d-cell in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">17</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg><svg class="flag-svg flag-15"><use href="#flag-fr"/></svg></span><span>Whit Monday</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">18</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">19</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">20</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">21</span></div></div>
+                        <div class="d-cell wknd" role="gridcell"><div class="d-cell-head"><span class="d-num">22</span></div></div>
+                        <div class="d-cell wknd" role="gridcell"><div class="d-cell-head"><span class="d-num">23</span></div></div>
+                        <div class="d-sch-bar de-pf1"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-de"/></svg><span>Pfingstferien · DE (Bavaria)</span></div>
+                      </div>
+
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-4-7" aria-hidden="true"><span class="d-lw-badge">4 days</span></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">24</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">25</span></div></div>
+                        <div class="d-cell" role="gridcell"><div class="d-cell-head"><span class="d-num">26</span></div></div>
+                        <div class="d-cell in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">27</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-de"/></svg></span><span>Corpus Christi</span></div></div>
+                        <div class="d-cell in-lw" role="gridcell"><div class="d-bridge-box"><div class="d-cell-head"><span class="d-num">28</span></div><span class="bridge-pill">+1 bridge</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">29</span></div></div>
+                        <div class="d-cell wknd in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">30</span></div></div>
+                        <div class="d-sch-bar de-pf2"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-de"/></svg><span>Pfingstferien · DE (cont.)</span></div>
+                      </div>
+
+                      <div class="desk-week-row has-sch" role="row">
+                        <div class="d-lw-capsule d-col-1-1 open-left" aria-hidden="true"><span class="d-lw-badge">3 days</span></div>
+                        <div class="d-cell in-lw" role="gridcell"><div class="d-cell-head"><span class="d-num">31</span></div><div class="holiday-event-pill"><span class="flag-stack"><svg class="flag-svg flag-15"><use href="#flag-gb"/></svg></span><span>Spring Bank Hol.</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">1</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">2</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">3</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">4</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">5</span></div></div>
+                        <div class="d-cell out" role="gridcell"><div class="d-cell-head"><span class="d-num">6</span></div></div>
+                        <div class="d-sch-bar uk-half"><svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-gb"/></svg><span>Half Term · UK</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <aside class="right-panel" aria-label="Selected holiday details">
+                  <span class="rp-eyebrow">Public Holiday · Long Weekend</span>
+                  <div>
+                    <div class="rp-title">Ascension Day</div>
+                    <div class="rp-sub">Thu 6 May 2027 · Christi Himmelfahrt / Ascension</div>
+                  </div>
+
+                  <div>
+                    <div class="rp-sec-label">Observing Countries (2 of 4)</div>
+                    <div class="obs-list">
+                      <span class="obs-chip de"><svg class="flag-svg flag-15" aria-hidden="true"><use href="#flag-de"/></svg>DE · Bavaria</span>
+                      <span class="obs-chip fr"><svg class="flag-svg flag-15" aria-hidden="true"><use href="#flag-fr"/></svg>FR · Zone C</span>
+                    </div>
+                  </div>
+
+                  <div class="lw-opp-card">
+                    <div class="lw-opp-head">Long-Weekend Opportunity</div>
+                    <div class="lw-opp-title">Take Fri 7 May off → 4 days</div>
+                    <div class="mini-strip-4">
+                      <div class="ms-day"><div class="ms-d">Thu 6</div><div class="ms-t">Public</div></div>
+                      <div class="ms-day bridge"><div class="ms-d">Fri 7</div><div class="ms-t">+1 Bridge</div></div>
+                      <div class="ms-day"><div class="ms-d">Sat 8</div><div class="ms-t">Wknd · FR</div></div>
+                      <div class="ms-day"><div class="ms-d">Sun 9</div><div class="ms-t">Weekend</div></div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="rp-sec-label">School Holiday Status</div>
+                    <div class="sch-status-stack">
+                      <div class="sch-status-item"><span class="sch-status-left"><svg class="flag-svg flag-14" aria-hidden="true"><use href="#flag-fr"/></svg>France · Zone C</span><span class="sch-pill off">Pont (May 6–9)</span></div>
+                      <div class="sch-status-item"><span class="sch-status-left"><svg class="flag-svg flag-14" aria-hidden="true"><use href="#flag-de"/></svg>Germany · Bavaria</span><span class="sch-pill soon">Starts May 18</span></div>
+                      <div class="sch-status-item"><span class="sch-status-left"><svg class="flag-svg flag-14" aria-hidden="true"><use href="#flag-es"/></svg><svg class="flag-svg flag-14" style="margin-left:-4px" aria-hidden="true"><use href="#flag-gb"/></svg>ES &amp; UK</span><span class="sch-pill in">In session</span></div>
+                    </div>
+                  </div>
+
+                  <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
+                    <div class="rp-sec-label"><span>Upcoming in May 2027</span><span>8 items</span></div>
+                    <div class="upcoming-list">
+                      <div class="up-row"><div class="up-left"><span class="up-date">May 1–3</span><span class="up-name">Labour Day &amp; Bank Hol.</span></div><span class="flag-stack compact"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg><svg class="flag-svg flag-12"><use href="#flag-es"/></svg><span class="flag-more">+1</span></span></div>
+                      <div class="up-row"><div class="up-left"><span class="up-date">May 6–9</span><span class="up-name">Ascension Bridge (4d)</span></div><span class="flag-stack compact"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span></div>
+                      <div class="up-row"><div class="up-left"><span class="up-date">May 17</span><span class="up-name">Whit Monday</span></div><span class="flag-stack compact"><svg class="flag-svg flag-12"><use href="#flag-de"/></svg><svg class="flag-svg flag-12"><use href="#flag-fr"/></svg></span></div>
+                      <div class="up-row"><div class="up-left"><span class="up-date">May 18–29</span><span class="up-name">Pfingstferien Break</span></div><svg class="flag-svg flag-12"><use href="#flag-de"/></svg></div>
+                      <div class="up-row"><div class="up-left"><span class="up-date">May 27–30</span><span class="up-name">Corpus Christi (+1 bridge)</span></div><svg class="flag-svg flag-12"><use href="#flag-de"/></svg></div>
+                    </div>
+                  </div>
+
+                  <div class="rp-actions">
+                    <button type="button" class="btn-primary">Add to calendar</button>
+                    <button type="button" class="btn-secondary">Share</button>
+                  </div>
+                </aside>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           FRAME 5: Settings Modal over Dimmed Month View
+           ===================================================== -->
+      <section class="frame-unit">
+        <div class="frame-caption">
+          <div class="frame-caption-left">
+            <span class="cap-num">5</span>
+            <div>
+              <h2>Settings Modal — General Preferences, Theme &amp; Language</h2>
+              <p>Centered accessible dialog (General tab active) with 3 visual theme cards, text-only 7-language selector, calendar defaults, and Official 2027 data source footer.</p>
+            </div>
+          </div>
+          <span class="frame-badge">1440×900 · Modal State</span>
+        </div>
+
+        <div class="window-stage">
+          <div class="browser-window">
+            <div class="browser-chrome">
+              <div class="chrome-left">
+                <div class="traffic-lights"><i class="tl-red"></i><i class="tl-yellow"></i><i class="tl-green"></i></div>
+                <div class="chrome-nav-arrows" aria-hidden="true"><span>‹</span><span>›</span></div>
+              </div>
+              <div class="url-bar">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                <span>breakaway.app/settings</span>
+              </div>
+              <div class="chrome-right"><span>Settings</span></div>
+            </div>
+
+            <!-- Background Dimmed Month View -->
+            <div class="app-shell" style="filter: saturate(0.85);" aria-hidden="true">
+              <header class="app-topbar">
+                <div class="tb-left">
+                  <div class="date-switcher"><span class="nav-btn">‹</span><span>May 2027</span><span class="nav-btn">›</span></div>
+                  <span class="today-btn">Today</span>
+                </div>
+                <div class="segmented"><span class="seg-item">Year</span><span class="seg-item active">Month</span><span class="seg-item">Breaks</span></div>
+                <div class="tb-right">
+                  <div class="tb-search"><span class="tb-search-left"><span>Search holidays…</span></span><span class="kbd-chip">⌘K</span></div>
+                  <div class="tb-icon-btn active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+                  <div class="avatar-pill">VM</div>
+                </div>
+              </header>
+              <div class="app-body">
+                <aside class="left-sidebar">
+                  <div class="sb-brand-row"><div class="sb-logo"><span class="logo-mark"><i style="background: var(--de)"></i><i style="background: var(--fr)"></i><i style="background: var(--es)"></i><i style="background: var(--uk)"></i></span><span>Breakaway</span></div><span class="year-pill-tag">2027</span></div>
+                  <div class="add-country-btn">+ Add country</div>
+                </aside>
+                <section class="main-calendar-pane">
+                  <div class="month-grid-card">
+                    <div class="desk-dow-row"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+                    <div class="desk-weeks">
+                      <div class="desk-week-row"><div class="d-lw-capsule d-col-6-7 open-right"></div></div>
+                      <div class="desk-week-row has-sch"><div class="d-lw-capsule d-col-1-1 open-left"></div><div class="d-lw-capsule d-col-4-7"></div></div>
+                      <div class="desk-week-row"><div class="d-lw-capsule d-col-6-7 open-right"></div></div>
+                      <div class="desk-week-row has-sch"><div class="d-lw-capsule d-col-1-1 open-left"></div></div>
+                      <div class="desk-week-row has-sch"><div class="d-lw-capsule d-col-4-7"></div></div>
+                      <div class="desk-week-row has-sch"><div class="d-lw-capsule d-col-1-1 open-left"></div></div>
+                    </div>
+                  </div>
+                </section>
+                <aside class="right-panel"></aside>
+              </div>
+            </div>
+
+            <!-- Settings Modal Scrim & Dialog -->
+            <div class="modal-scrim">
+              <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+                <div class="sm-header">
+                  <h3 id="settingsModalTitle">Settings</h3>
+                  <button type="button" class="sm-close" aria-label="Close settings">✕</button>
+                </div>
+
+                <div class="sm-tabs" role="tablist" aria-label="Settings sections">
+                  <button type="button" class="sm-tab active" role="tab" aria-selected="true">General</button>
+                  <button type="button" class="sm-tab" role="tab" aria-selected="false">Appearance</button>
+                  <button type="button" class="sm-tab" role="tab" aria-selected="false">Countries</button>
+                  <button type="button" class="sm-tab" role="tab" aria-selected="false">Notifications</button>
+                </div>
+
+                <div class="sm-body" role="tabpanel">
+                  <!-- Theme Selector -->
+                  <div>
+                    <div class="sm-field-label">Theme</div>
+                    <div class="sm-field-hint">Choose how Breakaway looks across desktop and synced mobile calendars.</div>
+                    <div class="theme-cards-3" role="radiogroup" aria-label="Theme">
+                      <button type="button" class="theme-preview-card selected" role="radio" aria-checked="true">
+                        <div class="tpc-screen light" aria-hidden="true">
+                          <div class="tpc-sb"></div>
+                          <div class="tpc-main"><div class="tpc-bar"></div><div class="tpc-mint"></div></div>
+                        </div>
+                        <div class="tpc-foot"><span>Light</span><span class="tpc-radio" aria-hidden="true">✓</span></div>
+                      </button>
+                      <button type="button" class="theme-preview-card" role="radio" aria-checked="false">
+                        <div class="tpc-screen dark" aria-hidden="true">
+                          <div class="tpc-sb"></div>
+                          <div class="tpc-main"><div class="tpc-bar"></div><div class="tpc-mint"></div></div>
+                        </div>
+                        <div class="tpc-foot"><span>Dark</span><span class="tpc-radio" aria-hidden="true"></span></div>
+                      </button>
+                      <button type="button" class="theme-preview-card" role="radio" aria-checked="false">
+                        <div class="tpc-screen sys" aria-hidden="true">
+                          <div class="tpc-sb"></div>
+                          <div class="tpc-main"><div class="tpc-bar"></div><div class="tpc-mint"></div></div>
+                        </div>
+                        <div class="tpc-foot"><span>System</span><span class="tpc-radio" aria-hidden="true"></span></div>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Language + Calendar Defaults -->
+                  <div class="sm-split-row" style="padding-bottom: 162px;">
+                    <div>
+                      <div class="sm-field-label">Language</div>
+                      <div class="sm-field-hint">Interface &amp; holiday localized names</div>
+                      <div class="lang-dropdown-wrap">
+                        <button type="button" class="lang-select-btn" aria-haspopup="listbox" aria-expanded="true">
+                          <span>English</span>
+                          <span style="color:var(--text-muted);font-size:12px;" aria-hidden="true">▴</span>
+                        </button>
+
+                        <!-- Open Dropdown Menu (text-only language names) -->
+                        <div class="lang-menu-open" role="listbox" aria-label="Select language">
+                          <button type="button" class="lang-option active" role="option" aria-selected="true">
+                            <span>English</span>
+                            <span aria-hidden="true">✓</span>
+                          </button>
+                          <button type="button" class="lang-option" role="option" aria-selected="false">
+                            <span>Deutsch</span>
+                          </button>
+                          <button type="button" class="lang-option" role="option" aria-selected="false">
+                            <span>Français</span>
+                          </button>
+                          <button type="button" class="lang-option" role="option" aria-selected="false">
+                            <span>Español</span>
+                          </button>
+                          <button type="button" class="lang-option" role="option" aria-selected="false">
+                            <span>Italiano</span>
+                          </button>
+                          <button type="button" class="lang-option" role="option" aria-selected="false">
+                            <span>Українська</span>
+                          </button>
+                          <button type="button" class="lang-option" role="option" aria-selected="false">
+                            <span>Polski</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="sm-prefs-stack">
+                      <div>
+                        <div class="sm-field-label">Calendar Defaults</div>
+                        <div class="sm-field-hint">Grid layout on startup</div>
+                      </div>
+                      <div class="sm-pref-row">
+                        <span style="font-size:12.5px;font-weight:700;color:var(--text-primary);">Week starts on</span>
+                        <div class="segmented" style="padding:2px;" role="group" aria-label="Week start day">
+                          <button type="button" class="seg-item active" style="padding:4px 12px;font-size:11.5px;" aria-pressed="true">Mon</button>
+                          <button type="button" class="seg-item" style="padding:4px 12px;font-size:11.5px;" aria-pressed="false">Sun</button>
+                        </div>
+                      </div>
+                      <div class="sm-pref-row">
+                        <span style="font-size:12.5px;font-weight:700;color:var(--text-primary);">Default view</span>
+                        <div class="segmented" style="padding:2px;" role="group" aria-label="Default calendar view">
+                          <button type="button" class="seg-item" style="padding:4px 10px;font-size:11.5px;" aria-pressed="false">Year</button>
+                          <button type="button" class="seg-item active" style="padding:4px 10px;font-size:11.5px;" aria-pressed="true">Month</button>
+                          <button type="button" class="seg-item" style="padding:4px 10px;font-size:11.5px;" aria-pressed="false">Breaks</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sm-footer">
+                  <div class="sm-footer-meta">
+                    <span>Synced with Breakaway iOS</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Data source: Official 2027 · Updated May 4</span>
+                  </div>
+                  <div class="sm-footer-btns">
+                    <button type="button" class="btn-secondary" style="padding:0 16px;height:36px;">Cancel</button>
+                    <button type="button" class="btn-primary" style="padding:0 18px;height:36px;">Save changes</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =====================================================
+         DESIGN SYSTEM SECTION
+         ===================================================== -->
+    <section class="ds-section" aria-label="Design System v2">
+      <div class="ds-header">
+        <div>
+          <h2>Design System v2</h2>
+          <p>WCAG 2.2 AA contrast tokens, lifted dark-mode country accents, multi-track school bars, 9 circular SVG flags, and semantic desktop primitives.</p>
+        </div>
+        <span class="frame-badge">v2 Tokens · Light + Dark · WCAG AA</span>
+      </div>
+
+      <div class="ds-grid">
+        <!-- Column 1: Circular SVG Flags Set -->
+        <div>
+          <div class="ds-col-title">SVG Circular Flags (9 Symbols)</div>
+          <div class="flags-gallery">
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-de"/></svg><strong>DE</strong><span>Germany</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-fr"/></svg><strong>FR</strong><span>France</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-es"/></svg><strong>ES</strong><span>Spain</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-gb"/></svg><strong>UK (GB)</strong><span>United Kingdom</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-it"/></svg><strong>IT</strong><span>Italy</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-nl"/></svg><strong>NL</strong><span>Netherlands</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-ch"/></svg><strong>CH</strong><span>Switzerland</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-ua"/></svg><strong>UA</strong><span>Ukraine</span></div>
+            <div class="flag-tile"><svg class="flag-svg flag-28" aria-hidden="true"><use href="#flag-pl"/></svg><strong>PL</strong><span>Poland</span></div>
+          </div>
+          <p style="font-size:11px;color:#5B6474;line-height:1.45;">Defined once via SVG <code style="font-family:monospace;background:#F1F5F9;padding:1px 4px;border-radius:4px;">&lt;symbol&gt;</code> with circle <code style="font-family:monospace;background:#F1F5F9;padding:1px 4px;border-radius:4px;">clipPath</code> and reused via <code style="font-family:monospace;background:#F1F5F9;padding:1px 4px;border-radius:4px;">&lt;use&gt;</code>. Text-only language selector avoids flag-to-language conflation.</p>
+        </div>
+
+        <!-- Column 2: Colors (Light + Dark) -->
+        <div>
+          <div class="ds-col-title">Colors (v2 WCAG 2.2 AA)</div>
+
+          <div class="swatch-group-label">School-Holiday Bar Fills (Light AA)</div>
+          <div class="swatch-grid">
+            <div class="swatch-card"><div class="swatch-chip" style="background:#4F46E5"></div><div><div class="swatch-name">DE · White Ink</div><div class="swatch-hex">#4F46E5 / #FFF</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#C81E24"></div><div><div class="swatch-name">FR · White Ink</div><div class="swatch-hex">#C81E24 / #FFF</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#F5A524"></div><div><div class="swatch-name">ES · Dark Ink</div><div class="swatch-hex">#F5A524 / #111827</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#0D7A6E"></div><div><div class="swatch-name">UK · White Ink</div><div class="swatch-hex">#0D7A6E / #FFF</div></div></div>
+          </div>
+
+          <div class="swatch-group-label">Light Semantic &amp; Text Tokens</div>
+          <div class="swatch-grid">
+            <div class="swatch-card"><div class="swatch-chip" style="background:#5B6474"></div><div><div class="swatch-name">Muted / Out</div><div class="swatch-hex">#5B6474 / #6B7280</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#92400E"></div><div><div class="swatch-name">ES Soft Ink</div><div class="swatch-hex">#92400E</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#DCFCE7;border-color:#22C55E"></div><div><div class="swatch-name">Mint / Border</div><div class="swatch-hex">#DCFCE7 / #22C55E</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#15803D"></div><div><div class="swatch-name">Mint Text / Ink</div><div class="swatch-hex">#15803D / #14532D</div></div></div>
+          </div>
+
+          <div class="swatch-group-label">Lifted Dark Theme Tokens</div>
+          <div class="swatch-grid">
+            <div class="swatch-card"><div class="swatch-chip" style="background:#7B7BF2"></div><div><div class="swatch-name">Dark DE / FR</div><div class="swatch-hex">#7B7BF2 / #FF6B70</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#FFB838"></div><div><div class="swatch-name">Dark ES / UK</div><div class="swatch-hex">#FFB838 / #2DD4BF</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#151821"></div><div><div class="swatch-name">Dark Out / Ink</div><div class="swatch-hex">#7B8296 / #E6E8EE</div></div></div>
+            <div class="swatch-card"><div class="swatch-chip" style="background:#12351F;border-color:#4ADE80"></div><div><div class="swatch-name">Dark Capsule</div><div class="swatch-hex">#12351F / #4ADE80</div></div></div>
+          </div>
+        </div>
+
+        <!-- Column 3: Typography -->
+        <div>
+          <div class="ds-col-title">Typography (Inter)</div>
+          <div class="type-list">
+            <div class="type-row">
+              <span style="font-size:20px;font-weight:800;letter-spacing:-0.025em;color:#111827;">Ascension Day</span>
+              <span class="type-meta">20px / 800 · Detail Title</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:16px;font-weight:800;letter-spacing:-0.025em;color:#111827;">May 2027</span>
+              <span class="type-meta">16px / 800 · Top Nav</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:13.5px;font-weight:700;color:#111827;">May 6 – May 9</span>
+              <span class="type-meta">13.5px / 700 · Card Date</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#111827;">1 · 4 · 6 · 17 · 27</span>
+              <span class="type-meta">12.5px / 700 · Grid Num</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size:10.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#4B5563;">PUBLIC · SCHOOL · BRIDGE</span>
+              <span class="type-meta">10.5px / 700 · Micro Label</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 4: Components -->
+        <div>
+          <div class="ds-col-title">Components (v2)</div>
+          <div class="legend-list">
+            <div class="legend-item">
+              <div class="legend-preview">
+                <span class="flag-stack year-flags">
+                  <svg class="flag-svg flag-12"><use href="#flag-de"/></svg>
+                  <svg class="flag-svg flag-12"><use href="#flag-fr"/></svg>
+                  <span class="flag-more">+2</span>
+                </span>
+              </div>
+              <div>
+                <h4>Round Flag / Stack</h4>
+                <p>15–16px month / 12px year (max 2 + +N) with -2.5px overlap.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview" style="flex-direction:column;gap:2px;padding:3px;">
+                <div style="background:#4F46E5;color:#fff;font-size:8px;font-weight:700;padding:1.5px 5px;border-radius:4px;white-space:nowrap;">Pfingst · DE</div>
+                <div style="background:#F5A524;color:#111827;font-size:8px;font-weight:700;padding:1.5px 5px;border-radius:4px;white-space:nowrap;">Track 2 · ES</div>
+              </div>
+              <div>
+                <h4>Multi-Track School Bar</h4>
+                <p>Dedicated bottom lane + .track-2 stacking; clears bridge boxes.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="background:#DCFCE7;border:1px solid #22C55E;border-radius:8px;padding:3px 7px;font-size:10px;font-weight:800;color:#14532D;">4 days</div>
+              </div>
+              <div>
+                <h4>Long-Weekend Capsule</h4>
+                <p>Mint span (#DCFCE7 / #22C55E) with #15803D badge &amp; #FFF ink.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="border:1.5px dashed #15803D;border-radius:6px;padding:2px 6px;font-size:9px;font-weight:800;color:#15803D;background:#fff;">+1 bridge</div>
+              </div>
+              <div>
+                <h4>Bridge-Day Outline</h4>
+                <p>Inset clears bottom 30px lane; 5.14:1 AA #15803D stroke &amp; text.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="display:inline-flex;gap:3px;">
+                  <span style="background:#DCFCE7;border:1px solid #22C55E;color:#14532D;font-size:8.5px;font-weight:700;padding:2px 4px;border-radius:4px;">T 6</span>
+                  <span style="border:1.5px dashed #15803D;color:#15803D;font-size:8.5px;font-weight:700;padding:1px 4px;border-radius:4px;">F 7</span>
+                </div>
+              </div>
+              <div>
+                <h4>Chronological Day Strip</h4>
+                <p>Contiguous day-of-week + date tiles replacing M–S grids.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      /* 1. Populate 12-Month 2027 Year Grid in Frame 2 with 12px SVG Round Flags (max 2 + +N) */
+      const months = [
+        { name: 'Jan', cnt: 2, start: 4, days: 31, lw: {1:'lw-s',2:'lw-m',3:'lw-e'}, flags: {1:['de','fr','es','gb'], 6:['de','es']}, sch: {'1-8':'de','1-7':'es'} },
+        { name: 'Feb', cnt: 0, start: 0, days: 28, lw: {}, flags: {}, sch: {'8-12':'de','13-28':'fr','15-19':'uk'} },
+        { name: 'Mar', cnt: 3, start: 0, days: 31, lw: {25:'lw-s',26:'lw-m',27:'lw-m',28:'lw-e',29:'lw-1'}, flags: {25:['es'],26:['de','es','gb'],29:['de','fr','gb']}, sch: {'22-31':'de'} },
+        { name: 'Apr', cnt: 0, start: 3, days: 30, lw: {}, flags: {}, sch: {'1-2':'de','1-9':'uk','10-25':'fr'} },
+        { name: 'May', cnt: 8, start: 5, days: 31, active: true, today: 4, lw: {1:'lw-s',2:'lw-e',3:'lw-1',6:'lw-s',7:'lw-m',8:'lw-m',9:'lw-e',15:'lw-s',16:'lw-e',17:'lw-1',27:'lw-s',28:'lw-m',29:'lw-m',30:'lw-e',31:'lw-1'}, br: [7,28], flags: {1:['de','fr','es'],2:['es'],3:['gb'],6:['de','fr'],8:['fr'],17:['de','fr'],27:['de'],31:['gb']}, sch: {'6-9':'fr','18-29':'de','31-31':'uk'} },
+        { name: 'Jun', cnt: 0, start: 1, days: 30, lw: {}, flags: {}, sch: {'1-4':'uk','22-30':'es'} },
+        { name: 'Jul', cnt: 1, start: 3, days: 31, lw: {}, flags: {14:['fr']}, sch: {'1-31':'es','3-31':'fr'} },
+        { name: 'Aug', cnt: 2, start: 6, days: 31, lw: {28:'lw-s',29:'lw-e',30:'lw-1'}, flags: {15:['de','fr','es'],30:['gb']}, sch: {'1-31':'fr'} },
+        { name: 'Sep', cnt: 0, start: 2, days: 30, lw: {}, flags: {}, sch: {'1-7':'es','2-13':'de'} },
+        { name: 'Oct', cnt: 2, start: 4, days: 31, lw: {9:'lw-s',10:'lw-e',11:'lw-s',12:'lw-e'}, br: [11], flags: {3:['de'],12:['es']}, sch: {'23-31':'fr','25-29':'uk'} },
+        { name: 'Nov', cnt: 2, start: 0, days: 30, lw: {1:'lw-1',11:'lw-s',12:'lw-m',13:'lw-m',14:'lw-e'}, br: [12], flags: {1:['de','fr','es'],11:['fr']}, sch: {'1-7':'fr','2-5':'de'} },
+        { name: 'Dec', cnt: 6, start: 2, days: 31, lw: {4:'lw-s',5:'lw-e',6:'lw-s',7:'lw-m',8:'lw-e',25:'lw-s',26:'lw-e',27:'lw-s',28:'lw-e'}, br: [7], flags: {6:['es'],8:['es'],25:['de','fr','es','gb'],26:['de'],27:['gb'],28:['gb']}, sch: {'18-31':'fr','20-31':'uk'} }
+      ];
+
+      const colorMap = { de: 'var(--de)', fr: 'var(--fr)', es: 'var(--es)', uk: 'var(--uk)' };
+      const grid = document.getElementById('yearGrid2027');
+
+      function dayHasSch(schObj, d) {
+        const res = [];
+        for (const range in schObj) {
+          const [a, b] = range.split('-').map(Number);
+          if (d >= a && d <= b) res.push(colorMap[schObj[range]]);
+        }
+        return res;
+      }
+
+      if (grid) {
+        grid.innerHTML = months.map(m => {
+          let cells = '';
+          for (let i = 0; i < m.start; i++) cells += '<span class="yd" role="gridcell" aria-hidden="true"></span>';
+          for (let d = 1; d <= m.days; d++) {
+            const dow = (m.start + d - 1) % 7;
+            const cls = ['yd'];
+            if (dow >= 5) cls.push('wk');
+            if (m.lw[d]) cls.push(m.lw[d]);
+            if (m.br && m.br.includes(d)) cls.push('br');
+            if (m.today === d) cls.push('today');
+            if (m.name === 'May' && d === 17) cls.push('hovered');
+
+            let flagHtml = '';
+            const fl = m.flags[d];
+            if (fl && fl.length) {
+              const shown = fl.slice(0, 2).map(c => `<svg class="flag-svg flag-12" aria-hidden="true"><use href="#flag-${c}"/></svg>`).join('');
+              const extra = fl.length > 2 ? `<span class="flag-more">+${fl.length - 2}</span>` : '';
+              flagHtml = `<span class="yd-flags"><span class="flag-stack year-flags">${shown}${extra}</span></span>`;
+            }
+
+            const schCols = dayHasSch(m.sch, d);
+            let schHtml = '';
+            if (schCols[0]) schHtml += `<span class="yd-sch" style="background:${schCols[0]}" aria-hidden="true"></span>`;
+            if (schCols[1]) schHtml += `<span class="yd-sch2" style="background:${schCols[1]}" aria-hidden="true"></span>`;
+
+            cells += `<span class="${cls.join(' ')}" role="gridcell"><span class="yd-num">${d}</span>${flagHtml}${schHtml}</span>`;
+          }
+          const badge = m.cnt ? `<span class="ym-cnt">${m.cnt} ${m.cnt === 1 ? 'event' : 'events'}</span>` : '';
+          return `
+            <div class="ym-card${m.active ? ' active-month' : ''}" tabindex="0">
+              <div class="ym-head"><span class="ym-title">${m.name}</span>${badge}</div>
+              <div class="ym-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+              <div class="ym-days">${cells}</div>
+            </div>`;
+        }).join('');
+      }
+
+      /* 2. Scale 1440x900 Browser Windows to Fit Viewport Width Cleanly */
+      function scaleWindows() {
+        document.querySelectorAll('.window-stage').forEach(stage => {
+          const win = stage.querySelector('.browser-window');
+          if (!win) return;
+          const avail = stage.clientWidth;
+          const scale = Math.min(1, avail / 1440);
+          win.style.transform = `scale(${scale})`;
+          stage.style.height = `${Math.round(900 * scale)}px`;
+        });
+      }
+      scaleWindows();
+      window.addEventListener('resize', scaleWindows);
+
+      /* 3. Floating Page-Level Light/Dark Toggle for Frames 1-3 */
+      const btn = document.getElementById('pageThemeToggle');
+      const lbl = document.getElementById('pageThemeLabel');
+      const switchables = document.querySelectorAll('.switchable-frame');
+      let isDark = false;
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          isDark = !isDark;
+          switchables.forEach(el => el.classList.toggle('theme-dark', isDark));
+          btn.classList.toggle('is-dark', isDark);
+          btn.setAttribute('aria-pressed', String(isDark));
+          lbl.textContent = isDark ? 'Switch to Light' : 'Switch to Dark';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

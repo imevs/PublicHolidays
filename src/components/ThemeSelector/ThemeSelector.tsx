@@ -1,4 +1,8 @@
 import React, { useEffect, useState } from "react";
+import {
+    BREAKAWAY_THEME_KEY,
+    LEGACY_THEME_KEY,
+} from "../../hooks/useBreakawaySettings.ts";
 import type { ThemeId } from "../../i18n/types.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import styles from "./ThemeSelector.module.css";
@@ -9,8 +13,10 @@ export interface Theme {
 }
 
 const themes: Theme[] = [
-    { id: "neutral", icon: "⚪" },
+    { id: "light", icon: "☀️" },
     { id: "dark", icon: "🌙" },
+    { id: "system", icon: "💻" },
+    { id: "neutral", icon: "⚪" },
     { id: "ocean", icon: "🌊" },
     { id: "sunset", icon: "🌅" },
     { id: "ios", icon: "🍎" },
@@ -23,47 +29,97 @@ const themes: Theme[] = [
     { id: "book", icon: "📖" },
 ];
 
-const THEME_STORAGE_KEY = "theme";
-const DEFAULT_THEME: ThemeId = "neutral";
+const DEFAULT_THEME: ThemeId = "light";
+
+function getSystemResolvedTheme(): "light" | "dark" {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return "light";
+    }
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function isBreakawayThemeMode(theme: string): theme is "light" | "dark" | "system" {
+    return theme === "light" || theme === "dark" || theme === "system";
+}
+
+function readInitialTheme(): ThemeId {
+    try {
+        const savedLegacy = localStorage.getItem(LEGACY_THEME_KEY);
+        if (
+            savedLegacy &&
+            !isBreakawayThemeMode(savedLegacy) &&
+            themes.some((item) => item.id === savedLegacy)
+        ) {
+            return savedLegacy as ThemeId;
+        }
+        const savedBreakaway = localStorage.getItem(BREAKAWAY_THEME_KEY);
+        if (savedBreakaway && isBreakawayThemeMode(savedBreakaway)) {
+            return savedBreakaway;
+        }
+        if (savedLegacy === "light" || savedLegacy === "dark") {
+            return savedLegacy;
+        }
+        return DEFAULT_THEME;
+    } catch (error) {
+        console.error("Failed to read theme from localStorage:", error);
+        return DEFAULT_THEME;
+    }
+}
 
 /**
  * Self-contained theme selector component that manages theme state,
- * localStorage persistence, and DOM updates internally.
+ * localStorage persistence (aligned with breakaway_theme), and DOM updates.
  */
 export const ThemeSelector: React.FC = () => {
     const { t } = useTranslation();
-    // Initialize theme from localStorage or use default
-    const [currentTheme, setCurrentTheme] = useState<string>(() => {
-        try {
-            const saved = localStorage.getItem(THEME_STORAGE_KEY);
-            if (saved && themes.some(t => t.id === saved)) {
-                return saved;
-            }
-            return DEFAULT_THEME;
-        } catch (error) {
-            console.error("Failed to read theme from localStorage:", error);
-            return DEFAULT_THEME;
-        }
-    });
+    const [currentTheme, setCurrentTheme] = useState<ThemeId>(readInitialTheme);
+    const [systemTheme, setSystemTheme] = useState<"light" | "dark">(getSystemResolvedTheme);
 
-    // Apply theme to DOM and save to localStorage whenever it changes
     useEffect(() => {
-        // Update data-theme attribute on document root
-        document.documentElement.setAttribute("data-theme", currentTheme);
+        if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+            return;
+        }
+        const media = window.matchMedia("(prefers-color-scheme: dark)");
+        const handleChange = () => {
+            setSystemTheme(media.matches ? "dark" : "light");
+        };
+        handleChange();
 
-        // Save to localStorage
+        if (typeof media.addEventListener === "function") {
+            media.addEventListener("change", handleChange);
+            return () => media.removeEventListener("change", handleChange);
+        }
+        if (typeof media.addListener === "function") {
+            media.addListener(handleChange);
+            return () => media.removeListener(handleChange);
+        }
+    }, []);
+
+    const resolvedDataTheme =
+        currentTheme === "system" ? systemTheme : currentTheme;
+
+    useEffect(() => {
+        document.documentElement.setAttribute("data-theme", resolvedDataTheme);
+    }, [resolvedDataTheme]);
+
+    const handleThemeChange = (newTheme: string) => {
+        if (!themes.some((item) => item.id === newTheme)) return;
+        const typedTheme = newTheme as ThemeId;
+        setCurrentTheme(typedTheme);
+
         try {
-            localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+            if (isBreakawayThemeMode(typedTheme)) {
+                localStorage.setItem(BREAKAWAY_THEME_KEY, typedTheme);
+                const resolved =
+                    typedTheme === "system" ? getSystemResolvedTheme() : typedTheme;
+                localStorage.setItem(LEGACY_THEME_KEY, resolved);
+            } else {
+                localStorage.setItem(LEGACY_THEME_KEY, typedTheme);
+            }
         } catch (error) {
             console.error("Failed to save theme to localStorage:", error);
         }
-    }, [currentTheme]);
-
-    const handleThemeChange = (newTheme: string) => {
-        setCurrentTheme(newTheme);
     };
-
-    // const currentThemeData = themes.find(t => t.id === currentTheme) || themes[0];
 
     return (
         <div className={styles.themeSelector}>

@@ -1,0 +1,245 @@
+.root {
+  background: var(--bg-app);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.settingsHeader {
+  padding: 10px 18px 8px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.settingsScroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.setSecLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 0 6px 4px;
+}
+
+.setGroup {
+  background: var(--bg-surface);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 10px;
+}
+
+.themeOpt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-subtle);
+  min-height: 70px;
+  cursor: pointer;
+}
+
+.themeOpt.active {
+  border-color: var(--de);
+  background: var(--de-soft);
+}
+
+.themeThumb {
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  gap: 4px;
+  position: relative;
+}
+
+.themeThumb.light {
+  background: #FFFFFF;
+}
+
+.themeThumb.dark {
+  background: #0B0D12;
+  border-color: #252A38;
+}
+
+.themeThumb.system {
+  background: linear-gradient(135deg, #FFFFFF 50%, #0B0D12 50%);
+}
+
+.ttBar {
+  height: 5px;
+  width: 62%;
+  border-radius: 999px;
+  background: #E2E8F0;
+}
+
+.themeThumb.dark .ttBar {
+  background: #252A38;
+}
+
+.ttMint {
+  height: 7px;
+  width: 80%;
+  border-radius: 4px;
+  background: #DCFCE7;
+}
+
+.themeThumb.dark .ttMint {
+  background: #12351F;
+  border: 1px solid #4ADE80;
+}
+
+.ttDots {
+  display: flex;
+  gap: 3px;
+  margin-top: auto;
+}
+
+.ttDots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: block;
+}
+
+.themeLabel {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.themeOpt.active .themeLabel {
+  color: var(--de-ink);
+}
+
+.setRow {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  background: transparent;
+  gap: 8px;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  font-family: inherit;
+  position: relative;
+}
+
+.setRow:first-child {
+  border-top: none;
+}
+
+button.setRow,
+a.setRow {
+  cursor: pointer;
+}
+
+.setRowTitle {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.setRowVal {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.setSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.langList {
+  border-top: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.langRow {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+}
+
+.langRow:first-child {
+  border-top: none;
+}
+
+.langRow.active {
+  background: var(--de-soft);
+}
+
+.langLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.langNative {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.langEn {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.langCheck {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--de-ink);
+}

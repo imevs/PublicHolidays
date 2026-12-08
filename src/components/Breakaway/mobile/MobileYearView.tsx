@@ -1,0 +1,471 @@
+import React, { useMemo, useRef, useState } from "react";
+import type { CountryCode } from "../../../data/countryNames.ts";
+import { getSubregionName } from "../../../data/subregionNames.ts";
+import type { CalendarLayers, WeekStart } from "../../../hooks/useBreakawaySettings.ts";
+import { useTranslation } from "../../../i18n/useTranslation.ts";
+import type { CalendarEvent } from "../../../types/index.ts";
+import {
+    buildYearMonthDates,
+    computeBreaksForYear,
+    filterHolidaysBySubregion,
+} from "../../../utils/breakPlanner.ts";
+import { formatDateString, isWeekend } from "../../../utils/dateUtils.ts";
+import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { CountryFlag } from "../CountryFlag.tsx";
+import styles from "./MobileYearView.module.css";
+import {
+    formatMonthShort,
+    getOrderedWeekdays,
+    getSelectedCountryAccent,
+    getUtcDaysInMonth,
+    getYearOptions,
+    isSchoolHolidayEvent,
+} from "./mobileUtils.ts";
+
+export const BREAKAWAY_REGION_BANNER_DISMISSED_KEY = "breakaway_region_banner_dismissed";
+
+export interface MobileYearViewProps {
+    currentDate: UTCDate;
+    holidaysData: readonly CalendarEvent[];
+    selectedCountries: readonly CountryCode[];
+    primaryCountry: CountryCode;
+    countrySubregions: Readonly<Record<string, string>>;
+    weekStart: WeekStart;
+    layers: CalendarLayers;
+    onYearChange: (year: number) => void;
+    onSelectMonth: (month: number) => void;
+    onSwitchToMonth: () => void;
+    onToday: () => void;
+    onOpenSearch: () => void;
+    onOpenLayers: () => void;
+    onOpenCountries: () => void;
+}
+
+interface DayVisualMeta {
+    publicColors: string[];
+    schoolColors: string[];
+}
+
+export const MobileYearView: React.FC<MobileYearViewProps> = ({
+    currentDate,
+    holidaysData,
+    selectedCountries,
+    primaryCountry,
+    countrySubregions,
+    weekStart,
+    layers,
+    onYearChange,
+    onSelectMonth,
+    onSwitchToMonth,
+    onToday,
+    onOpenSearch,
+    onOpenLayers,
+    onOpenCountries,
+}) => {
+    const { t, format, intlLocale, getCountryName } = useTranslation();
+    const year = currentDate.getFullYear();
+    const today = useMemo(() => new UTCDate(), []);
+    const activeMonthRef = useRef<HTMLButtonElement | null>(null);
+
+    const [isRegionBannerDismissed, setIsRegionBannerDismissed] = useState<boolean>(() => {
+        try {
+            const raw =
+                typeof window !== "undefined"
+                    ? window.localStorage.getItem(BREAKAWAY_REGION_BANNER_DISMISSED_KEY)
+                    : null;
+            return raw === "1" || raw === "true";
+        } catch {
+            return false;
+        }
+    });
+
+    const effectivePrimary = selectedCountries.includes(primaryCountry)
+        ? primaryCountry
+        : selectedCountries[0];
+    const primarySub = effectivePrimary
+        ? (countrySubregions[effectivePrimary] ?? countrySubregions[effectivePrimary.toUpperCase()])
+        : undefined;
+    const primarySubName = primarySub && primarySub !== "ALL" ? getSubregionName(primarySub) : undefined;
+    const addedCountriesCount = Math.max(0, selectedCountries.length - 1);
+
+    const handleDismissRegionBanner = () => {
+        setIsRegionBannerDismissed(true);
+        try {
+            window.localStorage.setItem(BREAKAWAY_REGION_BANNER_DISMISSED_KEY, "1");
+        } catch {
+            // ignore storage errors
+        }
+    };
+
+    const yearOptions = useMemo(() => getYearOptions(year), [year]);
+    const orderedWeekdays = useMemo(
+        () => getOrderedWeekdays(t.dates.weekdaysShort, weekStart),
+        [t.dates.weekdaysShort, weekStart],
+    );
+
+    const filteredEvents = useMemo(
+        () => filterHolidaysBySubregion(holidaysData, selectedCountries, countrySubregions),
+        [holidaysData, selectedCountries, countrySubregions],
+    );
+
+    const breakPlan = useMemo(
+        () =>
+            computeBreaksForYear(
+                year,
+                holidaysData,
+                selectedCountries,
+                primaryCountry,
+                countrySubregions,
+                {
+                    includeBridges: layers.bridgeDays,
+                    overlapMode: layers.overlapMode,
+                },
+            ),
+        [year, holidaysData, selectedCountries, primaryCountry, countrySubregions, layers.bridgeDays, layers.overlapMode],
+    );
+
+    const { dayMetaByDate, monthHolidayCounts } = useMemo(() => {
+        const metaMap = new Map<DateString, DayVisualMeta>();
+        const monthCounts = Array.from({ length: 12 }, () => 0);
+
+        const ensureMeta = (dateStr: DateString): DayVisualMeta => {
+            let entry = metaMap.get(dateStr);
+            if (!entry) {
+                entry = { publicColors: [], schoolColors: [] };
+                metaMap.set(dateStr, entry);
+            }
+            return entry;
+        };
+
+        const publicSeenPerDate = new Map<DateString, Set<string>>();
+        const schoolSeenPerDate = new Map<DateString, Set<string>>();
+
+        for (const ev of filteredEvents) {
+            if (!ev.date.startsWith(`${year}-`)) continue;
+            const monthIdx = Number(ev.date.slice(5, 7)) - 1;
+
+            if (ev.kind === "publicHoliday") {
+                if (isSchoolHolidayEvent(ev)) {
+                    if (!layers.schoolHolidays) continue;
+                    const accent = getSelectedCountryAccent(ev.countryCode, selectedCountries);
+                    const seen = schoolSeenPerDate.get(ev.date) ?? new Set<string>();
+                    if (!seen.has(ev.countryCode)) {
+                        seen.add(ev.countryCode);
+                        schoolSeenPerDate.set(ev.date, seen);
+                        ensureMeta(ev.date).schoolColors.push(accent.main);
+                    }
+                } else {
+                    if (!layers.publicHolidays) continue;
+                    const accent = getSelectedCountryAccent(ev.countryCode, selectedCountries);
+                    const seen = publicSeenPerDate.get(ev.date) ?? new Set<string>();
+                    if (!seen.has(ev.countryCode)) {
+                        seen.add(ev.countryCode);
+                        publicSeenPerDate.set(ev.date, seen);
+                        ensureMeta(ev.date).publicColors.push(accent.main);
+                    }
+                    if (monthIdx >= 0 && monthIdx < 12) {
+                        monthCounts[monthIdx]++;
+                    }
+                }
+            } else {
+                if (!layers.publicHolidays) continue;
+                const seen = publicSeenPerDate.get(ev.date) ?? new Set<string>();
+                const key = `custom:${ev.color || "default"}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    publicSeenPerDate.set(ev.date, seen);
+                    ensureMeta(ev.date).publicColors.push("var(--de)");
+                }
+                if (monthIdx >= 0 && monthIdx < 12) {
+                    monthCounts[monthIdx]++;
+                }
+            }
+        }
+
+        return { dayMetaByDate: metaMap, monthHolidayCounts: monthCounts };
+    }, [filteredEvents, year, layers.publicHolidays, layers.schoolHolidays, selectedCountries]);
+
+    const handleTodayClick = () => {
+        onToday();
+        if (activeMonthRef.current && typeof activeMonthRef.current.scrollIntoView === "function") {
+            activeMonthRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+    };
+
+    return (
+        <div className={styles.root}>
+            <div className={styles.topNav}>
+                <div className={styles.yearBtn}>
+                    <span>{year} ▾</span>
+                    <select
+                        className={styles.yearSelect}
+                        value={year}
+                        aria-label={t.controls.selectYear}
+                        onChange={(e) => onYearChange(Number(e.target.value))}
+                    >
+                        {yearOptions.map((y) => (
+                            <option key={y} value={y}>
+                                {y}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+
+                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${styles.active}`}
+                        role="tab"
+                        aria-selected="true"
+                    >
+                        {t.breakaway.year}
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.segItem}
+                        role="tab"
+                        aria-selected="false"
+                        onClick={onSwitchToMonth}
+                    >
+                        {t.breakaway.month}
+                    </button>
+                </div>
+
+                <div className={styles.topNavGroup}>
+                    <button
+                        type="button"
+                        className={styles.todayPill}
+                        aria-label={t.controls.todayAria}
+                        onClick={handleTodayClick}
+                    >
+                        {t.controls.today}
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.iconBtn}
+                        aria-label={t.breakaway.searchHolidaysAria}
+                        onClick={onOpenSearch}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                            <circle cx="9" cy="9" r="6" />
+                            <path d="M14 14l4 4" strokeLinecap="round" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.iconBtn}
+                        aria-label={t.breakaway.layersAndFiltersAria}
+                        onClick={onOpenLayers}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                            <path d="M3 5h14M6 10h8M8.5 15h3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            {!isRegionBannerDismissed && effectivePrimary && (
+                <div className={styles.regionBanner}>
+                    <span className={styles.regionBannerText}>
+                        <CountryFlag countryCode={effectivePrimary} size={14} decorative />
+                        <span>
+                            {getCountryName(effectivePrimary)}
+                            {primarySubName ? ` · ${primarySubName}` : ""} {t.breakaway.detected}
+                            {addedCountriesCount > 0
+                                ? ` (${format(t.breakaway.addedMore, { count: addedCountriesCount })})`
+                                : ""} ·{" "}
+                            <button
+                                type="button"
+                                className={styles.regionBannerLink}
+                                onClick={onOpenCountries}
+                            >
+                                {t.breakaway.manage} ›
+                            </button>
+                        </span>
+                    </span>
+                    <button
+                        type="button"
+                        className={styles.regionBannerClose}
+                        aria-label={t.breakaway.dismissRegionBanner}
+                        onClick={handleDismissRegionBanner}
+                    >
+                        ×
+                    </button>
+                </div>
+            )}
+
+            {selectedCountries.length > 0 && (
+                <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
+                    {selectedCountries.map((cc) => {
+                        const accent = getSelectedCountryAccent(cc, selectedCountries);
+                        const sub = countrySubregions[cc] ?? countrySubregions[cc.toUpperCase()];
+                        const subName = sub && sub !== "ALL" ? getSubregionName(sub) : undefined;
+                        return (
+                            <button
+                                key={cc}
+                                type="button"
+                                className={styles.countryChip}
+                                style={{
+                                    background: accent.soft,
+                                    borderColor: accent.main,
+                                    color: accent.ink,
+                                }}
+                                onClick={onOpenCountries}
+                            >
+                                <CountryFlag countryCode={cc} size={14} decorative />
+                                <span>
+                                    {cc}
+                                    {subName ? ` · ${subName}` : ""}
+                                </span>
+                            </button>
+                        );
+                    })}
+                </div>
+            )}
+
+            {(layers.publicHolidays || layers.schoolHolidays || layers.longWeekends || layers.bridgeDays) && (
+                <div className={styles.yearLegend} aria-label={t.breakaway.yearLegendAria}>
+                    {layers.publicHolidays && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylDot} aria-hidden="true" />
+                            {t.breakaway.holidayShort}
+                        </span>
+                    )}
+                    {layers.schoolHolidays && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylBar} aria-hidden="true" />
+                            {t.breakaway.schoolBarShort}
+                        </span>
+                    )}
+                    {layers.longWeekends && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylLw} aria-hidden="true" />
+                            {t.breakaway.longWkndShort}
+                        </span>
+                    )}
+                    {layers.bridgeDays && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylBr} aria-hidden="true" />
+                            {t.breakaway.bridgePlusOne}
+                        </span>
+                    )}
+                </div>
+            )}
+
+            <div className={styles.yearGrid} role="region" aria-label={format(t.breakaway.yearOverviewMobileAria, { year })}>
+                {Array.from({ length: 12 }, (_, month) => {
+                    const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+                    const monthDates = buildYearMonthDates(year, month, weekStart);
+                    const daysInMonth = getUtcDaysInMonth(year, month);
+                    const count = monthHolidayCounts[month];
+                    const shortLabel = formatMonthShort(year, month, intlLocale);
+
+                    return (
+                        <button
+                            key={month}
+                            ref={isCurrentMonth ? activeMonthRef : undefined}
+                            type="button"
+                            className={`${styles.mm} ${isCurrentMonth ? styles.mmActive : ""}`}
+                            aria-label={`${t.dates.months[month] ?? shortLabel} ${year}`}
+                            onClick={() => onSelectMonth(month)}
+                        >
+                            <span className={styles.mmHead}>
+                                <span>{shortLabel}</span>
+                                {count > 0 && <span className={styles.mmCnt}>{count}</span>}
+                            </span>
+
+                            <span className={styles.mmDow} aria-hidden="true">
+                                {orderedWeekdays.map((w, idx) => (
+                                    <span key={idx}>{w.slice(0, 1).toUpperCase()}</span>
+                                ))}
+                            </span>
+
+                            <span className={styles.mmDays}>
+                                {monthDates.map((dt, slotIdx) => {
+                                    if (!dt) {
+                                        return <span key={`empty-${slotIdx}`} className={styles.md} />;
+                                    }
+                                    const dateStr = formatDateString(dt);
+                                    const dayNum = dt.getDate();
+                                    const colIdx = slotIdx % 7;
+                                    const isWknd = isWeekend(dt.getDay());
+                                    const isTodayCell = dt.isToday();
+
+                                    const lwMeta = layers.longWeekends
+                                        ? breakPlan.longWeekendDateMap.get(dateStr)
+                                        : undefined;
+
+                                    let lwClass = "";
+                                    if (lwMeta) {
+                                        const prevSlot = slotIdx > 0 ? monthDates[slotIdx - 1] : null;
+                                        const nextSlot = slotIdx + 1 < monthDates.length ? monthDates[slotIdx + 1] : null;
+                                        const prevMeta = prevSlot && colIdx > 0 && dayNum > 1
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(prevSlot))
+                                            : undefined;
+                                        const nextMeta = nextSlot && colIdx < 6 && dayNum < daysInMonth
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(nextSlot))
+                                            : undefined;
+
+                                        const prevConn = prevMeta?.breakId === lwMeta.breakId;
+                                        const nextConn = nextMeta?.breakId === lwMeta.breakId;
+
+                                        if (!prevConn && !nextConn) lwClass = styles.lw1;
+                                        else if (!prevConn && nextConn) lwClass = styles.lwS;
+                                        else if (prevConn && nextConn) lwClass = styles.lwM;
+                                        else lwClass = styles.lwE;
+                                    }
+
+                                    const isBridge = Boolean(layers.bridgeDays && lwMeta?.isBridge);
+                                    const dayMeta = dayMetaByDate.get(dateStr);
+                                    const dots = dayMeta?.publicColors.slice(0, 4) ?? [];
+                                    const schBars = dayMeta?.schoolColors.slice(0, 2) ?? [];
+
+                                    const className = [
+                                        styles.md,
+                                        isWknd ? styles.wk : "",
+                                        lwClass,
+                                        isBridge ? styles.br : "",
+                                        isTodayCell ? styles.today : "",
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ");
+
+                                    return (
+                                        <span key={dateStr} className={className}>
+                                            {dayNum}
+                                            {dots.length > 0 && (
+                                                <span className={styles.mdDots} aria-hidden="true">
+                                                    {dots.map((color, dIdx) => (
+                                                        <i key={dIdx} style={{ background: color }} />
+                                                    ))}
+                                                </span>
+                                            )}
+                                            {schBars[0] && (
+                                                <span
+                                                    className={styles.mdSch}
+                                                    style={{ background: schBars[0] }}
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            {schBars[1] && (
+                                                <span
+                                                    className={styles.mdSch2}
+                                                    style={{ background: schBars[1] }}
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                        </span>
+                                    );
+                                })}
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+
+            <div className={styles.zoomHint}>{t.breakaway.tapMonthToZoom}</div>
+        </div>
+    );
+};
+
+export default MobileYearView;

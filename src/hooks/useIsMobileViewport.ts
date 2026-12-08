@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const MOBILE_VIEWPORT_QUERY = "(max-width: 768px), (orientation: landscape) and (max-height: 540px)";
+const MOBILE_VIEWPORT_QUERY = "(max-width: 767px), (orientation: landscape) and (max-height: 540px)";
 
 function getIsMobileViewport(): boolean {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
