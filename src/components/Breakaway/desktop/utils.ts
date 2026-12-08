@@ -89,10 +89,6 @@ export function groupPublicHolidays(
             (a, b) => (orderMap.get(a) ?? 999) - (orderMap.get(b) ?? 999),
         );
 
-        const isSharedByAll =
-            selectedCountries.length >= 2 &&
-            selectedCountries.every((cc) => uniqueCountries.includes(cc));
-
         groups.push({
             key,
             name: key,
@@ -100,7 +96,6 @@ export function groupPublicHolidays(
             localNames,
             countryCodes: uniqueCountries,
             events: groupEvents,
-            isSharedByAll,
         });
     }
 

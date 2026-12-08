@@ -182,7 +182,6 @@ describe("SeoLandingSection and root Index routing", () => {
                 schoolHolidays: true,
                 longWeekends: false,
                 bridgeDays: true,
-                overlapMode: false,
             })
         );
         window.location.hash = "#date=2026-06-01";

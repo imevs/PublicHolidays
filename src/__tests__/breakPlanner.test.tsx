@@ -79,7 +79,6 @@ describe("Breakaway Phase 1 foundations", () => {
             expect(result.current.weekStart).toBe("mon");
             expect(result.current.defaultView).toBe("year");
             expect(result.current.layers.publicHolidays).toBe(true);
-            expect(result.current.layers.overlapMode).toBe(false);
 
             act(() => {
                 result.current.setThemeMode("light");
@@ -222,10 +221,9 @@ describe("Breakaway Phase 1 foundations", () => {
             expect(filtered.some((e) => e.kind === "publicHoliday" && e.name === "Ascension Day")).toBe(true);
         });
 
-        it("computes natural long weekends, +1 bridge PTO opportunities, and overlap mode", () => {
+        it("computes natural long weekends and +1 bridge PTO opportunities", () => {
             const plan = computeBreaksForYear(2027, sampleEvents, ["DE", "FR"], "DE", {}, {
                 includeBridges: true,
-                overlapMode: false,
             });
 
             expect(plan.breaks.length).toBe(2);
@@ -242,14 +240,6 @@ describe("Breakaway Phase 1 foundations", () => {
             expect(plan.kpis.totalBreakDays).toBe(7);
             expect(plan.kpis.totalBridgePtoDays).toBe(1);
             expect(plan.kpis.peakMonthIndex).toBe(4); // May
-
-            const overlapPlan = computeBreaksForYear(2027, sampleEvents, ["DE", "FR"], "DE", {}, {
-                includeBridges: true,
-                overlapMode: true,
-            });
-            // Only Jan 1 is shared by both DE and FR
-            expect(overlapPlan.breaks.length).toBe(1);
-            expect(overlapPlan.breaks[0].startDate).toBe("2027-01-01");
         });
 
         it("aggregates multi-country breaks, deduplicates overlapping ranges, and computes combined KPIs", () => {
@@ -279,7 +269,6 @@ describe("Breakaway Phase 1 foundations", () => {
 
             const aggregated = computeAggregatedBreaksForYear(2027, multiEvents, ["DE", "FR"], "DE", {}, {
                 includeBridges: true,
-                overlapMode: false,
             });
 
             // Jan 1-3 (DE, FR), May 6-9 (DE, FR merged), Oct 30-Nov 1 (FR)
@@ -308,20 +297,11 @@ describe("Breakaway Phase 1 foundations", () => {
             expect(aggregated.kpis.peakMonthIndex).toBe(4);
             expect(aggregated.kpis.peakMonthDays).toBe(4);
             expect(aggregated.kpis.longestBreak?.id).toBe("2027-05-06_2027-05-09");
-
-            // When overlapMode is true, delegates to computeBreaksForYear
-            const overlapAggregated = computeAggregatedBreaksForYear(2027, multiEvents, ["DE", "FR"], "DE", {}, {
-                includeBridges: true,
-                overlapMode: true,
-            });
-            expect(overlapAggregated.breaks).toHaveLength(1);
-            expect(overlapAggregated.breaks[0].id).toBe("2027-01-01_2027-01-03");
         });
 
         it("computeAnalyticsFromBreaks computes unique year days off and KPIs for a filtered subset", () => {
             const dePlan = computeBreaksForYear(2027, sampleEvents, ["DE"], "DE", {}, {
                 includeBridges: true,
-                overlapMode: false,
             });
             const bridgeOnly = dePlan.breaks.filter((b) => b.isBridge);
             const analytics = computeAnalyticsFromBreaks(2027, bridgeOnly);

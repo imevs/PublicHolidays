@@ -162,11 +162,12 @@ describe("Breakaway Phase 4 integration", () => {
             render(<SettingsHarness />);
 
             fireEvent.click(screen.getByRole("tab", { name: "Appearance" }));
-            const overlapSwitch = screen.getByRole("switch", { name: /Overlap mode/i });
-            expect(overlapSwitch).toHaveAttribute("aria-checked", "false");
-            fireEvent.click(overlapSwitch);
-            expect(overlapSwitch).toHaveAttribute("aria-checked", "true");
-            expect(screen.getByText("Overlap on")).toBeInTheDocument();
+            const publicHolidaysSwitch = screen.getByRole("switch", { name: /Public holidays/i });
+            expect(publicHolidaysSwitch).toHaveAttribute("aria-checked", "true");
+            expect(screen.getByText(/Public holidays visible/i)).toBeInTheDocument();
+            fireEvent.click(publicHolidaysSwitch);
+            expect(publicHolidaysSwitch).toHaveAttribute("aria-checked", "false");
+            expect(screen.getByText(/Public holidays hidden/i)).toBeInTheDocument();
 
             fireEvent.click(screen.getByRole("tab", { name: "Countries" }));
             expect(screen.getByText("★ Primary")).toBeInTheDocument();
@@ -219,8 +220,12 @@ describe("Breakaway Phase 4 integration", () => {
                 expect(document.title).toBe("Breakaway — Public & School Holidays 2026");
             });
 
-            // Mobile month view shows back-to-year button for 2026
-            expect(screen.getByRole("button", { name: /Back to 2026 year view/i })).toBeInTheDocument();
+            // Mobile month view shows Year/Month tabs with Month selected and month navigation controls
+            const yearTab = screen.getByRole("tab", { name: /Year/i });
+            const monthTab = screen.getByRole("tab", { name: /Month/i });
+            expect(yearTab).toHaveAttribute("aria-selected", "false");
+            expect(monthTab).toHaveAttribute("aria-selected", "true");
+            expect(screen.getByRole("button", { name: /Previous month/i })).toBeInTheDocument();
         });
     });
 

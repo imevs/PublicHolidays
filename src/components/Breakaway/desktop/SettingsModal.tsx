@@ -102,7 +102,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         { key: "schoolHolidays", label: t.breakaway.schoolHolidays, swatchClass: styles.layerSwatchSch },
         { key: "longWeekends", label: t.breakaway.longWeekends, swatchClass: styles.layerSwatchLw },
         { key: "bridgeDays", label: t.breakaway.bridgeDays, swatchClass: styles.layerSwatchBridge },
-        { key: "overlapMode", label: t.breakaway.overlapMode, swatchClass: styles.layerSwatchOverlap },
     ];
     const [activeTab, setActiveTab] = useState<SettingsTab>("general");
     const [langMenuOpen, setLangMenuOpen] = useState(false);
@@ -464,11 +463,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 <div className={styles.livePreviewCard} aria-label={t.breakaway.layerPreviewAria}>
                                     <div className={styles.previewHeader}>
                                         <span>{getMonthName(4)} {year}</span>
-                                        {settings.layers.overlapMode && (
-                                            <span className={styles.previewOverlapBadge}>
-                                                {t.breakaway.overlapOn}
-                                            </span>
-                                        )}
                                     </div>
                                     <div className={styles.previewWeekGrid}>
                                         <div

@@ -53,7 +53,6 @@ export interface BreakPlanResult {
 
 export interface ComputeBreaksOptions {
     includeBridges: boolean;
-    overlapMode: boolean;
 }
 
 export interface SchoolHolidayWeekBar {
@@ -305,7 +304,6 @@ export function computeBreaksForYear(
     const effectivePrimary: CountryCode = selectedCountries.includes(primaryCountry)
         ? primaryCountry
         : selectedCountries[0];
-    const useOverlap = options.overlapMode && selectedCountries.length >= 2;
 
     const publicByDate = new Map<DateString, HolidayWithCountry[]>();
     for (const ev of filteredEvents) {
@@ -329,17 +327,8 @@ export function computeBreaksForYear(
         const dayEvents = publicByDate.get(dateStr) ?? [];
         const weekend = isWeekend(curr.getDay());
 
-        let relevantHolidays: HolidayWithCountry[];
-        let isHolidayOff: boolean;
-
-        if (useOverlap) {
-            const countriesPresent = new Set(dayEvents.map((h) => h.countryCode));
-            isHolidayOff = selectedCountries.every((cc) => countriesPresent.has(cc));
-            relevantHolidays = isHolidayOff ? dayEvents : [];
-        } else {
-            relevantHolidays = dayEvents.filter((h) => h.countryCode === effectivePrimary);
-            isHolidayOff = relevantHolidays.length > 0;
-        }
+        const relevantHolidays = dayEvents.filter((h) => h.countryCode === effectivePrimary);
+        const isHolidayOff = relevantHolidays.length > 0;
 
         timeline.push({
             date: new UTCDate(curr),
@@ -515,9 +504,9 @@ export function computeBreaksForYear(
 
 /**
  * Computes multi-country aggregated long weekends and `+1 bridge` PTO break opportunities
- * for `year`. When `overlapMode` is `true` or at most one country is selected, delegates directly
- * to `computeBreaksForYear`. Otherwise, computes breaks per country and merges overlapping or
- * identical date windows into a unified plan.
+ * for `year`. When at most one country is selected, delegates directly to `computeBreaksForYear`.
+ * Otherwise, computes breaks per country and merges overlapping or identical date windows
+ * into a unified plan.
  */
 export function computeAggregatedBreaksForYear(
     year: number,
@@ -527,7 +516,7 @@ export function computeAggregatedBreaksForYear(
     countrySubregions: Readonly<Record<string, string>>,
     options: ComputeBreaksOptions,
 ): BreakPlanResult {
-    if (options.overlapMode || selectedCountries.length <= 1) {
+    if (selectedCountries.length <= 1) {
         return computeBreaksForYear(
             year,
             holidaysData,
@@ -561,7 +550,6 @@ export function computeAggregatedBreaksForYear(
             countrySubregions,
             {
                 includeBridges: options.includeBridges,
-                overlapMode: false,
             },
         );
         for (const brk of plan.breaks) {

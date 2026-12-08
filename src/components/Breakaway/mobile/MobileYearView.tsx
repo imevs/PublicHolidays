@@ -118,10 +118,9 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                 countrySubregions,
                 {
                     includeBridges: layers.bridgeDays,
-                    overlapMode: layers.overlapMode,
                 },
             ),
-        [year, holidaysData, selectedCountries, primaryCountry, countrySubregions, layers.bridgeDays, layers.overlapMode],
+        [year, holidaysData, selectedCountries, primaryCountry, countrySubregions, layers.bridgeDays],
     );
 
     const { dayMetaByDate, monthHolidayCounts } = useMemo(() => {

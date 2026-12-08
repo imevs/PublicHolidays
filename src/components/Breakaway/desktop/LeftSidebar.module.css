@@ -552,38 +552,3 @@
 :global([data-theme="dark"]) .miniSwitch.on i {
   background: #0b0d12;
 }
-
-.overlapCard {
-  width: 100%;
-  min-height: 44px;
-  margin-top: auto;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.overlapCard:hover {
-  background: var(--bg-muted);
-  border-color: var(--border-strong);
-}
-
-.overlapCard strong {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.overlapCard span {
-  display: block;
-  font-size: 10px;
-  color: var(--text-muted);
-}

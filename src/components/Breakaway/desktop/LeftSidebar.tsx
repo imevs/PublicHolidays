@@ -509,25 +509,6 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     </button>
                 </div>
             </div>
-
-            <button
-                type="button"
-                className={styles.overlapCard}
-                role="switch"
-                aria-checked={settings.layers.overlapMode}
-                onClick={() => settings.toggleLayer("overlapMode")}
-            >
-                <div>
-                    <strong>{t.breakaway.overlapMode}</strong>
-                    <span>{t.breakaway.overlapModeSub}</span>
-                </div>
-                <span
-                    className={`${styles.miniSwitch} ${settings.layers.overlapMode ? styles.on : ""}`}
-                    aria-hidden="true"
-                >
-                    <i />
-                </span>
-            </button>
         </aside>
     );
 };
