@@ -210,26 +210,6 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                     </select>
                 </div>
 
-                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
-                    <button
-                        type="button"
-                        className={`${styles.segItem} ${styles.active}`}
-                        role="tab"
-                        aria-selected="true"
-                    >
-                        {t.breakaway.year}
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.segItem}
-                        role="tab"
-                        aria-selected="false"
-                        onClick={onSwitchToMonth}
-                    >
-                        {t.breakaway.month}
-                    </button>
-                </div>
-
                 <div className={styles.topNavGroup}>
                     <button
                         type="button"
@@ -263,6 +243,57 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                 </div>
             </div>
 
+            <div className={styles.controlsStrip}>
+                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${styles.active}`}
+                        role="tab"
+                        aria-selected="true"
+                    >
+                        {t.breakaway.year}
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.segItem}
+                        role="tab"
+                        aria-selected="false"
+                        onClick={onSwitchToMonth}
+                    >
+                        {t.breakaway.month}
+                    </button>
+                </div>
+
+                {selectedCountries.length > 0 && (
+                    <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
+                        {selectedCountries.map((cc) => {
+                            const accent = getSelectedCountryAccent(cc, selectedCountries);
+                            const sub = countrySubregions[cc] ?? countrySubregions[cc.toUpperCase()];
+                            const subName = sub && sub !== "ALL" ? getSubregionName(sub) : undefined;
+                            return (
+                                <button
+                                    key={cc}
+                                    type="button"
+                                    className={styles.countryChip}
+                                    style={{
+                                        background: accent.soft,
+                                        borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
+                                        color: accent.ink,
+                                    }}
+                                    onClick={onOpenCountries}
+                                >
+                                    <CountryFlag countryCode={cc} size={15} decorative />
+                                    <span>
+                                        {cc}
+                                        {subName ? ` · ${subName}` : ""}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
             {!isRegionBannerDismissed && effectivePrimary && (
                 <div className={styles.regionBanner}>
                     <span className={styles.regionBannerText}>
@@ -290,35 +321,6 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                     >
                         ×
                     </button>
-                </div>
-            )}
-
-            {selectedCountries.length > 0 && (
-                <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
-                    {selectedCountries.map((cc) => {
-                        const accent = getSelectedCountryAccent(cc, selectedCountries);
-                        const sub = countrySubregions[cc] ?? countrySubregions[cc.toUpperCase()];
-                        const subName = sub && sub !== "ALL" ? getSubregionName(sub) : undefined;
-                        return (
-                            <button
-                                key={cc}
-                                type="button"
-                                className={styles.countryChip}
-                                style={{
-                                    background: accent.soft,
-                                    borderColor: accent.main,
-                                    color: accent.ink,
-                                }}
-                                onClick={onOpenCountries}
-                            >
-                                <CountryFlag countryCode={cc} size={14} decorative />
-                                <span>
-                                    {cc}
-                                    {subName ? ` · ${subName}` : ""}
-                                </span>
-                            </button>
-                        );
-                    })}
                 </div>
             )}
 
