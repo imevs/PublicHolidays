@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>SPA Redirect</title>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#3b82f6">
+    <link rel="apple-touch-icon" href="./icons/icon-192.svg">
+</head>
+<body>
+Redirecting...
+<script>
+    const extendedBase = "/PublicHolidays/feature-new-design/extended";
+    const freeBase = "/PublicHolidays/feature-new-design";
+    setTimeout(() => {
+        if (location.pathname === extendedBase || location.pathname === extendedBase + "/") {
+            location.href = extendedBase + "/Holidays";
+            return;
+        }
+        if (location.pathname.startsWith(extendedBase + "/")) {
+            location.href = extendedBase + "/?path=" + encodeURIComponent(location.pathname) + location.hash;
+            return;
+        }
+        if (location.pathname === freeBase || location.pathname === freeBase + "/") {
+            location.href = freeBase + "/Holidays";
+            return;
+        }
+        location.href = freeBase + "/?path=" + encodeURIComponent(location.pathname) + location.hash;
+    }, 50)
+</script>
+</body>
+</html>
