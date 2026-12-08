@@ -1,0 +1,262 @@
+/* Breakaway v2 Design System Tokens (WCAG 2.2 AA Compliant) */
+
+:root,
+[data-theme="light"] {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+
+  /* App Surfaces */
+  --bg-page: #F2F4F7;
+  --bg-app: #F2F4F7;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --bg-muted: #F1F5F9;
+  --bg-hover: #E2E8F0;
+
+  /* Typography */
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #5B6474;
+  --text-out: #6B7280;
+  --text-out-month: #6B7280;
+
+  /* Borders & Rings */
+  --border: #E5E7EB;
+  --border-strong: #CBD5E1;
+  --border-soft: #F1F5F9;
+  --flag-ring: #FFFFFF;
+
+  /* Primary Country Accent Tokens (Light) */
+  --de: #5B5BD6;
+  --de-soft: #EEF2FF;
+  --de-ink: #3B3BB2;
+  --fr: #F2555A;
+  --fr-soft: #FEF2F2;
+  --fr-ink: #C82E34;
+  --es: #F5A524;
+  --es-soft: #FFFBEB;
+  --es-ink: #92400E;
+  --uk: #12A594;
+  --uk-soft: #F0FDFA;
+  --uk-ink: #0B786B;
+
+  /* School-Holiday Bar Contrast Tokens (Light, >= 4.5:1) */
+  --sch-de-bg: #4F46E5;
+  --sch-de-ink: #FFFFFF;
+  --sch-fr-bg: #C81E24;
+  --sch-fr-ink: #FFFFFF;
+  --sch-es-bg: #F5A524;
+  --sch-es-ink: #111827;
+  --sch-uk-bg: #0D7A6E;
+  --sch-uk-ink: #FFFFFF;
+
+  /* Extended 8-Slot Country Accent Palette (Light) */
+  --accent-0-main: #5B5BD6;
+  --accent-0-soft: #EEF2FF;
+  --accent-0-ink: #3B3BB2;
+  --accent-0-sch-bg: #4F46E5;
+  --accent-0-sch-ink: #FFFFFF;
+
+  --accent-1-main: #F2555A;
+  --accent-1-soft: #FEF2F2;
+  --accent-1-ink: #C82E34;
+  --accent-1-sch-bg: #C81E24;
+  --accent-1-sch-ink: #FFFFFF;
+
+  --accent-2-main: #F5A524;
+  --accent-2-soft: #FFFBEB;
+  --accent-2-ink: #92400E;
+  --accent-2-sch-bg: #F5A524;
+  --accent-2-sch-ink: #111827;
+
+  --accent-3-main: #12A594;
+  --accent-3-soft: #F0FDFA;
+  --accent-3-ink: #0B786B;
+  --accent-3-sch-bg: #0D7A6E;
+  --accent-3-sch-ink: #FFFFFF;
+
+  --accent-4-main: #8B5CF6;
+  --accent-4-soft: #F5F3FF;
+  --accent-4-ink: #5B21B6;
+  --accent-4-sch-bg: #6D28D9;
+  --accent-4-sch-ink: #FFFFFF;
+
+  --accent-5-main: #0284C7;
+  --accent-5-soft: #F0F9FF;
+  --accent-5-ink: #075985;
+  --accent-5-sch-bg: #0369A1;
+  --accent-5-sch-ink: #FFFFFF;
+
+  --accent-6-main: #DB2777;
+  --accent-6-soft: #FDF2F8;
+  --accent-6-ink: #9D174D;
+  --accent-6-sch-bg: #BE185D;
+  --accent-6-sch-ink: #FFFFFF;
+
+  --accent-7-main: #16A34A;
+  --accent-7-soft: #F0FDF4;
+  --accent-7-ink: #166534;
+  --accent-7-sch-bg: #15803D;
+  --accent-7-sch-ink: #FFFFFF;
+
+  /* Semantic & Interactive Tokens */
+  --mint-bg: #DCFCE7;
+  --mint-bg-grad: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+  --mint-text: #15803D;
+  --mint-ink: #14532D;
+  --mint-border: #22C55E;
+  --badge-solid-bg: var(--mint-text);
+  --badge-solid-ink: #FFFFFF;
+  --today-ring: #111827;
+  --bridge-bg: rgba(255, 255, 255, 0.9);
+  --selected-cell-bg: rgba(91, 91, 214, 0.08);
+  --selected-cell-ring: #5B5BD6;
+  --focus-ring: #4F46E5;
+
+  /* Component Surfaces */
+  --card-highlight-bg: #F2FBF5;
+  --tl-day-bg: rgba(255, 255, 255, 0.92);
+  --tl-day-border: rgba(21, 128, 61, 0.25);
+  --toggle-off-bg: #CBD5E1;
+  --toggle-on-bg: #15803D;
+  --btn-primary-bg: #111827;
+  --btn-primary-ink: #FFFFFF;
+  --scrim-bg: rgba(15, 23, 42, 0.45);
+  --unselected-bar: #CBD5E1;
+  --seg-active-bg: #FFFFFF;
+  --banner-text: #37379E;
+  --banner-close-bg: rgba(91, 91, 214, 0.14);
+  --banner-close-ink: #37379E;
+
+  /* Elevation */
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05);
+  --shadow-float: 0 14px 36px rgba(15, 23, 42, 0.14);
+}
+
+[data-theme="dark"] {
+  /* App Surfaces */
+  --bg-page: #0B0D12;
+  --bg-app: #0B0D12;
+  --bg-surface: #151821;
+  --bg-subtle: #1A1E29;
+  --bg-muted: #202533;
+  --bg-hover: #2A3042;
+
+  /* Typography */
+  --text-primary: #E6E8EE;
+  --text-secondary: #B4BACB;
+  --text-muted: #8A90A2;
+  --text-out: #7B8296;
+  --text-out-month: #7B8296;
+
+  /* Borders & Rings */
+  --border: #252A38;
+  --border-strong: #32384B;
+  --border-soft: #1D222E;
+  --flag-ring: #151821;
+
+  /* Lifted Dark Mode Country Accents */
+  --de: #7B7BF2;
+  --de-soft: rgba(123, 123, 242, 0.18);
+  --de-ink: #A5B4FC;
+  --fr: #FF6B70;
+  --fr-soft: rgba(255, 107, 112, 0.18);
+  --fr-ink: #FCA5A5;
+  --es: #FFB838;
+  --es-soft: rgba(255, 184, 56, 0.18);
+  --es-ink: #FCD34D;
+  --uk: #2DD4BF;
+  --uk-soft: rgba(45, 212, 191, 0.18);
+  --uk-ink: #5EEAD4;
+
+  /* School-Holiday Bar Contrast Tokens (Dark, >= 4.5:1) */
+  --sch-de-bg: #5B5BD6;
+  --sch-de-ink: #FFFFFF;
+  --sch-fr-bg: #DC2626;
+  --sch-fr-ink: #FFFFFF;
+  --sch-es-bg: #FFB838;
+  --sch-es-ink: #0B0D12;
+  --sch-uk-bg: #2DD4BF;
+  --sch-uk-ink: #0B0D12;
+
+  /* Extended 8-Slot Country Accent Palette (Dark) */
+  --accent-0-main: #7B7BF2;
+  --accent-0-soft: rgba(123, 123, 242, 0.18);
+  --accent-0-ink: #A5B4FC;
+  --accent-0-sch-bg: #5B5BD6;
+  --accent-0-sch-ink: #FFFFFF;
+
+  --accent-1-main: #FF6B70;
+  --accent-1-soft: rgba(255, 107, 112, 0.18);
+  --accent-1-ink: #FCA5A5;
+  --accent-1-sch-bg: #DC2626;
+  --accent-1-sch-ink: #FFFFFF;
+
+  --accent-2-main: #FFB838;
+  --accent-2-soft: rgba(255, 184, 56, 0.18);
+  --accent-2-ink: #FCD34D;
+  --accent-2-sch-bg: #FFB838;
+  --accent-2-sch-ink: #0B0D12;
+
+  --accent-3-main: #2DD4BF;
+  --accent-3-soft: rgba(45, 212, 191, 0.18);
+  --accent-3-ink: #5EEAD4;
+  --accent-3-sch-bg: #2DD4BF;
+  --accent-3-sch-ink: #0B0D12;
+
+  --accent-4-main: #A78BFA;
+  --accent-4-soft: rgba(167, 139, 250, 0.18);
+  --accent-4-ink: #DDD6FE;
+  --accent-4-sch-bg: #7C3AED;
+  --accent-4-sch-ink: #FFFFFF;
+
+  --accent-5-main: #38BDF8;
+  --accent-5-soft: rgba(56, 189, 248, 0.18);
+  --accent-5-ink: #BAE6FD;
+  --accent-5-sch-bg: #0284C7;
+  --accent-5-sch-ink: #FFFFFF;
+
+  --accent-6-main: #F472B6;
+  --accent-6-soft: rgba(244, 114, 182, 0.18);
+  --accent-6-ink: #FBCFE8;
+  --accent-6-sch-bg: #DB2777;
+  --accent-6-sch-ink: #FFFFFF;
+
+  --accent-7-main: #4ADE80;
+  --accent-7-soft: rgba(74, 222, 128, 0.18);
+  --accent-7-ink: #BBF7D0;
+  --accent-7-sch-bg: #16A34A;
+  --accent-7-sch-ink: #0B0D12;
+
+  /* Semantic & Interactive Tokens */
+  --mint-bg: #12351F;
+  --mint-bg-grad: linear-gradient(135deg, #102B1A 0%, #12351F 100%);
+  --mint-text: #4ADE80;
+  --mint-ink: #BBF7D0;
+  --mint-border: rgba(74, 222, 128, 0.36);
+  --badge-solid-bg: #4ADE80;
+  --badge-solid-ink: #062814;
+  --today-ring: #E6E8EE;
+  --bridge-bg: rgba(21, 24, 33, 0.9);
+  --selected-cell-bg: rgba(123, 123, 242, 0.16);
+  --selected-cell-ring: #A5B4FC;
+  --focus-ring: #A5B4FC;
+
+  /* Component Surfaces */
+  --card-highlight-bg: #102B1A;
+  --tl-day-bg: rgba(21, 24, 33, 0.92);
+  --tl-day-border: rgba(74, 222, 128, 0.3);
+  --toggle-off-bg: #32384B;
+  --toggle-on-bg: #22C55E;
+  --btn-primary-bg: #E6E8EE;
+  --btn-primary-ink: #0B0D12;
+  --scrim-bg: rgba(0, 0, 0, 0.65);
+  --unselected-bar: #32384B;
+  --seg-active-bg: #272D3F;
+  --banner-text: #C7D2FE;
+  --banner-close-bg: rgba(123, 123, 242, 0.24);
+  --banner-close-ink: #C7D2FE;
+
+  /* Elevation */
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.55);
+}

@@ -1,59 +1,102 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useInRouterContext, useNavigate } from "react-router";
+import { DesktopShell } from "./components/Breakaway/desktop/DesktopShell.tsx";
+import { SettingsModal } from "./components/Breakaway/desktop/SettingsModal.tsx";
+import type { DesktopViewMode } from "./components/Breakaway/desktop/types.ts";
+import { MobileShell, type MobileShellProps } from "./components/Breakaway/mobile/MobileShell.tsx";
+import { ALLOW_CUSTOMIZATION } from "./config/edition.ts";
+import { APP_BASE_NAME } from "./consts.ts";
+import {
+    getContinentCacheKey,
+    getMissingContinents,
+    loadContinentHolidays,
+} from "./data/holidays_v2/continents";
+import {
+    readInitialDefaultView,
+    useBreakawaySettings,
+} from "./hooks/useBreakawaySettings.ts";
 import { useCalendar } from "./hooks/useCalendar.ts";
-import Controls from "./components/Controls/Controls.tsx";
-import CalendarGrid from "./components/CalendarGrid/CalendarGrid.tsx";
-import { CalendarEvent } from "./types/index.ts";
-import { convertEvents } from "./utils/convertEvents.ts";
-import { EventsList } from "./components/EventsList/EventsList.tsx";
-import CountryFilter from "./components/CountryFilter/CountryFilter.tsx";
-import { ActionButtons } from "./components/EventsList/EventsListActionButtons.tsx";
+import { useIsMobileViewport } from "./hooks/useIsMobileViewport.ts";
 import { useTranslation } from "./i18n/useTranslation.ts";
-import { AppLayout } from "./components/AppLayout/AppLayout.tsx";
-import { loadContinentHolidays, getMissingContinents, getContinentCacheKey } from "./data/holidays_v2/continents";
+import { CalendarEvent, CalendarMode } from "./types/index.ts";
+import { convertEvents } from "./utils/convertEvents.ts";
+import { updatePageMetadata } from "./utils/seo.ts";
+
+function normalizeBreakawayMode(mode: CalendarMode): DesktopViewMode {
+    if (mode === "month" || mode === "monthCountries") {
+        return "month";
+    }
+    if (mode === "breaks") {
+        return "breaks";
+    }
+    return "year";
+}
+
+const RouterMobileShell: React.FC<Omit<MobileShellProps, "onOpenCustomEvents">> = (props) => {
+    const navigate = useNavigate();
+    const handleOpenCustomEvents = useCallback(() => {
+        sessionStorage.setItem("skipMonthScroll", "1");
+        navigate(`/${APP_BASE_NAME}/EditEvents${window.location.hash}`);
+    }, [navigate]);
+
+    return (
+        <MobileShell
+            {...props}
+            onOpenCustomEvents={ALLOW_CUSTOMIZATION ? handleOpenCustomEvents : undefined}
+        />
+    );
+};
 
 export const Holidays: React.FC = () => {
-    const { t, format } = useTranslation();
+    const { language, t, format } = useTranslation();
+    const isMobile = useIsMobileViewport();
+    const inRouter = typeof useInRouterContext === "function" ? useInRouterContext() : false;
+
     const [holidaysData, setHolidaysData] = useState<CalendarEvent[]>([]);
-    const [highlightLongHolidays, setHighlightLongHolidays] = useState(() => {
-        const fromSession = sessionStorage.getItem("enableLongHolidays") === "1";
-        if (fromSession) {
-            sessionStorage.removeItem("enableLongHolidays");
-            return true;
-        }
-        return false;
-    });
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const [initialDefaultView] = useState(readInitialDefaultView);
     const loadedContinentsRef = useRef<Set<string>>(new Set());
 
     const {
         currentDate,
         selectedCountries,
-        selectedMonthDays,
-        selectedYearDays,
         mode,
         navigateMonth,
         toggleCountry,
-        resetCountries,
         handleDateChange,
         handleModeChange,
-        showAllCountries,
-        setShowAllCountries,
-        showSchoolHolidays,
-        setShowSchoolHolidays,
-        shouldScrollToMonth,
-        clearShouldScrollToMonth,
-    } = useCalendar(holidaysData);
-    const [countryData, setCountryData] = useState({});
+    } = useCalendar(holidaysData, initialDefaultView);
 
+    const settings = useBreakawaySettings(selectedCountries);
     const year = currentDate.getFullYear();
-    const documentTitle = format(t.app.holidaysDocumentTitle, { year });
+
+    useEffect(() => {
+        if (sessionStorage.getItem("enableLongHolidays") === "1") {
+            sessionStorage.removeItem("enableLongHolidays");
+            settings.setLayer("longWeekends", true);
+        }
+    }, [settings.setLayer]);
+
+    useEffect(() => {
+        document.documentElement.lang = language;
+    }, [language]);
+
     const description = format(t.app.holidaysMetaDescription, { year });
     const keywords = format(t.app.holidaysMetaKeywords, { year });
+
+    useEffect(() => {
+        updatePageMetadata({
+            title: `Breakaway — Public & School Holidays ${year}`,
+            description,
+            keywords,
+        });
+    }, [year, description, keywords]);
 
     useEffect(() => {
         let isMounted = true;
         const missing = getMissingContinents(selectedCountries, loadedContinentsRef.current, year);
         if (missing.length > 0) {
-            Promise.all(missing.map(c => loadContinentHolidays(c, year))).then(results => {
+            Promise.all(missing.map((c) => loadContinentHolidays(c, year))).then((results) => {
                 if (!isMounted) return;
                 for (const m of missing) {
                     loadedContinentsRef.current.add(getContinentCacheKey(m, year));
@@ -61,10 +104,10 @@ export const Holidays: React.FC = () => {
                 const newCountryHolidays = results.flat();
                 const converted = convertEvents(newCountryHolidays);
                 const getHolidayKey = (e: CalendarEvent) =>
-                    `${"countryCode" in e ? e.countryCode : ""}-${"subregion" in e && e.subregion ? e.subregion : ""}-${e.date}-${e.name}`;
-                setHolidaysData(prev => {
+                    `${"countryCode" in e ? e.countryCode : ""}-${"subregion" in e && e.subregion ? e.subregion : ""}-${"type" in e && e.type ? e.type.join(",") : ""}-${e.date}-${e.name}`;
+                setHolidaysData((prev) => {
                     const existingKeys = new Set(prev.map(getHolidayKey));
-                    const uniqueNew = converted.filter(e => !existingKeys.has(getHolidayKey(e)));
+                    const uniqueNew = converted.filter((e) => !existingKeys.has(getHolidayKey(e)));
                     return [...prev, ...uniqueNew];
                 });
             });
@@ -74,82 +117,78 @@ export const Holidays: React.FC = () => {
         };
     }, [selectedCountries, year]);
 
-    useEffect(() => {
-        import("./data/holidays_descriptions/all.ts").then(data => {
-            setCountryData(data.descriptions);
-        });
-    }, []);
+    const normalizedMode = normalizeBreakawayMode(mode);
 
-    useEffect(() => {
-        if (mode === "planner" && selectedCountries.length > 1) {
-            handleModeChange("year", currentDate.getMonth());
+    const handleNavigateMonthDelta = useCallback(
+        (delta: number) => {
+            navigateMonth(currentDate.getMonth() + delta);
+        },
+        [navigateMonth, currentDate],
+    );
+
+    const handleViewModeChange = useCallback(
+        (nextMode: CalendarMode, monthIndex?: number) => {
+            handleModeChange(normalizeBreakawayMode(nextMode), monthIndex ?? currentDate.getMonth());
+        },
+        [handleModeChange, currentDate],
+    );
+
+    if (isMobile) {
+        if (inRouter) {
+            return (
+                <RouterMobileShell
+                    currentDate={currentDate}
+                    holidaysData={holidaysData}
+                    selectedCountries={selectedCountries}
+                    mode={normalizedMode}
+                    settings={settings}
+                    onDateChange={handleDateChange}
+                    onNavigateMonth={handleNavigateMonthDelta}
+                    onModeChange={handleViewModeChange}
+                    onToggleCountry={toggleCountry}
+                />
+            );
         }
-    }, [mode, selectedCountries.length, handleModeChange, currentDate]);
 
-    const handleHighlightLongHolidays = () => {
-        setHighlightLongHolidays(true);
-        document.getElementById("calendar-grid-print-container")?.scrollIntoView?.({ behavior: "smooth" });
-    };
+        return (
+            <MobileShell
+                currentDate={currentDate}
+                holidaysData={holidaysData}
+                selectedCountries={selectedCountries}
+                mode={normalizedMode}
+                settings={settings}
+                onDateChange={handleDateChange}
+                onNavigateMonth={handleNavigateMonthDelta}
+                onModeChange={handleViewModeChange}
+                onToggleCountry={toggleCountry}
+            />
+        );
+    }
 
     return (
-        <AppLayout
-            title={t.app.holidaysTitle}
-            subtitle={t.app.holidaysSubtitle}
-            documentTitle={documentTitle}
-            description={description}
-            keywords={keywords}
-            activeRoute="Holidays"
-            onHighlightLongHolidays={handleHighlightLongHolidays}
-        >
-            <Controls
-                selectedDate={currentDate}
+        <>
+            <DesktopShell
+                currentDate={currentDate}
+                viewMode={normalizedMode}
+                onViewModeChange={handleViewModeChange}
                 onDateChange={handleDateChange}
-                onNavigateMonth={navigateMonth}
-                mode={mode}
-                extraControls={<CountryFilter
-                    showAllCountries={showAllCountries}
-                    setShowAllCountries={setShowAllCountries}
-                    selectedCountries={selectedCountries}
-                    onToggleCountry={toggleCountry}
-                    onResetCountries={resetCountries}
-                    highlightLongHolidays={highlightLongHolidays}
-                    setHighlightLongHolidays={setHighlightLongHolidays}
-                    showSchoolHolidays={mode === "planner" ? showSchoolHolidays : false}
-                    year={year}
-                />}
+                onNavigateMonth={handleNavigateMonthDelta}
+                holidaysData={holidaysData}
+                selectedCountries={selectedCountries}
+                onToggleCountry={toggleCountry}
+                settings={settings}
+                isSettingsOpen={isSettingsOpen}
+                onOpenSettings={() => setIsSettingsOpen(true)}
             />
-            <ActionButtons
-                selectedYearDays={selectedYearDays}
-                viewMode={mode}
-                toggleMode={() => handleModeChange(mode === "month" ? "year" : "month", currentDate.getMonth())}
-                onSetMode={(newMode) => handleModeChange(newMode, currentDate.getMonth())}
-                selectedCountriesCount={selectedCountries.length}
+            <SettingsModal
+                isOpen={isSettingsOpen}
+                year={year}
+                holidaysData={holidaysData}
+                selectedCountries={selectedCountries}
+                onToggleCountry={toggleCountry}
+                settings={settings}
+                onClose={() => setIsSettingsOpen(false)}
             />
-
-            <div id="calendar-grid-print-container">
-                <CalendarGrid
-                    selectedYearDays={selectedYearDays}
-                    selectedMonthDays={selectedMonthDays}
-                    currentDate={currentDate}
-                    mode={mode}
-                    onModeChange={handleModeChange}
-                    countryData={countryData}
-                    shouldScrollToMonth={shouldScrollToMonth}
-                    onScrolledToMonth={clearShouldScrollToMonth}
-                    highlightLongHolidays={highlightLongHolidays}
-                    showSchoolHolidays={mode === "planner" ? showSchoolHolidays : false}
-                    setShowSchoolHolidays={mode === "planner" ? setShowSchoolHolidays : undefined}
-                    selectedCountries={selectedCountries}
-                />
-
-                <EventsList
-                    selectedYearDays={selectedYearDays}
-                    currentDate={currentDate}
-                    mode={mode}
-                    countryData={countryData}
-                    selectedCountriesCount={selectedCountries.length}
-                />
-            </div>
-        </AppLayout>
+        </>
     );
 };

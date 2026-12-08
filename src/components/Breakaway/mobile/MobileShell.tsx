@@ -1,0 +1,532 @@
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { CountryCode } from "../../../data/countryNames.ts";
+import {
+    DEFAULT_CALENDAR_LAYERS,
+    useBreakawaySettings,
+    type BreakawaySettingsResult,
+} from "../../../hooks/useBreakawaySettings.ts";
+import { getLocalizedHolidayName } from "../../../i18n/holidayNames.ts";
+import { useTranslation } from "../../../i18n/useTranslation.ts";
+import type { CalendarEvent, CalendarMode } from "../../../types/index.ts";
+import {
+    computeBreaksForYear,
+    filterHolidaysBySubregion,
+    type BreakOpportunity,
+} from "../../../utils/breakPlanner.ts";
+import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { FlagStack } from "../CountryFlag.tsx";
+import { HolidayDetailSheet } from "./HolidayDetailSheet.tsx";
+import { LayersFilterSheet } from "./LayersFilterSheet.tsx";
+import { MobileBreaksView } from "./MobileBreaksView.tsx";
+import { MobileCountriesView } from "./MobileCountriesView.tsx";
+import { MobileMonthView } from "./MobileMonthView.tsx";
+import styles from "./MobileShell.module.css";
+import { MobileSettingsView } from "./MobileSettingsView.tsx";
+import {
+    formatCompactDateRange,
+    formatShortDate,
+    isSchoolHolidayEvent,
+} from "./mobileUtils.ts";
+import { MobileYearView } from "./MobileYearView.tsx";
+
+export type MobileTab = "calendar" | "breaks" | "countries" | "settings";
+
+export interface MobileShellProps {
+    currentDate: UTCDate;
+    holidaysData: readonly CalendarEvent[];
+    selectedCountries: readonly CountryCode[];
+    mode: CalendarMode;
+    settings?: BreakawaySettingsResult;
+    onDateChange: (date: UTCDate) => void;
+    onNavigateMonth: (delta: number) => void;
+    onModeChange: (mode: CalendarMode, month?: number) => void;
+    onToggleCountry: (countryCode: CountryCode) => void;
+    onOpenCustomEvents?: () => void;
+}
+
+interface DetailState {
+    date: DateString;
+    breakOpp: BreakOpportunity | null;
+}
+
+interface SearchResultItem {
+    id: string;
+    date: DateString;
+    dateLabel: string;
+    title: string;
+    subtitle: string;
+    countries: CountryCode[];
+    kindLabel: string;
+}
+
+export const MobileShell: React.FC<MobileShellProps> = ({
+    currentDate,
+    holidaysData,
+    selectedCountries,
+    mode,
+    settings: externalSettings,
+    onDateChange,
+    onNavigateMonth,
+    onModeChange,
+    onToggleCountry,
+    onOpenCustomEvents,
+}) => {
+    const internalSettings = useBreakawaySettings(selectedCountries);
+    const settings = externalSettings ?? internalSettings;
+    const { t, format, language, intlLocale, getCountryName } = useTranslation();
+
+    const [activeTab, setActiveTab] = useState<MobileTab>(() =>
+        mode === "breaks" ? "breaks" : "calendar",
+    );
+    const [lastCalendarMode, setLastCalendarMode] = useState<"year" | "month">(() =>
+        mode === "month" ? "month" : "year",
+    );
+    const [detailState, setDetailState] = useState<DetailState | null>(null);
+    const [layersOpen, setLayersOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const searchTitleId = useId();
+    const searchInputRef = useRef<HTMLInputElement | null>(null);
+    const prevModeRef = useRef<CalendarMode>(mode);
+
+    useEffect(() => {
+        if (mode === "year" || mode === "month") {
+            setLastCalendarMode(mode);
+        }
+        if (prevModeRef.current !== mode) {
+            prevModeRef.current = mode;
+            if (mode === "breaks") {
+                setActiveTab("breaks");
+            } else if (mode === "year" || mode === "month") {
+                setActiveTab("calendar");
+            }
+        }
+    }, [mode]);
+
+    useEffect(() => {
+        if (!searchOpen) return;
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                setSearchOpen(false);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [searchOpen]);
+
+    useEffect(() => {
+        if (searchOpen) {
+            searchInputRef.current?.focus();
+        } else {
+            setSearchQuery("");
+        }
+    }, [searchOpen]);
+
+    const year = currentDate.getFullYear();
+
+    const yearBreakPlan = useMemo(
+        () =>
+            computeBreaksForYear(
+                year,
+                holidaysData,
+                selectedCountries,
+                settings.primaryCountry,
+                settings.countrySubregions,
+                {
+                    includeBridges: settings.layers.bridgeDays,
+                    overlapMode: settings.layers.overlapMode,
+                },
+            ),
+        [
+            year,
+            holidaysData,
+            selectedCountries,
+            settings.primaryCountry,
+            settings.countrySubregions,
+            settings.layers.bridgeDays,
+            settings.layers.overlapMode,
+        ],
+    );
+
+    const searchResults = useMemo<SearchResultItem[]>(() => {
+        if (!searchOpen) return [];
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = filterHolidaysBySubregion(
+            holidaysData,
+            selectedCountries,
+            settings.countrySubregions,
+        );
+        const yearPrefix = `${year}-`;
+        const seen = new Set<string>();
+        const items: SearchResultItem[] = [];
+
+        for (const ev of filtered) {
+            if (!ev.date.startsWith(yearPrefix)) continue;
+
+            if (ev.kind === "publicHoliday") {
+                if (isSchoolHolidayEvent(ev)) {
+                    const rStart = ev.rangeStart ?? ev.date;
+                    const rEnd = ev.endDate ?? ev.date;
+                    const key = `sch::${ev.countryCode}::${ev.subregion ?? ""}::${ev.name}::${rStart}`;
+                    if (seen.has(key)) continue;
+
+                    const localized = getLocalizedHolidayName(ev.name, ev.countryCode, language);
+                    const matches = !q ||
+                        localized.toLowerCase().includes(q) ||
+                        ev.name.toLowerCase().includes(q) ||
+                        getCountryName(ev.countryCode).toLowerCase().includes(q);
+                    if (!matches) continue;
+                    seen.add(key);
+
+                    items.push({
+                        id: key,
+                        date: rStart,
+                        dateLabel: formatCompactDateRange(rStart, rEnd, intlLocale),
+                        title: localized,
+                        subtitle: getCountryName(ev.countryCode),
+                        countries: [ev.countryCode],
+                        kindLabel: t.breakaway.schoolKind,
+                    });
+                } else {
+                    const localized = getLocalizedHolidayName(ev.name, ev.countryCode, language);
+                    const matches = !q ||
+                        localized.toLowerCase().includes(q) ||
+                        ev.name.toLowerCase().includes(q) ||
+                        ev.localName.toLowerCase().includes(q) ||
+                        getCountryName(ev.countryCode).toLowerCase().includes(q);
+                    if (!matches) continue;
+
+                    const key = `pub::${ev.date}::${ev.name}::${ev.countryCode}`;
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+
+                    items.push({
+                        id: key,
+                        date: ev.date,
+                        dateLabel: formatShortDate(ev.date, intlLocale),
+                        title: localized,
+                        subtitle: ev.localName && ev.localName !== localized
+                            ? `${getCountryName(ev.countryCode)} · ${ev.localName}`
+                            : getCountryName(ev.countryCode),
+                        countries: [ev.countryCode],
+                        kindLabel: t.breakaway.publicKind,
+                    });
+                }
+            } else {
+                const matches = !q ||
+                    ev.name.toLowerCase().includes(q) ||
+                    ev.localName.toLowerCase().includes(q);
+                if (!matches) continue;
+                const key = `cust::${ev.date}::${ev.name}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+
+                items.push({
+                    id: key,
+                    date: ev.date,
+                    dateLabel: formatShortDate(ev.date, intlLocale),
+                    title: ev.icon ? `${ev.icon} ${ev.name}` : ev.name,
+                    subtitle: ev.localName || t.breakaway.customEventFallback,
+                    countries: [],
+                    kindLabel: t.breakaway.custom,
+                });
+            }
+        }
+
+        items.sort((a, b) => a.date.localeCompare(b.date));
+        return items.slice(0, 80);
+    }, [searchOpen, searchQuery, holidaysData, selectedCountries, settings.countrySubregions, year, language, getCountryName, intlLocale, t.breakaway]);
+
+    const handleTabSelect = (tab: MobileTab) => {
+        setActiveTab(tab);
+        if (tab === "calendar") {
+            if (mode !== "year" && mode !== "month") {
+                onModeChange(lastCalendarMode, currentDate.getMonth());
+            }
+        } else if (tab === "breaks") {
+            if (mode !== "breaks") {
+                onModeChange("breaks", currentDate.getMonth());
+            }
+        }
+    };
+
+    const handleYearChange = (nextYear: number) => {
+        const nextDate = new UTCDate(currentDate);
+        nextDate.setFullYear(nextYear);
+        onDateChange(nextDate);
+    };
+
+    const handleToday = () => {
+        onDateChange(new UTCDate());
+    };
+
+    const handleSelectDate = (date: DateString, explicitBreak?: BreakOpportunity | null) => {
+        let resolvedBreak = explicitBreak ?? null;
+        if (!resolvedBreak) {
+            const meta = yearBreakPlan.longWeekendDateMap.get(date);
+            if (meta) {
+                resolvedBreak = yearBreakPlan.breaks.find((b) => b.id === meta.breakId) ?? null;
+            }
+        }
+        setDetailState({ date, breakOpp: resolvedBreak });
+    };
+
+    const handleSelectSearchResult = (item: SearchResultItem) => {
+        const target = new UTCDate(item.date);
+        onDateChange(target);
+        setSearchOpen(false);
+        setActiveTab("calendar");
+        onModeChange("month", target.getMonth());
+        handleSelectDate(item.date, null);
+    };
+
+    const effectiveCalendarMode: "year" | "month" =
+        mode === "month" ? "month" : mode === "year" ? "year" : lastCalendarMode;
+
+    return (
+        <div className={styles.shell} data-theme={settings.resolvedTheme}>
+            <div className={styles.screenBody}>
+                {activeTab === "calendar" && effectiveCalendarMode === "year" && (
+                    <MobileYearView
+                        currentDate={currentDate}
+                        holidaysData={holidaysData}
+                        selectedCountries={selectedCountries}
+                        primaryCountry={settings.primaryCountry}
+                        countrySubregions={settings.countrySubregions}
+                        weekStart={settings.weekStart}
+                        layers={settings.layers}
+                        onYearChange={handleYearChange}
+                        onSelectMonth={(month) => onModeChange("month", month)}
+                        onSwitchToMonth={() => onModeChange("month", currentDate.getMonth())}
+                        onToday={handleToday}
+                        onOpenSearch={() => setSearchOpen(true)}
+                        onOpenLayers={() => setLayersOpen(true)}
+                        onOpenCountries={() => setActiveTab("countries")}
+                    />
+                )}
+
+                {activeTab === "calendar" && effectiveCalendarMode === "month" && (
+                    <MobileMonthView
+                        currentDate={currentDate}
+                        holidaysData={holidaysData}
+                        selectedCountries={selectedCountries}
+                        primaryCountry={settings.primaryCountry}
+                        countrySubregions={settings.countrySubregions}
+                        weekStart={settings.weekStart}
+                        layers={settings.layers}
+                        onBackToYear={() => onModeChange("year", currentDate.getMonth())}
+                        onNavigateMonth={onNavigateMonth}
+                        onToday={handleToday}
+                        onOpenSearch={() => setSearchOpen(true)}
+                        onOpenLayers={() => setLayersOpen(true)}
+                        onOpenCountries={() => setActiveTab("countries")}
+                        onSelectDate={handleSelectDate}
+                    />
+                )}
+
+                {activeTab === "breaks" && (
+                    <MobileBreaksView
+                        currentDate={currentDate}
+                        holidaysData={holidaysData}
+                        selectedCountries={selectedCountries}
+                        primaryCountry={settings.primaryCountry}
+                        countrySubregions={settings.countrySubregions}
+                        layers={settings.layers}
+                        onYearChange={handleYearChange}
+                        onOpenLayers={() => setLayersOpen(true)}
+                        onSelectBreak={(date, breakOpp) => handleSelectDate(date, breakOpp)}
+                    />
+                )}
+
+                {activeTab === "countries" && (
+                    <MobileCountriesView
+                        holidaysData={holidaysData}
+                        selectedCountries={selectedCountries}
+                        primaryCountry={settings.primaryCountry}
+                        countrySubregions={settings.countrySubregions}
+                        onToggleCountry={onToggleCountry}
+                        onSetPrimaryCountry={settings.setPrimaryCountry}
+                        onSetCountrySubregion={settings.setCountrySubregion}
+                        onClearCountrySubregion={settings.clearCountrySubregion}
+                    />
+                )}
+
+                {activeTab === "settings" && (
+                    <MobileSettingsView
+                        themeMode={settings.themeMode}
+                        weekStart={settings.weekStart}
+                        defaultView={settings.defaultView}
+                        onSetThemeMode={settings.setThemeMode}
+                        onSetWeekStart={settings.setWeekStart}
+                        onSetDefaultView={settings.setDefaultView}
+                        onOpenCustomEvents={onOpenCustomEvents}
+                    />
+                )}
+            </div>
+
+            <nav className={styles.tabBar} aria-label={t.app.navAriaLabel}>
+                <button
+                    type="button"
+                    className={`${styles.tabItem} ${activeTab === "calendar" ? styles.active : ""}`}
+                    aria-current={activeTab === "calendar" ? "page" : undefined}
+                    onClick={() => handleTabSelect("calendar")}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={activeTab === "calendar" ? "2" : "1.8"} aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="17" rx="3" />
+                        <path d="M8 2v4M16 2v4M3 10h18" />
+                    </svg>
+                    <span>{t.breakaway.calendar}</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`${styles.tabItem} ${activeTab === "breaks" ? styles.active : ""}`}
+                    aria-current={activeTab === "breaks" ? "page" : undefined}
+                    onClick={() => handleTabSelect("breaks")}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={activeTab === "breaks" ? "2" : "1.8"} aria-hidden="true">
+                        <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9 5.5-.8z" />
+                    </svg>
+                    <span>{t.breakaway.breaks}</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`${styles.tabItem} ${activeTab === "countries" ? styles.active : ""}`}
+                    aria-current={activeTab === "countries" ? "page" : undefined}
+                    onClick={() => handleTabSelect("countries")}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={activeTab === "countries" ? "2" : "1.8"} aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18" />
+                    </svg>
+                    <span>{t.breakaway.countries}</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`${styles.tabItem} ${activeTab === "settings" ? styles.active : ""}`}
+                    aria-current={activeTab === "settings" ? "page" : undefined}
+                    onClick={() => handleTabSelect("settings")}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={activeTab === "settings" ? "2" : "1.8"} aria-hidden="true">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span>{t.breakaway.settings}</span>
+                </button>
+            </nav>
+
+            <HolidayDetailSheet
+                date={detailState?.date ?? null}
+                breakOpportunity={detailState?.breakOpp ?? null}
+                holidaysData={holidaysData}
+                selectedCountries={selectedCountries}
+                countrySubregions={settings.countrySubregions}
+                showSchoolHolidays={settings.layers.schoolHolidays}
+                showLongWeekends={settings.layers.longWeekends}
+                onClose={() => setDetailState(null)}
+            />
+
+            <LayersFilterSheet
+                isOpen={layersOpen}
+                layers={settings.layers}
+                selectedCountries={selectedCountries}
+                primaryCountry={settings.primaryCountry}
+                countrySubregions={settings.countrySubregions}
+                onToggleLayer={settings.toggleLayer}
+                onResetLayers={() => settings.setLayers({ ...DEFAULT_CALENDAR_LAYERS })}
+                onToggleCountry={onToggleCountry}
+                onClose={() => setLayersOpen(false)}
+            />
+
+            {searchOpen && (
+                <>
+                    <div
+                        className={styles.scrimOverlay}
+                        onClick={() => setSearchOpen(false)}
+                        aria-hidden="true"
+                    />
+                    <div
+                        className={styles.searchSheet}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby={searchTitleId}
+                    >
+                        <div className={styles.sheetHandle} aria-hidden="true" />
+                        <div className={styles.searchHead}>
+                            <h3 id={searchTitleId}>{format(t.breakaway.searchYearTitle, { year })}</h3>
+                            <button
+                                type="button"
+                                className={styles.closeBtn}
+                                onClick={() => setSearchOpen(false)}
+                                aria-label={t.breakaway.closeSearchMobileAria}
+                            >
+                                ✕
+                            </button>
+                        </div>
+
+                        <label className={styles.searchBox}>
+                            <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                <circle cx="9" cy="9" r="6.5" />
+                                <path d="M14 14l4 4" strokeLinecap="round" />
+                            </svg>
+                            <input
+                                ref={searchInputRef}
+                                type="search"
+                                className={styles.searchInput}
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder={t.breakaway.searchYearPlaceholder}
+                                aria-label={t.breakaway.searchHolidaysAria}
+                            />
+                        </label>
+
+                        <div className={styles.searchResults}>
+                            {searchResults.length === 0 ? (
+                                <div className={styles.srEmpty}>
+                                    {format(t.breakaway.noSearchResultsMobile, {
+                                        query: searchQuery,
+                                        year,
+                                    })}
+                                </div>
+                            ) : (
+                                searchResults.map((item) => (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        className={styles.searchResultRow}
+                                        onClick={() => handleSelectSearchResult(item)}
+                                    >
+                                        <span className={styles.srLeft}>
+                                            <span className={styles.srDate}>{item.dateLabel}</span>
+                                            <span className={styles.srText}>
+                                                <span className={styles.srTitle} style={{ display: "block" }}>
+                                                    {item.title}
+                                                </span>
+                                                <span className={styles.srSub}>
+                                                    {item.countries.length > 0 && (
+                                                        <FlagStack
+                                                            countries={item.countries}
+                                                            max={2}
+                                                            size={12}
+                                                            density="compact"
+                                                        />
+                                                    )}
+                                                    <span>{item.subtitle}</span>
+                                                </span>
+                                            </span>
+                                        </span>
+                                        <span className={styles.srTag}>{item.kindLabel}</span>
+                                    </button>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </>
+            )}
+        </div>
+    );
+};
+
+export default MobileShell;

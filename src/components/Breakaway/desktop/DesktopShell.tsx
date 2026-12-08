@@ -1,0 +1,706 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useInRouterContext, useNavigate } from "react-router";
+import { ALLOW_CUSTOMIZATION } from "../../../config/edition.ts";
+import { APP_BASE_NAME } from "../../../consts.ts";
+import type { CountryCode } from "../../../data/countryNames.ts";
+import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
+import { useTranslation } from "../../../i18n/useTranslation.ts";
+import type { CalendarEvent } from "../../../types/index.ts";
+import {
+    computeAggregatedBreaksForYear,
+    computeAnalyticsFromBreaks,
+    computeBreaksForYear,
+} from "../../../utils/breakPlanner.ts";
+import { formatDateString } from "../../../utils/dateUtils.ts";
+import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { AddCountryModal } from "./AddCountryModal.tsx";
+import {
+    BreaksAnalyticsPanel,
+    type BreaksLengthFilter,
+    DesktopBreaksView,
+} from "./DesktopBreaksView.tsx";
+import { DesktopMonthView } from "./DesktopMonthView.tsx";
+import styles from "./DesktopShell.module.css";
+import { DesktopYearView } from "./DesktopYearView.tsx";
+import { LeftSidebar } from "./LeftSidebar.tsx";
+import { RightDetailPanel } from "./RightDetailPanel.tsx";
+import { SearchModal } from "./SearchModal.tsx";
+import type { DesktopViewMode } from "./types.ts";
+import { buildFilteredEventsIndex, findDefaultSelectedDate } from "./utils.ts";
+
+export interface DesktopShellProps {
+    currentDate: UTCDate;
+    viewMode: DesktopViewMode;
+    onViewModeChange: (mode: DesktopViewMode, monthIndex?: number) => void;
+    onDateChange: (date: UTCDate) => void;
+    onNavigateMonth?: (delta: number) => void;
+    holidaysData: readonly CalendarEvent[];
+    selectedCountries: readonly CountryCode[];
+    onToggleCountry: (countryCode: CountryCode) => void;
+    settings: BreakawaySettingsResult;
+    isSettingsOpen?: boolean;
+    onOpenSettings?: () => void;
+}
+
+const RouterCustomLink: React.FC<{ className: string; label: string }> = ({
+    className,
+    label,
+}) => {
+    const navigate = useNavigate();
+    const targetPath = `/${APP_BASE_NAME}/EditEvents`;
+    return (
+        <a
+            href={targetPath}
+            className={className}
+            title={label}
+            onClick={(e) => {
+                e.preventDefault();
+                sessionStorage.setItem("skipMonthScroll", "1");
+                navigate(`${targetPath}${window.location.hash}`);
+            }}
+        >
+            <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+            >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>{label}</span>
+        </a>
+    );
+};
+
+const EditEventsTopBarLink: React.FC<{ className: string; label: string }> = ({
+    className,
+    label,
+}) => {
+    const inRouter = typeof useInRouterContext === "function" ? useInRouterContext() : false;
+    if (inRouter) {
+        return <RouterCustomLink className={className} label={label} />;
+    }
+    return (
+        <a href={`/${APP_BASE_NAME}/EditEvents`} className={className} title={label}>
+            <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+            >
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>{label}</span>
+        </a>
+    );
+};
+
+export const DesktopShell: React.FC<DesktopShellProps> = ({
+    currentDate,
+    viewMode,
+    onViewModeChange,
+    onDateChange,
+    onNavigateMonth,
+    holidaysData,
+    selectedCountries,
+    onToggleCountry,
+    settings,
+    isSettingsOpen,
+    onOpenSettings,
+}) => {
+    const { t, getMonthName } = useTranslation();
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    const [isLeftDrawerOpen, setIsLeftDrawerOpen] = useState(false);
+    const [isRightDrawerOpen, setIsRightDrawerOpen] = useState(false);
+    const [isAddCountryOpen, setIsAddCountryOpen] = useState(false);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [sidebarCountries, setSidebarCountries] = useState<CountryCode[]>(() => [
+        ...selectedCountries,
+    ]);
+    const [userSelectedDateStr, setUserSelectedDateStr] = useState<DateString | null>(null);
+    const [breaksCountryFilter, setBreaksCountryFilter] = useState<CountryCode | "ALL">("ALL");
+    const [breaksLengthFilter, setBreaksLengthFilter] = useState<BreaksLengthFilter>("all");
+
+    useEffect(() => {
+        setSidebarCountries((prev) => {
+            const missing = selectedCountries.filter((code) => !prev.includes(code));
+            if (missing.length === 0) return prev;
+            return [...prev, ...missing];
+        });
+    }, [selectedCountries]);
+
+    const wasSettingsOpenRef = useRef(Boolean(isSettingsOpen));
+    useEffect(() => {
+        if (wasSettingsOpenRef.current && !isSettingsOpen) {
+            setSidebarCountries([...selectedCountries]);
+        }
+        wasSettingsOpenRef.current = Boolean(isSettingsOpen);
+    }, [isSettingsOpen, selectedCountries]);
+
+    const handleCloseAddCountry = useCallback(() => {
+        setIsAddCountryOpen(false);
+        setSidebarCountries([...selectedCountries]);
+    }, [selectedCountries]);
+
+    const breakPlan = useMemo(
+        () =>
+            computeBreaksForYear(
+                year,
+                holidaysData,
+                selectedCountries,
+                settings.primaryCountry,
+                settings.countrySubregions,
+                {
+                    includeBridges: settings.layers.bridgeDays,
+                    overlapMode: settings.layers.overlapMode,
+                },
+            ),
+        [
+            year,
+            holidaysData,
+            selectedCountries,
+            settings.primaryCountry,
+            settings.countrySubregions,
+            settings.layers.bridgeDays,
+            settings.layers.overlapMode,
+        ],
+    );
+
+    const aggregatedBreakPlan = useMemo(
+        () =>
+            computeAggregatedBreaksForYear(
+                year,
+                holidaysData,
+                selectedCountries,
+                settings.primaryCountry,
+                settings.countrySubregions,
+                {
+                    includeBridges: settings.layers.bridgeDays,
+                    overlapMode: settings.layers.overlapMode,
+                },
+            ),
+        [
+            year,
+            holidaysData,
+            selectedCountries,
+            settings.primaryCountry,
+            settings.countrySubregions,
+            settings.layers.bridgeDays,
+            settings.layers.overlapMode,
+        ],
+    );
+
+    const effectiveBreaksCountryFilter: CountryCode | "ALL" =
+        breaksCountryFilter !== "ALL" && selectedCountries.includes(breaksCountryFilter)
+            ? breaksCountryFilter
+            : "ALL";
+
+    const breaksBasePlan = useMemo(() => {
+        if (effectiveBreaksCountryFilter !== "ALL" && !settings.layers.overlapMode) {
+            return computeBreaksForYear(
+                year,
+                holidaysData,
+                [effectiveBreaksCountryFilter],
+                effectiveBreaksCountryFilter,
+                settings.countrySubregions,
+                {
+                    includeBridges: settings.layers.bridgeDays,
+                    overlapMode: false,
+                },
+            );
+        }
+        return aggregatedBreakPlan;
+    }, [
+        effectiveBreaksCountryFilter,
+        settings.layers.overlapMode,
+        settings.layers.bridgeDays,
+        settings.countrySubregions,
+        year,
+        holidaysData,
+        aggregatedBreakPlan,
+    ]);
+
+    const analyticsBreakPlan = useMemo(() => {
+        const filteredBreaks = breaksBasePlan.breaks.filter((brk) => {
+            if (breaksLengthFilter === "gte4" && brk.totalDays < 4) return false;
+            if (breaksLengthFilter === "bridge" && !brk.isBridge) return false;
+            if (
+                effectiveBreaksCountryFilter !== "ALL" &&
+                !brk.countryCodes.includes(effectiveBreaksCountryFilter)
+            ) {
+                return false;
+            }
+            return true;
+        });
+        const { monthlyDaysOff, kpis } = computeAnalyticsFromBreaks(year, filteredBreaks);
+        return {
+            ...breaksBasePlan,
+            breaks: filteredBreaks,
+            monthlyDaysOff,
+            kpis,
+        };
+    }, [breaksBasePlan, breaksLengthFilter, effectiveBreaksCountryFilter, year]);
+
+    const eventsByDate = useMemo(
+        () =>
+            buildFilteredEventsIndex(
+                holidaysData,
+                selectedCountries,
+                settings.countrySubregions,
+            ),
+        [holidaysData, selectedCountries, settings.countrySubregions],
+    );
+
+    const defaultSelectedDateStr = useMemo(
+        () =>
+            findDefaultSelectedDate(
+                year,
+                viewMode === "month" ? month : null,
+                eventsByDate,
+            ),
+        [year, month, viewMode, eventsByDate],
+    );
+
+    const effectiveSelectedDateStr = useMemo(() => {
+        if (!userSelectedDateStr) return defaultSelectedDateStr;
+        const prefix =
+            viewMode === "month"
+                ? `${year}-${String(month + 1).padStart(2, "0")}-`
+                : `${year}-`;
+        if (userSelectedDateStr.startsWith(prefix)) {
+            return userSelectedDateStr;
+        }
+        return defaultSelectedDateStr;
+    }, [userSelectedDateStr, defaultSelectedDateStr, viewMode, year, month]);
+
+    // Global Cmd+K / Ctrl+K shortcut for SearchModal and Escape for drawers
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                setIsSearchOpen((prev) => !prev);
+            } else if (e.key === "Escape") {
+                setIsLeftDrawerOpen(false);
+                setIsRightDrawerOpen(false);
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, []);
+
+    const handleStepDate = useCallback(
+        (delta: number) => {
+            if (viewMode === "month") {
+                if (onNavigateMonth) {
+                    onNavigateMonth(delta);
+                } else {
+                    const next = new UTCDate(currentDate);
+                    next.setDate(1);
+                    next.setMonth(month + delta);
+                    onDateChange(next);
+                }
+            } else {
+                const next = new UTCDate(currentDate);
+                next.setFullYear(year + delta);
+                onDateChange(next);
+            }
+        },
+        [viewMode, onNavigateMonth, currentDate, month, year, onDateChange],
+    );
+
+    const handleTodayClick = () => {
+        const now = new UTCDate();
+        onDateChange(now);
+        setUserSelectedDateStr(formatDateString(now));
+    };
+
+    const handleSelectDate = (dateStr: DateString) => {
+        setUserSelectedDateStr(dateStr);
+        const clickedDate = new UTCDate(dateStr);
+        if (
+            viewMode === "month" &&
+            (clickedDate.getFullYear() !== year || clickedDate.getMonth() !== month)
+        ) {
+            onDateChange(
+                new UTCDate(
+                    `${clickedDate.getFullYear()}-${String(clickedDate.getMonth() + 1).padStart(2, "0")}-01`,
+                ),
+            );
+        }
+        if (typeof window !== "undefined" && window.innerWidth < 1280) {
+            setIsRightDrawerOpen(true);
+        }
+    };
+
+    const handleOpenMonth = (monthIndex: number) => {
+        const next = new UTCDate(`${year}-${String(monthIndex + 1).padStart(2, "0")}-01`);
+        onDateChange(next);
+        onViewModeChange("month", monthIndex);
+    };
+
+    const handleSearchSelect = (dateStr: DateString) => {
+        const target = new UTCDate(dateStr);
+        onDateChange(target);
+        setUserSelectedDateStr(dateStr);
+        onViewModeChange("month", target.getMonth());
+    };
+
+    const handleSelectBreakDate = (dateStr: DateString) => {
+        const target = new UTCDate(dateStr);
+        onDateChange(target);
+        setUserSelectedDateStr(dateStr);
+        onViewModeChange("month", target.getMonth());
+    };
+
+    const handleCycleTheme = () => {
+        settings.setThemeMode(settings.resolvedTheme === "dark" ? "light" : "dark");
+    };
+
+    const isDark = settings.resolvedTheme === "dark";
+    const dateSwitcherLabel =
+        viewMode === "month" ? `${getMonthName(month)} ${year}` : `${year}`;
+
+    return (
+        <div className={styles.appShell}>
+            <header className={styles.appTopbar}>
+                <div className={styles.tbLeft}>
+                    <button
+                        type="button"
+                        className={styles.drawerToggleBtn}
+                        onClick={() => {
+                            setIsRightDrawerOpen(false);
+                            setIsLeftDrawerOpen((prev) => !prev);
+                        }}
+                        aria-label={t.breakaway.toggleSidebarAria}
+                        aria-expanded={isLeftDrawerOpen}
+                    >
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 6h16M4 12h16M4 18h16" strokeLinecap="round" />
+                        </svg>
+                    </button>
+
+                    <div className={styles.dateSwitcher}>
+                        <button
+                            type="button"
+                            className={styles.navBtn}
+                            aria-label={
+                                viewMode === "month"
+                                    ? t.controls.previousMonthAria
+                                    : t.controls.previousYearAria
+                            }
+                            onClick={() => handleStepDate(-1)}
+                        >
+                            ‹
+                        </button>
+                        <span>{dateSwitcherLabel}</span>
+                        <button
+                            type="button"
+                            className={styles.navBtn}
+                            aria-label={
+                                viewMode === "month"
+                                    ? t.controls.nextMonthAria
+                                    : t.controls.nextYearAria
+                            }
+                            onClick={() => handleStepDate(1)}
+                        >
+                            ›
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        className={styles.todayBtn}
+                        onClick={handleTodayClick}
+                    >
+                        {t.controls.today}
+                    </button>
+                </div>
+
+                <nav className={styles.segmented} aria-label={t.breakaway.calendarViewAria}>
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${viewMode === "year" ? styles.active : ""}`}
+                        aria-current={viewMode === "year" ? "page" : undefined}
+                        onClick={() => onViewModeChange("year", month)}
+                    >
+                        {t.breakaway.year}
+                    </button>
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${viewMode === "month" ? styles.active : ""}`}
+                        aria-current={viewMode === "month" ? "page" : undefined}
+                        onClick={() => onViewModeChange("month", month)}
+                    >
+                        {t.breakaway.month}
+                    </button>
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${viewMode === "breaks" ? styles.active : ""}`}
+                        aria-current={viewMode === "breaks" ? "page" : undefined}
+                        onClick={() => onViewModeChange("breaks", month)}
+                    >
+                        {t.breakaway.breaks}
+                    </button>
+                </nav>
+
+                <div className={styles.tbRight}>
+                    <button
+                        type="button"
+                        className={styles.tbSearch}
+                        onClick={() => setIsSearchOpen(true)}
+                        aria-label={t.breakaway.searchHolidaysShortcutAria}
+                    >
+                        <span className={styles.tbSearchLeft}>
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                            >
+                                <circle cx="9" cy="9" r="6.5" />
+                                <path d="M14 14l4 4" strokeLinecap="round" />
+                            </svg>
+                            <span className={styles.tbSearchLabel}>{t.breakaway.searchHolidays}</span>
+                        </span>
+                        <span className={styles.kbdChip}>⌘K</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        className={`${styles.tbIconBtn} ${isDark ? styles.active : ""}`}
+                        title={isDark ? t.breakaway.switchToLightTheme : t.breakaway.switchToDarkTheme}
+                        aria-label={t.breakaway.toggleTheme}
+                        onClick={handleCycleTheme}
+                    >
+                        {isDark ? (
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                            >
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                            </svg>
+                        ) : (
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                            </svg>
+                        )}
+                    </button>
+
+                    {onOpenSettings && (
+                        <button
+                            type="button"
+                            className={styles.tbIconBtn}
+                            title={t.breakaway.settings}
+                            aria-label={t.breakaway.openSettings}
+                            onClick={onOpenSettings}
+                        >
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.9"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="3" />
+                                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                            </svg>
+                        </button>
+                    )}
+
+                    {ALLOW_CUSTOMIZATION && (
+                        <EditEventsTopBarLink
+                            className={styles.customLinkBtn}
+                            label={t.breakaway.custom}
+                        />
+                    )}
+
+                    <button
+                        type="button"
+                        className={`${styles.drawerToggleBtn} ${isRightDrawerOpen ? styles.active : ""}`}
+                        onClick={() => {
+                            setIsLeftDrawerOpen(false);
+                            setIsRightDrawerOpen((prev) => !prev);
+                        }}
+                        aria-label={
+                            viewMode === "breaks"
+                                ? t.breakaway.toggleAnalyticsDrawerAria
+                                : t.breakaway.toggleDetailsDrawerAria
+                        }
+                        aria-expanded={isRightDrawerOpen}
+                        title={viewMode === "breaks" ? t.breakaway.analytics : t.breakaway.details}
+                    >
+                        <svg
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            aria-hidden="true"
+                        >
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <path d="M15 4v16" />
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div className={styles.appBody}>
+                {(isLeftDrawerOpen || isRightDrawerOpen) && (
+                    <div
+                        className={styles.drawerScrim}
+                        aria-hidden="true"
+                        onClick={() => {
+                            setIsLeftDrawerOpen(false);
+                            setIsRightDrawerOpen(false);
+                        }}
+                    />
+                )}
+
+                <div
+                    className={`${styles.leftSlot} ${
+                        isLeftDrawerOpen ? styles.drawerOpen : ""
+                    }`}
+                >
+                    <LeftSidebar
+                        currentDate={currentDate}
+                        viewMode={viewMode}
+                        holidaysData={holidaysData}
+                        selectedCountries={selectedCountries}
+                        sidebarCountries={sidebarCountries}
+                        settings={settings}
+                        breakPlan={breakPlan}
+                        selectedDateStr={effectiveSelectedDateStr}
+                        onSelectDate={handleSelectDate}
+                        onDateChange={onDateChange}
+                        onToggleCountry={onToggleCountry}
+                        onOpenAddCountry={() => {
+                            setIsLeftDrawerOpen(false);
+                            setIsAddCountryOpen(true);
+                        }}
+                        onCloseDrawer={() => setIsLeftDrawerOpen(false)}
+                    />
+                </div>
+
+                <main className={styles.mainSlot}>
+                    {viewMode === "month" && (
+                        <DesktopMonthView
+                            currentDate={currentDate}
+                            holidaysData={holidaysData}
+                            selectedCountries={selectedCountries}
+                            settings={settings}
+                            breakPlan={breakPlan}
+                            selectedDateStr={effectiveSelectedDateStr}
+                            onSelectDate={handleSelectDate}
+                        />
+                    )}
+                    {viewMode === "year" && (
+                        <DesktopYearView
+                            currentDate={currentDate}
+                            holidaysData={holidaysData}
+                            selectedCountries={selectedCountries}
+                            settings={settings}
+                            breakPlan={breakPlan}
+                            selectedDateStr={effectiveSelectedDateStr}
+                            onSelectDate={handleSelectDate}
+                            onOpenMonth={handleOpenMonth}
+                        />
+                    )}
+                    {viewMode === "breaks" && (
+                        <DesktopBreaksView
+                            year={year}
+                            holidaysData={holidaysData}
+                            selectedCountries={selectedCountries}
+                            settings={settings}
+                            breakPlan={breaksBasePlan}
+                            onSelectBreakDate={handleSelectBreakDate}
+                            countryFilter={effectiveBreaksCountryFilter}
+                            onCountryFilterChange={setBreaksCountryFilter}
+                            lengthFilter={breaksLengthFilter}
+                            onLengthFilterChange={setBreaksLengthFilter}
+                        />
+                    )}
+                </main>
+
+                <div
+                    className={`${styles.rightSlot} ${
+                        isRightDrawerOpen ? styles.drawerOpen : ""
+                    }`}
+                >
+                    {viewMode === "breaks" ? (
+                        <BreaksAnalyticsPanel
+                            year={year}
+                            breakPlan={analyticsBreakPlan}
+                            onCloseDrawer={() => setIsRightDrawerOpen(false)}
+                        />
+                    ) : (
+                        <RightDetailPanel
+                            currentDate={currentDate}
+                            selectedDateStr={effectiveSelectedDateStr}
+                            holidaysData={holidaysData}
+                            selectedCountries={selectedCountries}
+                            settings={settings}
+                            breakPlan={breakPlan}
+                            onSelectDate={handleSelectDate}
+                            onCloseDrawer={() => setIsRightDrawerOpen(false)}
+                        />
+                    )}
+                </div>
+            </div>
+
+            <AddCountryModal
+                isOpen={isAddCountryOpen}
+                selectedCountries={selectedCountries}
+                onToggleCountry={onToggleCountry}
+                onClose={handleCloseAddCountry}
+            />
+
+            <SearchModal
+                isOpen={isSearchOpen}
+                year={year}
+                holidaysData={holidaysData}
+                selectedCountries={selectedCountries}
+                settings={settings}
+                onSelectResult={handleSearchSelect}
+                onClose={() => setIsSearchOpen(false)}
+            />
+        </div>
+    );
+};

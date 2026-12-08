@@ -264,7 +264,7 @@ function markLongHolidaysWithPadding(
     });
 }
 
-export const useCalendar = (holidaysData: CalendarEvent[]) => {
+export const useCalendar = (holidaysData: CalendarEvent[], defaultMode: CalendarMode = "year") => {
     const [currentDate, setCurrentDateWithoutCheck] = useState(new UTCDate());
     const setCurrentDate = (date: UTCDate) => {
         if (date.valueOf() !== currentDate.valueOf()) {
@@ -272,7 +272,7 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
         }
     };
     const [selectedCountries, setSelectedCountries] = useState<CountryCode[]>(["LV"]);
-    const [mode, setMode] = useState<CalendarMode>("year");
+    const [mode, setMode] = useState<CalendarMode>(defaultMode);
     const [showAllCountries, setShowAllCountries] = useState(false);
     const [showSchoolHolidays, setShowSchoolHolidays] = useState(false);
 
@@ -306,6 +306,7 @@ export const useCalendar = (holidaysData: CalendarEvent[]) => {
         if (
             urlMode === "month" ||
             urlMode === "year" ||
+            urlMode === "breaks" ||
             urlMode === "planner" ||
             urlMode === "compactYear" ||
             (ALLOW_COUNTRY_VIEW && urlMode === "monthCountries")

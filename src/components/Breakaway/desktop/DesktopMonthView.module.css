@@ -1,0 +1,401 @@
+.mainCalendarPane {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.calToolbarMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.legendRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.legendChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.legendChipMint {
+  background: var(--mint-bg);
+  color: var(--mint-ink);
+  border-color: var(--mint-border);
+}
+
+.legendChipBridge {
+  background: var(--bg-surface);
+  color: var(--mint-text);
+  border: 1px dashed var(--mint-text);
+}
+
+.legendSchBar {
+  width: 14px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--sch-de-bg);
+  display: inline-block;
+}
+
+.eventCountMeta {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.monthGridCard {
+  flex: 1;
+  min-height: 540px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-card);
+}
+
+.deskDowRow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-subtle);
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.deskDowRow span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-right: 1px solid var(--border-soft);
+  text-transform: uppercase;
+}
+
+.deskDowRow span:last-child {
+  border-right: none;
+}
+
+.deskWeeks {
+  flex: 1;
+  display: grid;
+  min-height: 0;
+}
+
+.deskWeekRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 1px solid var(--border-soft);
+  min-height: 92px;
+}
+
+.deskWeekRow:last-child {
+  border-bottom: none;
+}
+
+/* Long-Weekend Capsule */
+.dLwCapsule {
+  position: absolute;
+  top: 5px;
+  bottom: var(--capsule-bottom, 6px);
+  background: var(--mint-bg);
+  border: 1px solid var(--mint-border);
+  border-radius: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.dLwCapsule.openLeft {
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+  border-left: none;
+}
+
+.dLwCapsule.openRight {
+  border-top-right-radius: 2px;
+  border-bottom-right-radius: 2px;
+  border-right: none;
+}
+
+.dLwBadge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  background: var(--mint-text);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.dLwBadge.compactBadge {
+  right: 5px;
+  padding: 2px 6px;
+  font-size: 9px;
+}
+
+:global([data-theme="dark"]) .dLwBadge {
+  color: #0b0d12;
+}
+
+.dCell {
+  position: relative;
+  z-index: 2;
+  border-right: 1px solid var(--border-soft);
+  padding: 7px 8px calc(6px + var(--sch-lane-pad, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.dCell.bridgeCell {
+  padding: 5px 6px calc(6px + var(--sch-lane-pad, 0px));
+}
+
+.dCell:last-child {
+  border-right: none;
+}
+
+.dCell:hover {
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.dCell:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  z-index: 5;
+}
+
+.dCell.selected {
+  background: var(--selected-cell-bg);
+  box-shadow: inset 0 0 0 1.5px var(--selected-cell-ring);
+  border-radius: 8px;
+  z-index: 4;
+}
+
+.dCell.sharedOverlap {
+  box-shadow: inset 0 0 0 1.5px var(--mint-border);
+}
+
+.dCell.selected.sharedOverlap {
+  box-shadow: inset 0 0 0 2px var(--selected-cell-ring);
+}
+
+.dCellHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.dNum {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.dCell.out .dNum {
+  color: var(--text-out);
+  font-weight: 500;
+}
+
+.dCell.wknd .dNum {
+  color: var(--text-muted);
+}
+
+.dCell.inLw .dNum {
+  color: var(--mint-ink);
+  font-weight: 800;
+}
+
+.dCell.isToday .dNum {
+  border: 2px solid var(--today-ring);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.todayChip {
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+  background: var(--bg-muted);
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Bridge Box */
+.dBridgeBox {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px dashed var(--mint-text);
+  border-radius: 8px;
+  background: var(--bridge-bg);
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.bridgePill {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--mint-text);
+  background: var(--mint-bg);
+  border: 1px solid var(--mint-border);
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Holiday Pills */
+.holidayPills {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  position: relative;
+  z-index: 4;
+}
+
+.holidayEventPill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 3.5px 6px;
+  box-shadow: var(--shadow-card);
+  min-width: 0;
+}
+
+.holidayEventPill.sharedPill {
+  border-color: var(--mint-border);
+}
+
+.holidayEventPill.dimmedPill {
+  opacity: 0.52;
+}
+
+.holidayEventPill span {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.customEventIcon {
+  font-size: 11px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.moreEventsHint {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-left: 4px;
+}
+
+/* Spanning School Holiday Bars */
+.dSchBar {
+  position: absolute;
+  height: 18px;
+  border-radius: 6px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+  border: none;
+  text-align: left;
+}
+
+.dSchBar span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dSchBar.continuesPrev {
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+}
+
+.dSchBar.continuesNext {
+  border-top-right-radius: 2px;
+  border-bottom-right-radius: 2px;
+}
+
+@media (max-width: 900px) {
+  .mainCalendarPane {
+    padding: 10px 12px 12px;
+  }
+
+  .dCell {
+    padding: 5px 5px calc(5px + var(--sch-lane-pad, 0px));
+  }
+
+  .holidayEventPill {
+    padding: 2.5px 4px;
+    gap: 4px;
+  }
+
+  .holidayEventPill span {
+    font-size: 9.5px;
+  }
+}

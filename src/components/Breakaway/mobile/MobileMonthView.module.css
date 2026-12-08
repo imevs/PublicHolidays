@@ -1,0 +1,739 @@
+.root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.monthHeader {
+  padding: 6px 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.monthNavLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.backYearBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--bg-muted);
+  color: var(--de-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  position: relative;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.backYearBtn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.monthSwitcher {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.navArrow {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--bg-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.navArrow::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.topNavGroup {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.todayPill {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-muted);
+  border: 0;
+  min-height: 36px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.todayPill::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.iconBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--bg-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.iconBtn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.controlsStrip {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.monthSubControls {
+  padding: 0 12px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--bg-muted);
+  padding: 3px;
+  border-radius: 11px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.segItem {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 5px 11px;
+  min-height: 30px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+
+.segItem::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+
+.segItem.active {
+  background: var(--seg-active-bg);
+  color: var(--text-primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.miniLegend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.legendPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 2.5px 7px;
+  border-radius: 999px;
+}
+
+.legendPill.mint {
+  background: var(--mint-bg);
+  color: var(--mint-ink);
+  border-color: var(--mint-border);
+}
+
+.legendPill.bridge {
+  background: var(--bridge-bg);
+  color: var(--mint-text);
+  border: 1.5px dashed var(--mint-text);
+}
+
+.chipsRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.chipsRow::-webkit-scrollbar {
+  display: none;
+}
+
+.countryChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  min-height: 28px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.countryChip::after {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+.schoolHint {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.monthBody {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.calendarCol {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.calDowRow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0 10px 4px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.calMonthGrid {
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.weekRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  min-height: 54px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 3px;
+}
+
+.lwCapsule {
+  position: absolute;
+  top: 3px;
+  bottom: 9px;
+  background: var(--mint-bg);
+  border-radius: 10px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lwCapsule.openLeft {
+  border-start-start-radius: 3px;
+  border-end-start-radius: 3px;
+}
+
+.lwCapsule.openRight {
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+}
+
+.lwTag {
+  position: absolute;
+  top: -6px;
+  right: 4px;
+  background: var(--badge-solid-bg);
+  color: var(--badge-solid-ink);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.01em;
+  z-index: 5;
+  box-shadow: 0 1px 3px rgba(21, 128, 61, 0.25);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.lwTagLeft {
+  right: auto;
+  left: 3px;
+}
+
+.dayCell {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 0 8px;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+  font-family: inherit;
+}
+
+.dayCell:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.dayNum {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dayCell.out .dayNum {
+  color: var(--text-out-month);
+  font-weight: 500;
+}
+
+.dayCell.wknd .dayNum {
+  color: var(--text-muted);
+}
+
+.dayCell.inLw .dayNum {
+  color: var(--mint-ink);
+  font-weight: 700;
+}
+
+.dayCell.isToday .dayNum {
+  border: 2px solid var(--today-ring);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.dayCell.isBridge {
+  border: 1.5px dashed var(--mint-text);
+  border-radius: 8px;
+  background: var(--bridge-bg);
+  margin: 1px 2px 10px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.bridgeBadge {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--mint-text);
+  line-height: 1.05;
+  margin-top: -1px;
+}
+
+.cellFlags {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  min-height: 12px;
+}
+
+.customDot {
+  font-size: 10px;
+  line-height: 1;
+}
+
+.schBar,
+.schBar2 {
+  position: absolute;
+  bottom: 1.5px;
+  height: 4.5px;
+  border-radius: 999px;
+  z-index: 3;
+  opacity: 0.94;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.schBar2 {
+  bottom: 7px;
+  height: 4px;
+}
+
+.pattern0 {
+  background: var(--bar-color);
+}
+
+.pattern1 {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bar-color) 0 5px,
+    rgba(255, 255, 255, 0.38) 5px 7px
+  );
+}
+
+.pattern2 {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--bar-color) 0 6px,
+    rgba(255, 255, 255, 0.38) 6px 8px
+  );
+}
+
+.pattern3 {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--bar-color) 0 5px,
+    rgba(255, 255, 255, 0.38) 5px 7px
+  );
+}
+
+.schCode {
+  position: absolute;
+  left: 0;
+  bottom: 5px;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 1px 3.5px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18);
+}
+
+.agendaWrap {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+  padding: 10px 14px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+}
+
+.agendaTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.agendaItem {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 7px 10px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+}
+
+.agLeft {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.agDate {
+  width: 52px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+
+.agTextWrap {
+  min-width: 0;
+}
+
+.agName {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agSub {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 1px;
+}
+
+.typeTag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.typeTag.pub {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.typeTag.lw {
+  background: var(--mint-bg);
+  color: var(--mint-ink);
+}
+
+.typeTag.sch {
+  background: var(--de-soft);
+  color: var(--de-ink);
+}
+
+.emptyAgenda {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 12px 4px;
+  text-align: center;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .monthHeader {
+    padding: 3px 12px 3px;
+  }
+
+  .backYearBtn,
+  .todayPill,
+  .iconBtn {
+    min-height: 30px;
+    height: 30px;
+  }
+
+  .controlsStrip {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 3px;
+  }
+
+  .monthSubControls {
+    display: contents;
+  }
+
+  .segmented {
+    order: 1;
+  }
+
+  .segItem {
+    min-height: 24px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+  }
+
+  .chipsRow {
+    order: 2;
+    padding: 0;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .countryChip {
+    min-height: 24px;
+    padding: 3px 8px;
+  }
+
+  .miniLegend {
+    order: 3;
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+  }
+
+  .monthBody {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(180px, 1fr);
+    gap: 8px;
+    padding: 0 10px 4px;
+    overflow: hidden;
+  }
+
+  .calendarCol {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .calDowRow {
+    padding: 0 0 2px;
+  }
+
+  .calMonthGrid {
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+    gap: 1px;
+  }
+
+  .weekRow {
+    flex: 1;
+    min-height: 0;
+    padding-top: 2px;
+  }
+
+  .dayCell {
+    min-height: 0;
+    padding: 1px 0 6px;
+  }
+
+  .dayNum {
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+  }
+
+  .cellFlags {
+    margin-top: 1px;
+    min-height: 0;
+  }
+
+  .dayCell.isBridge {
+    margin: 0 2px 6px;
+  }
+
+  .lwCapsule {
+    top: 2px;
+    bottom: 6px;
+  }
+
+  .lwTag {
+    top: -4px;
+    font-size: 8.5px;
+    padding: 0.5px 5px;
+  }
+
+  .schBar {
+    height: 6px;
+    bottom: 1px;
+  }
+
+  .schBar2 {
+    bottom: 8px;
+    height: 4px;
+  }
+
+  .schCode {
+    bottom: 7px;
+  }
+
+  .agendaWrap {
+    margin-top: 0;
+    border-top: 0;
+    border-inline-start: 1px solid var(--border);
+    padding: 4px 8px 6px;
+    height: 100%;
+    overflow-y: auto;
+  }
+}

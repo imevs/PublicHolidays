@@ -1,0 +1,589 @@
+.leftSidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  height: 100%;
+}
+
+.leftSidebar > * {
+  flex-shrink: 0;
+}
+
+.sbBrandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sbLogo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.logoMark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, 6px);
+  gap: 2.5px;
+  place-content: center;
+  flex-shrink: 0;
+}
+
+.logoMark i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: block;
+}
+
+.brandRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.yearPillTag {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--bg-muted);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.drawerCloseBtn {
+  display: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.drawerCloseBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+@media (max-width: 1279px) {
+  .drawerCloseBtn {
+    display: inline-flex;
+  }
+}
+
+.addCountryWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.addCountryBtn {
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+
+.addCountryBtn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.addCountryBtn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.addCountryBtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.limitHint {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* Mini Month Calendar & Year Highlights Card */
+.sbMiniCal {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 9px 8px;
+}
+
+.smcHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  padding: 0 2px;
+}
+
+.smcArrows {
+  display: flex;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.smcArrowBtn {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.smcArrowBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.smcDow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.smcDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 2px;
+}
+
+.smcDay {
+  height: 21px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-radius: 6px;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.smcDay:hover {
+  background: var(--bg-hover);
+}
+
+.smcDay.out {
+  color: var(--text-out);
+}
+
+.smcDay.wk {
+  color: var(--text-muted);
+}
+
+.smcDay.lw {
+  background: var(--mint-bg);
+  color: var(--mint-ink);
+  border-radius: 4px;
+}
+
+.smcDay.today {
+  box-shadow: inset 0 0 0 1.5px var(--today-ring);
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.smcDay.sel {
+  background: var(--sch-de-bg);
+  color: #ffffff;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.highlightsBadge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--mint-text);
+}
+
+.highlightsRows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.highlightRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.highlightRow strong {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sbSectionLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sbCountries {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sbCountryItem {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sbCountryItem:hover {
+  background: var(--bg-muted);
+  border-color: var(--border-strong);
+}
+
+.sbCountryItemInactive {
+  opacity: 0.62;
+  background: var(--bg-page);
+}
+
+.sbCountryItemInactive:hover {
+  opacity: 0.9;
+}
+
+.sbCountryLeft {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sbCountryInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.sbCountryTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.sbCountryName {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.primaryBadge {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--de-soft);
+  color: var(--de-ink);
+  letter-spacing: 0.01em;
+  flex-shrink: 0;
+}
+
+.setPrimaryBtn {
+  border: none;
+  background: transparent;
+  padding: 1px 4px;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.65;
+  transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+
+.sbCountryItem:hover .setPrimaryBtn,
+.setPrimaryBtn:focus-visible {
+  opacity: 1;
+}
+
+.setPrimaryBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.subregionSelectWrap {
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+}
+
+.subregionSelect {
+  max-width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0 2px 0 0;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+
+.subregionSelect:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  border-radius: 4px;
+}
+
+.sbCountryRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.colorChip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chkBtn {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: none;
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.chkBtn:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.chkBtnUnchecked {
+  background: transparent;
+  color: transparent;
+  border: 1.5px solid var(--border-strong);
+}
+
+.chkBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Layers */
+.sbLayers {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sbLayerRow {
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.sbLayerRow:hover {
+  background: var(--bg-muted);
+  border-color: var(--border-strong);
+}
+
+.sbLayerLeft {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.layerSchSwatch {
+  width: 14px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--sch-de-bg);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.layerLwSwatch {
+  width: 14px;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--mint-bg);
+  border: 1px solid var(--mint-border);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.layerBridgeSwatch {
+  width: 13px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1.5px dashed var(--mint-text);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.miniSwitch {
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--toggle-off-bg, var(--border));
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.miniSwitch.on {
+  background: var(--mint-text);
+  justify-content: flex-end;
+}
+
+.miniSwitch i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: block;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+:global([data-theme="dark"]) .miniSwitch.on i {
+  background: #0b0d12;
+}
+
+.overlapCard {
+  width: 100%;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.overlapCard:hover {
+  background: var(--bg-muted);
+  border-color: var(--border-strong);
+}
+
+.overlapCard strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.overlapCard span {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+}

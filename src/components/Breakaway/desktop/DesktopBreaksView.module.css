@@ -1,0 +1,461 @@
+.breaksMain {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.breaksBanner {
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--mint-bg-grad);
+  border: 1px solid var(--mint-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.breaksBanner h3 {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--mint-ink);
+  letter-spacing: -0.02em;
+}
+
+.breaksBanner p {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mint-text);
+  margin-top: 2px;
+}
+
+.breaksBigNum {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--mint-text);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-theme="dark"]) .breaksBigNum {
+  color: #0b0d12;
+}
+
+.breaksFilters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.fPill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.fPill:not(.active):hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.fPill.active {
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  border-color: var(--text-primary);
+}
+
+.breaksGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+  align-content: start;
+}
+
+.bCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease;
+}
+
+.bCard:hover {
+  border-color: var(--text-muted);
+}
+
+.bCard.highlight {
+  border-color: var(--mint-border);
+}
+
+.bTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bDatesBtn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.bDates {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+}
+
+.bDatesBtn:hover .bDates {
+  text-decoration: underline;
+}
+
+.bTitle {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+.bLenBadge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--mint-ink);
+  background: var(--mint-bg);
+  border: 1px solid var(--mint-border);
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bMid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dayStrip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dsBox {
+  min-width: 31px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  white-space: nowrap;
+}
+
+.dsBox.off {
+  background: var(--mint-bg);
+  color: var(--mint-ink);
+  border: 1px solid var(--mint-border);
+}
+
+.dsBox.bridge {
+  background: var(--bg-surface);
+  color: var(--mint-text);
+  border: 1.5px dashed var(--mint-text);
+}
+
+.bFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.bCountryCodes {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.addCalMini {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  padding: 4px 9px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.addCalMini:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+}
+
+.emptyState {
+  background: var(--bg-surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  padding: 28px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.emptyState strong {
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+/* Right Analytics Panel */
+.analyticsPanel {
+  width: 320px;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  height: 100%;
+}
+
+.analyticsHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.drawerCloseBtn {
+  display: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.drawerCloseBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+@media (max-width: 1279px) {
+  .drawerCloseBtn {
+    display: inline-flex;
+  }
+}
+
+.rpSecLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.rpTitle {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.rpSub {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.chartCard {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px;
+}
+
+.chartBars {
+  height: 150px;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+  align-items: end;
+  padding-top: 18px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.cbCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 4px;
+}
+
+.cbVal {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cbBar {
+  width: 100%;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--mint-text);
+  opacity: 0.78;
+}
+
+.cbBar.empty {
+  opacity: 0.2;
+}
+
+.cbBar.peak {
+  opacity: 1;
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25);
+}
+
+.cbLabels {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 5px;
+  text-align: center;
+  margin-top: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.cbLabelPeak {
+  color: var(--mint-text);
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.kpiBox {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 11px;
+}
+
+.kpiNum {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiLabel {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+.tipCard {
+  background: var(--mint-bg-grad);
+  border: 1px solid var(--mint-border);
+  border-radius: 14px;
+  padding: 11px 12px;
+  margin-top: auto;
+}
+
+.tipHead {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--mint-text);
+  margin-bottom: 3px;
+}
+
+.tipTitle {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--mint-ink);
+  margin-bottom: 4px;
+}
+
+.tipBody {
+  font-size: 11px;
+  color: var(--mint-ink);
+  line-height: 1.45;
+}

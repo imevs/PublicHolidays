@@ -4,13 +4,15 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
 const mockNavigate = jest.fn();
+const mockCreateBrowserRouter = jest.fn(() => ({}));
 let mockSearchParams = new URLSearchParams();
 
 jest.mock("react-router", () => ({
-    createBrowserRouter: jest.fn(() => ({})),
+    createBrowserRouter: mockCreateBrowserRouter,
     Outlet: () => null,
     useNavigate: () => mockNavigate,
     useSearchParams: () => [mockSearchParams],
+    useInRouterContext: () => false,
 }));
 
 jest.mock("react-router/dom", () => ({
@@ -48,6 +50,8 @@ describe("SeoLandingSection and root Index routing", () => {
         mockNavigate.mockReset();
         mockSearchParams = new URLSearchParams();
         window.location.hash = "";
+        window.localStorage.clear();
+        window.sessionStorage.clear();
     });
 
     it("renders features, all 7 presets, and 4 FAQs and updates hash on Holidays preset click", () => {
@@ -92,11 +96,34 @@ describe("SeoLandingSection and root Index routing", () => {
         expect(mockNavigate).toHaveBeenCalledWith("/PublicHolidays/Holidays#countries=LV,EE,LT");
     });
 
-    it("Index renders Holidays directly when ?path= is absent and redirects when ?path= includes APP_BASE_NAME", async () => {
+    it("configures router with Holidays, EditEvents, and unknown path fallback to Holidays", () => {
+        expect(mockCreateBrowserRouter).toHaveBeenCalledTimes(1);
+        const routes = (mockCreateBrowserRouter.mock.calls[0] as unknown[])[0] as Array<{
+            path: string;
+            children?: Array<{ index?: boolean; path?: string; Component?: unknown }>;
+        }>;
+        const rootRoute = routes[0];
+        expect(rootRoute.path).toBe("/PublicHolidays");
+        const children = rootRoute.children ?? [];
+        expect(children.find((c) => c.index)?.Component).toBe(Index);
+        expect(children.find((c) => c.path === "Holidays")?.Component).toBe(Holidays);
+        expect(children.find((c) => c.path === "EditEvents")).toBeDefined();
+        expect(children.find((c) => c.path === "*")?.Component).toBe(Holidays);
+    });
+
+    it("Index renders Breakaway v2 Holidays with metadata when ?path= is absent and redirects when ?path= includes APP_BASE_NAME", async () => {
+        window.location.hash = "date=2026-05-01&countries=LV";
         render(<Index />);
         expect(mockNavigate).not.toHaveBeenCalled();
-        expect(screen.getAllByRole("heading", { level: 1 })[0]).toHaveTextContent(TRANSLATIONS.en.app.holidaysTitle);
-        await screen.findByRole("button", { name: new RegExp(TRANSLATIONS.en.countries.LV) });
+
+        await waitFor(() => {
+            expect(document.title).toBe("Breakaway — Public & School Holidays 2026");
+        });
+        expect(document.querySelector("meta[name=\"description\"]")?.getAttribute("content")).toBe(
+            TRANSLATIONS.en.app.holidaysMetaDescription.replace("{year}", "2026")
+        );
+        expect(screen.getByRole("navigation", { name: "Calendar view" })).toBeInTheDocument();
+        await screen.findByRole("button", { name: /Remove Latvia/i });
 
         mockSearchParams = new URLSearchParams("path=/PublicHolidays/EditEvents");
         window.location.hash = "#date=2026-01-01";
@@ -126,20 +153,38 @@ describe("SeoLandingSection and root Index routing", () => {
         expect(seoCss).toMatch(/@media print\s*\{[\s\S]*\.seoSection\s*\{[\s\S]*display:\s*none\s*!important;/);
     });
 
-    it("enables the Highlight long holidays checkbox when clicking the Long Weekend Finder action button in Holidays", async () => {
+    it("toggles the Long weekends layer switch in Breakaway v2 Holidays and triggers onHighlightLongHolidays in SeoLandingSection", async () => {
+        const onHighlightLongHolidays = jest.fn();
+        const { unmount } = render(
+            <SeoLandingSection activeRoute="Holidays" onHighlightLongHolidays={onHighlightLongHolidays} />
+        );
+        fireEvent.click(screen.getByRole("button", { name: TRANSLATIONS.en.countryFilter.highlightLongHolidays }));
+        expect(onHighlightLongHolidays).toHaveBeenCalledTimes(1);
+        unmount();
+
         render(<Holidays />);
+        const longWeekendsSwitch = screen.getByRole("switch", { name: "Long weekends" });
+        expect(longWeekendsSwitch).toHaveAttribute("aria-checked", "true");
 
-        const checkbox = screen.getByLabelText(TRANSLATIONS.en.countryFilter.highlightLongHolidays) as HTMLInputElement;
-        expect(checkbox.checked).toBe(false);
+        fireEvent.click(longWeekendsSwitch);
+        expect(longWeekendsSwitch).toHaveAttribute("aria-checked", "false");
 
-        const actionBtn = screen.getByRole("button", { name: TRANSLATIONS.en.countryFilter.highlightLongHolidays });
-        fireEvent.click(actionBtn);
-
-        expect(checkbox.checked).toBe(true);
-        await screen.findByRole("button", { name: new RegExp(TRANSLATIONS.en.countries.LV) });
+        fireEvent.click(longWeekendsSwitch);
+        expect(longWeekendsSwitch).toHaveAttribute("aria-checked", "true");
+        await screen.findByRole("button", { name: /Remove Latvia/i });
     });
 
-    it("sets sessionStorage and navigates to Holidays when clicking the Long Weekend Finder action button from EditEvents, and initializes Holidays with highlightLongHolidays enabled", async () => {
+    it("sets sessionStorage and navigates to Holidays when clicking the Long Weekend Finder action button from EditEvents, and initializes Holidays with longWeekends enabled", async () => {
+        window.localStorage.setItem(
+            "breakaway_layers",
+            JSON.stringify({
+                publicHolidays: true,
+                schoolHolidays: true,
+                longWeekends: false,
+                bridgeDays: true,
+                overlapMode: false,
+            })
+        );
         window.location.hash = "#date=2026-06-01";
         const { unmount } = render(<SeoLandingSection activeRoute="EditEvents" />);
 
@@ -151,9 +196,9 @@ describe("SeoLandingSection and root Index routing", () => {
         unmount();
 
         render(<Holidays />);
-        const checkbox = screen.getByLabelText(TRANSLATIONS.en.countryFilter.highlightLongHolidays) as HTMLInputElement;
-        expect(checkbox.checked).toBe(true);
+        const longWeekendsSwitch = screen.getByRole("switch", { name: "Long weekends" });
+        expect(longWeekendsSwitch).toHaveAttribute("aria-checked", "true");
         expect(sessionStorage.getItem("enableLongHolidays")).toBeNull();
-        await screen.findByRole("button", { name: new RegExp(TRANSLATIONS.en.countries.LV) });
+        await screen.findByRole("button", { name: /Remove Latvia/i });
     });
 });

@@ -1,0 +1,452 @@
+import React, { useMemo, useRef, useState } from "react";
+import type { CountryCode } from "../../../data/countryNames.ts";
+import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
+import { getLocalizedHolidayName } from "../../../i18n/holidayNames.ts";
+import { useTranslation } from "../../../i18n/useTranslation.ts";
+import type { CalendarEvent } from "../../../types/index.ts";
+import {
+    type BreakPlanResult,
+    buildYearMonthDates,
+} from "../../../utils/breakPlanner.ts";
+import { formatDateString, isWeekend } from "../../../utils/dateUtils.ts";
+import type { DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { FlagStack } from "../CountryFlag.tsx";
+import styles from "./DesktopYearView.module.css";
+import {
+    buildFilteredEventsIndex,
+    formatCountryCodeLabel,
+    formatDateRangeLabel,
+    formatShortMonthDay,
+    formatWeekdayShort,
+    getDayEventsSummary,
+    getSelectedCountryAccent,
+    getWeekdayHeaders,
+} from "./utils.ts";
+
+export interface DesktopYearViewProps {
+    currentDate: UTCDate;
+    holidaysData: readonly CalendarEvent[];
+    selectedCountries: readonly CountryCode[];
+    settings: BreakawaySettingsResult;
+    breakPlan: BreakPlanResult;
+    selectedDateStr: DateString;
+    onSelectDate: (dateStr: DateString) => void;
+    onOpenMonth: (monthIndex: number) => void;
+}
+
+interface TooltipState {
+    dateStr: DateString;
+    left: number;
+    top: number;
+}
+
+export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
+    currentDate,
+    holidaysData,
+    selectedCountries,
+    settings,
+    breakPlan,
+    selectedDateStr,
+    onSelectDate,
+    onOpenMonth,
+}) => {
+    const { t, format, language, intlLocale, getMonthName } = useTranslation();
+    const year = currentDate.getFullYear();
+    const activeMonth = currentDate.getMonth();
+    const containerRef = useRef<HTMLElement | null>(null);
+    const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+
+    const weekdayHeaders = useMemo(
+        () => getWeekdayHeaders(settings.weekStart, t.dates.weekdaysShort),
+        [settings.weekStart, t.dates.weekdaysShort],
+    );
+
+    const eventsByDate = useMemo(
+        () =>
+            buildFilteredEventsIndex(
+                holidaysData,
+                selectedCountries,
+                settings.countrySubregions,
+            ),
+        [holidaysData, selectedCountries, settings.countrySubregions],
+    );
+
+    const legendCountries = selectedCountries.slice(0, 2);
+    const legendOverflow = Math.max(0, selectedCountries.length - legendCountries.length);
+
+    const showTooltipForCell = (dateStr: DateString, targetEl: HTMLElement) => {
+        const container = containerRef.current;
+        if (!container) return;
+        const summary = getDayEventsSummary(
+            dateStr,
+            eventsByDate,
+            breakPlan,
+            selectedCountries,
+            settings.primaryCountry,
+            language,
+        );
+        const hasInfo =
+            (settings.layers.publicHolidays && summary.publicHolidays.length > 0) ||
+            summary.otherEvents.length > 0 ||
+            (settings.layers.longWeekends && summary.activeBreak !== null) ||
+            (settings.layers.schoolHolidays && summary.schoolHolidays.length > 0);
+        if (!hasInfo) {
+            setTooltip(null);
+            return;
+        }
+
+        const cRect = container.getBoundingClientRect();
+        const tRect = targetEl.getBoundingClientRect();
+        const tooltipWidth = 236;
+        const rawLeft = tRect.left - cRect.left + tRect.width / 2 - 24;
+        const clampedLeft = Math.max(8, Math.min(rawLeft, Math.max(8, cRect.width - tooltipWidth - 10)));
+        const rawTop = tRect.bottom - cRect.top + 8;
+        const clampedTop =
+            rawTop + 90 > cRect.height ? Math.max(8, tRect.top - cRect.top - 78) : rawTop;
+
+        setTooltip({ dateStr, left: clampedLeft, top: clampedTop });
+    };
+
+    const tooltipSummary = useMemo(() => {
+        if (!tooltip) return null;
+        return getDayEventsSummary(
+            tooltip.dateStr,
+            eventsByDate,
+            breakPlan,
+            selectedCountries,
+            settings.primaryCountry,
+            language,
+        );
+    }, [tooltip, eventsByDate, breakPlan, selectedCountries, settings.primaryCountry, language]);
+
+    return (
+        <section
+            ref={containerRef}
+            className={styles.yearMain}
+            aria-label={format(t.breakaway.yearOverviewAria, { year })}
+        >
+            <div className={styles.yearTopMeta}>
+                <div className={styles.legendRow}>
+                    {settings.layers.publicHolidays && (
+                        <span className={styles.legendChip}>
+                            {legendCountries.length > 0 && (
+                                <FlagStack
+                                    countries={legendCountries}
+                                    size={12}
+                                    max={2}
+                                    density="year"
+                                />
+                            )}
+                            {legendOverflow > 0 && (
+                                <span style={{ fontSize: 10, fontWeight: 800 }}>+{legendOverflow}</span>
+                            )}
+                            {t.breakaway.sharedHoliday}
+                        </span>
+                    )}
+                    {settings.layers.schoolHolidays && (
+                        <span className={styles.legendChip}>
+                            <span className={styles.legendSchBar} aria-hidden="true" />
+                            {t.breakaway.schoolBreak}
+                        </span>
+                    )}
+                    {settings.layers.longWeekends && (
+                        <span className={`${styles.legendChip} ${styles.legendChipMint}`}>
+                            {t.breakaway.longWeekend}
+                        </span>
+                    )}
+                    {settings.layers.bridgeDays && (
+                        <span className={`${styles.legendChip} ${styles.legendChipBridge}`}>
+                            {t.breakaway.bridgeDayLabel}
+                        </span>
+                    )}
+                </div>
+                <span className={styles.yearHintPill}>
+                    <svg
+                        width="13"
+                        height="13"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        aria-hidden="true"
+                    >
+                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                    </svg>
+                    {t.breakaway.clickMonthToOpen}
+                </span>
+            </div>
+
+            <div className={styles.yearGrid} role="grid" aria-label={format(t.breakaway.yearGridAria, { year })}>
+                {Array.from({ length: 12 }, (_, monthIdx) => {
+                    const monthDates = buildYearMonthDates(year, monthIdx, settings.weekStart);
+                    const totalSlots = 42;
+                    const paddedSlots: (UTCDate | null)[] = [
+                        ...monthDates,
+                        ...Array.from(
+                            { length: Math.max(0, totalSlots - monthDates.length) },
+                            () => null,
+                        ),
+                    ];
+
+                    let monthPublicCount = 0;
+                    for (const d of monthDates) {
+                        if (!d) continue;
+                        const dStr = formatDateString(d);
+                        const summary = getDayEventsSummary(
+                            dStr,
+                            eventsByDate,
+                            breakPlan,
+                            selectedCountries,
+                            settings.primaryCountry,
+                            language,
+                        );
+                        if (settings.layers.publicHolidays) {
+                            monthPublicCount += summary.publicHolidays.length;
+                        }
+                        monthPublicCount += summary.otherEvents.length;
+                    }
+
+                    const isCurrentActiveMonth = monthIdx === activeMonth;
+                    const monthName = getMonthName(monthIdx);
+
+                    return (
+                        <article
+                            key={monthIdx}
+                            className={`${styles.ymCard} ${isCurrentActiveMonth ? styles.activeMonth : ""}`}
+                        >
+                            <button
+                                type="button"
+                                className={styles.ymHead}
+                                onClick={() => onOpenMonth(monthIdx)}
+                                aria-label={format(t.breakaway.openMonthAria, { month: monthName, year })}
+                            >
+                                <span className={styles.ymTitle}>{monthName}</span>
+                                <span className={styles.ymCnt}>{monthPublicCount}</span>
+                            </button>
+
+                            <div className={styles.ymDow} aria-hidden="true">
+                                {weekdayHeaders.map((dayName, idx) => (
+                                    <span key={idx}>{dayName.slice(0, 1).toUpperCase()}</span>
+                                ))}
+                            </div>
+
+                            <div className={styles.ymDays}>
+                                {paddedSlots.map((d, slotIdx) => {
+                                    if (!d) {
+                                        return <span key={`empty-${slotIdx}`} className={styles.ydEmpty} />;
+                                    }
+
+                                    const dateStr = formatDateString(d);
+                                    const isWk = isWeekend(d.getDay());
+                                    const isToday = d.isToday();
+                                    const isSelected = dateStr === selectedDateStr;
+
+                                    const lwMeta = settings.layers.longWeekends
+                                        ? breakPlan.longWeekendDateMap.get(dateStr)
+                                        : undefined;
+
+                                    let lwClass: string | undefined;
+                                    if (lwMeta) {
+                                        const colIdx = slotIdx % 7;
+                                        const prevSlot = colIdx > 0 ? paddedSlots[slotIdx - 1] : null;
+                                        const nextSlot = colIdx < 6 ? paddedSlots[slotIdx + 1] : null;
+                                        const prevMeta = prevSlot
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(prevSlot))
+                                            : undefined;
+                                        const nextMeta = nextSlot
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(nextSlot))
+                                            : undefined;
+
+                                        const hasPrev = Boolean(prevMeta && prevMeta.breakId === lwMeta.breakId);
+                                        const hasNext = Boolean(nextMeta && nextMeta.breakId === lwMeta.breakId);
+
+                                        if (hasPrev && hasNext) lwClass = styles.lwM;
+                                        else if (hasPrev) lwClass = styles.lwE;
+                                        else if (hasNext) lwClass = styles.lwS;
+                                        else lwClass = styles.lw1;
+                                    }
+
+                                    const isBridge =
+                                        settings.layers.bridgeDays &&
+                                        Boolean(breakPlan.longWeekendDateMap.get(dateStr)?.isBridge);
+
+                                    const summary = getDayEventsSummary(
+                                        dateStr,
+                                        eventsByDate,
+                                        breakPlan,
+                                        selectedCountries,
+                                        settings.primaryCountry,
+                                        language,
+                                    );
+
+                                    const holidayCountries: CountryCode[] = [];
+                                    if (settings.layers.publicHolidays) {
+                                        for (const h of summary.rawPublicHolidays) {
+                                            if (!holidayCountries.includes(h.countryCode)) {
+                                                holidayCountries.push(h.countryCode);
+                                            }
+                                        }
+                                        holidayCountries.sort(
+                                            (a, b) =>
+                                                selectedCountries.indexOf(a) - selectedCountries.indexOf(b),
+                                        );
+                                    }
+
+                                    const schoolCountries: CountryCode[] = [];
+                                    if (settings.layers.schoolHolidays) {
+                                        for (const sh of summary.schoolHolidays) {
+                                            if (!schoolCountries.includes(sh.countryCode)) {
+                                                schoolCountries.push(sh.countryCode);
+                                            }
+                                        }
+                                        schoolCountries.sort(
+                                            (a, b) =>
+                                                selectedCountries.indexOf(a) - selectedCountries.indexOf(b),
+                                        );
+                                    }
+
+                                    const className = [
+                                        styles.yd,
+                                        isWk && styles.wk,
+                                        lwClass,
+                                        isBridge && styles.br,
+                                        isToday && styles.today,
+                                        isSelected && styles.selected,
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ");
+
+                                    return (
+                                        <button
+                                            key={dateStr}
+                                            type="button"
+                                            className={className}
+                                            aria-label={dateStr}
+                                            aria-selected={isSelected}
+                                            onClick={() => onSelectDate(dateStr)}
+                                            onDoubleClick={() => {
+                                                onSelectDate(dateStr);
+                                                onOpenMonth(monthIdx);
+                                            }}
+                                            onMouseEnter={(e) => showTooltipForCell(dateStr, e.currentTarget)}
+                                            onMouseLeave={() => setTooltip(null)}
+                                            onFocus={(e) => showTooltipForCell(dateStr, e.currentTarget)}
+                                            onBlur={() => setTooltip(null)}
+                                        >
+                                            <span className={styles.ydNum}>{d.getDate()}</span>
+
+                                            <span className={styles.ydFlags}>
+                                                {holidayCountries.length > 0 ? (
+                                                    <FlagStack
+                                                        countries={holidayCountries}
+                                                        size={12}
+                                                        max={2}
+                                                        density="year"
+                                                    />
+                                                ) : summary.otherEvents.length > 0 ? (
+                                                    <span className={styles.ydCustomDot} aria-hidden="true" />
+                                                ) : null}
+                                            </span>
+
+                                            {schoolCountries[0] && (
+                                                <span
+                                                    className={styles.ydSch}
+                                                    style={{
+                                                        background: getSelectedCountryAccent(
+                                                            schoolCountries[0],
+                                                            selectedCountries,
+                                                        ).schoolBg,
+                                                    }}
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                            {schoolCountries[1] && (
+                                                <span
+                                                    className={styles.ydSch2}
+                                                    style={{
+                                                        background: getSelectedCountryAccent(
+                                                            schoolCountries[1],
+                                                            selectedCountries,
+                                                        ).schoolBg,
+                                                    }}
+                                                    aria-hidden="true"
+                                                />
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </article>
+                    );
+                })}
+            </div>
+
+            {tooltip && tooltipSummary && (
+                <div
+                    className={styles.yearTooltip}
+                    role="tooltip"
+                    style={{ left: tooltip.left, top: tooltip.top }}
+                >
+                    <div className={styles.ytHead}>
+                        <span className={styles.ytTitle}>
+                            {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0
+                                ? `${tooltipSummary.publicHolidays[0].displayName} · ${tooltipSummary.publicHolidays[0].countryCodes.map(formatCountryCodeLabel).join(" ")}`
+                                : tooltipSummary.otherEvents.length > 0
+                                    ? tooltipSummary.otherEvents[0].name
+                                    : settings.layers.longWeekends && tooltipSummary.activeBreak
+                                        ? tooltipSummary.activeBreak.title
+                                        : settings.layers.schoolHolidays && tooltipSummary.schoolHolidays.length > 0
+                                            ? getLocalizedHolidayName(
+                                                tooltipSummary.schoolHolidays[0]?.name ?? "",
+                                                tooltipSummary.schoolHolidays[0]?.countryCode ?? settings.primaryCountry,
+                                                language,
+                                            )
+                                            : ""}
+                        </span>
+                        {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0 && (
+                            <FlagStack
+                                countries={tooltipSummary.publicHolidays[0].countryCodes}
+                                size={14}
+                                max={3}
+                                density="compact"
+                            />
+                        )}
+                    </div>
+                    <div className={styles.ytSub}>
+                        {formatWeekdayShort(tooltip.dateStr, intlLocale)}{" "}
+                        {formatShortMonthDay(tooltip.dateStr, intlLocale)}
+                        {settings.layers.longWeekends && tooltipSummary.activeBreak
+                            ? ` · ${format(t.breakaway.dayBreakRange, {
+                                days: tooltipSummary.activeBreak.totalDays,
+                                range: formatDateRangeLabel(
+                                    tooltipSummary.activeBreak.startDate,
+                                    tooltipSummary.activeBreak.endDate,
+                                    intlLocale,
+                                ),
+                            })}`
+                            : ""}
+                    </div>
+                    {settings.layers.schoolHolidays && tooltipSummary.schoolHolidays.length > 0 && (
+                        <div className={styles.ytSchool}>
+                            {t.breakaway.schoolPrefix}{" "}
+                            {Array.from(
+                                new Set(
+                                    tooltipSummary.schoolHolidays.map(
+                                        (s) =>
+                                            `${formatCountryCodeLabel(s.countryCode)} (${getLocalizedHolidayName(
+                                                s.name,
+                                                s.countryCode,
+                                                language,
+                                            )})`,
+                                    ),
+                                ),
+                            )
+                                .slice(0, 2)
+                                .join(", ")}
+                        </div>
+                    )}
+                </div>
+            )}
+        </section>
+    );
+};
