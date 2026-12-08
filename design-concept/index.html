@@ -1,0 +1,3600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Breakaway — Shared Public &amp; School Holiday Calendar Concept (2027)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #F2F4F7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #F1F5F9;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #9CA3AF;
+      --border: #E5E7EB;
+      --border-soft: #F1F5F9;
+
+      /* Country Colors */
+      --de: #5B5BD6;
+      --de-soft: #EEF2FF;
+      --fr: #F2555A;
+      --fr-soft: #FEF2F2;
+      --es: #F5A524;
+      --es-soft: #FFFBEB;
+      --uk: #12A594;
+      --uk-soft: #F0FDFA;
+
+      /* Semantic Colors */
+      --mint-bg: #DCFCE7;
+      --mint-text: #16A34A;
+      --mint-border: #86EFAC;
+      --today-ring: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.4;
+      padding: 48px 28px 88px;
+    }
+
+    .page-wrap {
+      max-width: 1340px;
+      margin: 0 auto;
+    }
+
+    /* Page Header */
+    .page-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 48px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .brand-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .brand-dots i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .page-header h1 {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* Showcase Grid of 8 iPhones */
+    .showcase-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 48px 34px;
+      margin-bottom: 84px;
+    }
+
+    .phone-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 390px;
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      border-radius: 48px;
+      background: var(--bg-surface);
+      box-shadow:
+        0 28px 64px -16px rgba(15, 23, 42, 0.16),
+        0 6px 20px rgba(15, 23, 42, 0.06),
+        0 0 0 9px #18181B,
+        0 0 0 11px #3F3F46;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .phone-caption {
+      margin-top: 22px;
+      text-align: center;
+      padding: 0 10px;
+    }
+
+    .phone-caption-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .cap-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #111827;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .phone-caption p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* iOS Status Bar & Dynamic Island */
+    .status-bar {
+      height: 48px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 25;
+      background: transparent;
+    }
+
+    .status-time {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .dynamic-island {
+      width: 112px;
+      height: 31px;
+      border-radius: 999px;
+      background: #09090B;
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 10px;
+    }
+
+    .dynamic-island::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #27272A, #09090B);
+      border: 1px solid #1E293B;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+    }
+
+    .home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.22);
+      z-index: 40;
+    }
+
+    .screen-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Shared Mobile UI Controls */
+    .top-nav {
+      padding: 6px 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .year-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 11px;
+      gap: 2px;
+    }
+
+    .seg-item {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .seg-item.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .chips-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 16px 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .country-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .country-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .country-chip.de { background: var(--de-soft); border-color: rgba(91, 91, 214, 0.25); color: #3B3BB2; }
+    .country-chip.fr { background: var(--fr-soft); border-color: rgba(242, 85, 90, 0.25); color: #C82E34; }
+    .country-chip.es { background: var(--es-soft); border-color: rgba(245, 165, 36, 0.3); color: #B4690E; }
+    .country-chip.uk { background: var(--uk-soft); border-color: rgba(18, 165, 148, 0.25); color: #0B786B; }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      height: 72px;
+      padding: 8px 14px 20px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .tab-item.active {
+      color: var(--text-primary);
+    }
+
+    .tab-item.active svg {
+      color: var(--de);
+    }
+
+    /* Country Color Utilities */
+    .d-de, .s-de { background: var(--de); }
+    .d-fr, .s-fr { background: var(--fr); }
+    .d-es, .s-es { background: var(--es); }
+    .d-uk, .s-uk { background: var(--uk); }
+
+    /* =======================================================
+       COUNTRIES TAB: My Countries & Regions Picker
+       ======================================================= */
+    .s1-header {
+      padding: 6px 20px 10px;
+    }
+
+    .s1-header h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 3px;
+    }
+
+    .s1-header p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .search-box {
+      margin: 0 20px 10px;
+      height: 38px;
+      background: var(--bg-muted);
+      border-radius: 12px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .s1-meta {
+      padding: 0 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .s1-count {
+      font-weight: 700;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .s1-count span {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .s1-list {
+      flex: 1;
+      padding: 0 20px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7.5px;
+      overflow: hidden;
+    }
+
+    .country-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8.5px 12px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      gap: 10px;
+    }
+
+    .country-row.selected {
+      border-color: #CBD5E1;
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .country-row.unselected {
+      background: var(--bg-subtle);
+      border-color: var(--border-soft);
+      opacity: 0.78;
+    }
+
+    .c-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .c-color-bar {
+      width: 4px;
+      height: 34px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .c-flag {
+      font-size: 22px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .c-info {
+      min-width: 0;
+    }
+
+    .c-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .c-chip {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .c-region {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .ios-toggle {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .ios-toggle.on {
+      background: #16A34A;
+      justify-content: flex-end;
+    }
+
+    .ios-toggle .knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .s1-footer {
+      padding: 12px 20px 26px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.96);
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(17, 24, 39, 0.16);
+    }
+
+    /* =======================================================
+       SCREEN 1: Year View (Home / Launch Screen, 2027)
+       ======================================================= */
+    .region-banner {
+      margin: 0 12px 6px;
+      padding: 5.5px 10px;
+      border-radius: 10px;
+      background: var(--de-soft);
+      border: 1px solid rgba(91, 91, 214, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #37379E;
+      flex-shrink: 0;
+    }
+
+    .region-banner-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .region-banner-link {
+      font-weight: 700;
+      color: var(--de);
+    }
+
+    .region-banner-close {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      line-height: 1;
+      color: #6366F1;
+      background: rgba(91, 91, 214, 0.12);
+      flex-shrink: 0;
+    }
+
+    .year-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px 6px;
+      padding: 0 12px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .mm {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 4px 5px 5px;
+    }
+
+    .mm.mm-active {
+      background: #FFFFFF;
+      border-color: #CBD5E1;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .mm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 0 2px;
+      margin-bottom: 3px;
+    }
+
+    .mm-active .mm-head {
+      color: var(--de);
+    }
+
+    .mm-cnt {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--mint-text);
+      background: var(--mint-bg);
+      padding: 0 4px;
+      border-radius: 999px;
+      line-height: 13px;
+    }
+
+    .mm-dow {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 7px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .mm-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      row-gap: 1.5px;
+    }
+
+    .md {
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 500;
+      color: var(--text-primary);
+      position: relative;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .md.wk {
+      color: var(--text-muted);
+    }
+
+    .md.lw-s, .md.lw-m, .md.lw-e, .md.lw-1 {
+      background: var(--mint-bg);
+      color: #14532D;
+      font-weight: 600;
+    }
+
+    .md.lw-s { border-radius: 5px 0 0 5px; }
+    .md.lw-e { border-radius: 0 5px 5px 0; }
+    .md.lw-1 { border-radius: 5px; }
+
+    .md.br {
+      outline: 1px dashed var(--mint-text);
+      outline-offset: -1.5px;
+      border-radius: 4px;
+    }
+
+    .md.today {
+      box-shadow: inset 0 0 0 1.5px var(--today-ring);
+      border-radius: 999px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .md-dots {
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 1px;
+    }
+
+    .md-dots i {
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .md-sch {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1.5px;
+      opacity: 0.78;
+    }
+
+    .md-sch2 {
+      position: absolute;
+      bottom: 1.8px;
+      left: 0;
+      right: 0;
+      height: 1.3px;
+      opacity: 0.72;
+    }
+
+    .zoom-hint {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 6px 12px 8px;
+      flex-shrink: 0;
+    }
+
+    /* =======================================================
+       SCREEN 3: Month View (May 2027)
+       ======================================================= */
+    .month-header {
+      padding: 4px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .month-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .nav-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .today-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .month-sub-controls {
+      padding: 0 16px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .legend-pill.mint {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      border-color: var(--mint-border);
+    }
+
+    .legend-pill.bridge {
+      background: #FFFFFF;
+      color: var(--mint-text);
+      border: 1px dashed var(--mint-text);
+    }
+
+    .cal-dow-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 0 10px 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .cal-month-grid {
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .week-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      height: 50px;
+      border-top: 1px solid var(--border-soft);
+      padding-top: 3px;
+    }
+
+    .lw-capsule {
+      position: absolute;
+      top: 3px;
+      bottom: 8px;
+      background: var(--mint-bg);
+      border-radius: 10px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .lw-capsule.open-left {
+      border-top-left-radius: 3px;
+      border-bottom-left-radius: 3px;
+    }
+
+    .lw-capsule.open-right {
+      border-top-right-radius: 3px;
+      border-bottom-right-radius: 3px;
+    }
+
+    /* Position capsules cleanly via 7-column fractions */
+    .col-1-1 { left: 1px; right: calc(6 * 100% / 7 + 1px); }
+    .col-1-2 { left: 1px; right: calc(5 * 100% / 7 + 1px); }
+    .col-4-7 { left: calc(3 * 100% / 7 + 1px); right: 1px; }
+    .col-6-7 { left: calc(5 * 100% / 7 + 1px); right: 1px; }
+
+    .lw-tag {
+      position: absolute;
+      top: -6px;
+      right: 4px;
+      background: var(--mint-text);
+      color: #FFFFFF;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+      z-index: 5;
+      box-shadow: 0 1px 3px rgba(22, 163, 74, 0.25);
+    }
+
+    .day-cell {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 2px;
+    }
+
+    .day-num {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-cell.out .day-num {
+      color: #D1D5DB;
+      font-weight: 500;
+    }
+
+    .day-cell.wknd .day-num {
+      color: var(--text-muted);
+    }
+
+    .day-cell.in-lw .day-num {
+      color: #14532D;
+      font-weight: 700;
+    }
+
+    .day-cell.is-today .day-num {
+      border: 2px solid var(--today-ring);
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .day-cell.is-bridge {
+      border: 1.5px dashed var(--mint-text);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.65);
+      margin: 1px 2px 9px;
+      padding-top: 0;
+    }
+
+    .bridge-badge {
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--mint-text);
+      line-height: 1;
+      margin-top: -1px;
+    }
+
+    .cell-dots {
+      display: flex;
+      gap: 2.5px;
+      margin-top: 2px;
+      height: 5px;
+      align-items: center;
+    }
+
+    .cell-dots i {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* School holiday bar tracks inside week-row */
+    .sch-bar {
+      position: absolute;
+      bottom: 2px;
+      height: 3.5px;
+      border-radius: 999px;
+      z-index: 3;
+      opacity: 0.9;
+    }
+
+    .sch-bar.fr-asc { left: calc(3 * 100% / 7 + 3px); right: 3px; background: var(--fr); }
+    .sch-bar.de-pf1 { left: calc(1 * 100% / 7 + 3px); right: 3px; background: var(--de); }
+    .sch-bar.de-pf2 { left: 3px; right: calc(1 * 100% / 7 + 3px); background: var(--de); }
+    .sch-bar.uk-half { left: 3px; right: calc(6 * 100% / 7 + 3px); background: var(--uk); }
+
+    /* Agenda Section */
+    .agenda-wrap {
+      flex: 1;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .agenda-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .agenda-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ag-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .ag-date {
+      width: 44px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      line-height: 1.2;
+    }
+
+    .ag-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ag-sub {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .type-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .type-tag.pub { background: var(--bg-muted); color: var(--text-primary); }
+    .type-tag.lw { background: var(--mint-bg); color: var(--mint-text); }
+    .type-tag.sch { background: var(--de-soft); color: var(--de); }
+
+    /* =======================================================
+       SCREEN 4: Holiday Detail Bottom Sheet
+       ======================================================= */
+    .scrim-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 15;
+    }
+
+    .bottom-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-surface);
+      border-radius: 28px 28px 0 0;
+      z-index: 25;
+      padding: 10px 20px 28px;
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #CBD5E1;
+      margin: 0 auto 2px;
+    }
+
+    .sheet-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .eyebrow-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--mint-text);
+      background: var(--mint-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .detail-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .detail-date {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .detail-sec-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .obs-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .obs-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .obs-pill.de { background: var(--de-soft); color: #3B3BB2; }
+    .obs-pill.fr { background: var(--fr-soft); color: #C82E34; }
+
+    .lw-opp-card {
+      background: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+      border: 1px solid var(--mint-border);
+      border-radius: 18px;
+      padding: 13px 14px;
+    }
+
+    .lw-opp-head {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--mint-text);
+      margin-bottom: 4px;
+    }
+
+    .lw-opp-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #14532D;
+      margin-bottom: 10px;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tl-day {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 11px;
+      padding: 7px 5px;
+      text-align: center;
+      border: 1px solid rgba(22, 163, 74, 0.18);
+    }
+
+    .tl-day.bridge {
+      background: #FFFFFF;
+      border: 1.5px dashed var(--mint-text);
+    }
+
+    .tl-d { font-size: 10px; font-weight: 700; color: var(--text-primary); }
+    .tl-t { font-size: 9px; font-weight: 600; color: var(--mint-text); margin-top: 2px; }
+
+    .sch-status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sch-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .sch-status-row strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sch-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sch-pill.off { background: var(--fr-soft); color: #C82E34; }
+    .sch-pill.in { background: var(--bg-muted); color: var(--text-secondary); }
+
+    .detail-actions {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .btn-secondary {
+      height: 46px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* =======================================================
+       SCREEN 5: Breaks View
+       ======================================================= */
+    .breaks-banner {
+      margin: 2px 16px 10px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ECFDF5 0%, #DCFCE7 100%);
+      border: 1px solid var(--mint-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .breaks-banner h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: #14532D;
+      letter-spacing: -0.015em;
+    }
+
+    .breaks-banner p {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--mint-text);
+      margin-top: 2px;
+    }
+
+    .breaks-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--mint-text);
+      color: #FFFFFF;
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 7px;
+      padding: 0 16px 10px;
+      flex-shrink: 0;
+    }
+
+    .f-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .f-pill.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+    }
+
+    .breaks-list {
+      flex: 1;
+      padding: 0 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow: hidden;
+    }
+
+    .break-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bc-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bc-dates {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .bc-name {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .len-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--mint-text);
+      background: var(--mint-bg);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bc-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bc-countries {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mini-c-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .mini-c-pill.de { background: var(--de-soft); color: #3B3BB2; }
+    .mini-c-pill.fr { background: var(--fr-soft); color: #C82E34; }
+    .mini-c-pill.es { background: var(--es-soft); color: #B4690E; }
+    .mini-c-pill.uk { background: var(--uk-soft); color: #0B786B; }
+
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 17px);
+      gap: 2.5px;
+      flex-shrink: 0;
+    }
+
+    .ds-box {
+      height: 18px;
+      border-radius: 5px;
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      font-size: 8.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ds-box.off {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+    }
+
+    .ds-box.bridge {
+      background: #FFFFFF;
+      color: var(--mint-text);
+      border: 1.5px dashed var(--mint-text);
+    }
+
+    /* =======================================================
+       SCREEN 6: Layers & Filters Sheet
+       ======================================================= */
+    .filter-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: 112px;
+      background: var(--bg-surface);
+      border-radius: 28px 28px 0 0;
+      z-index: 25;
+      padding: 10px 20px 26px;
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .fs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .fs-head h3 {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .fs-reset {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--de);
+    }
+
+    .fs-group-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .layer-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .layer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      gap: 10px;
+    }
+
+    .lr-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lr-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .lr-title { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .lr-sub { font-size: 11px; color: var(--text-secondary); }
+
+    .multi-chips {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .m-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+    }
+
+    .m-chip.de { background: var(--de-soft); border-color: rgba(91, 91, 214, 0.35); color: #3B3BB2; }
+    .m-chip.fr { background: var(--fr-soft); border-color: rgba(242, 85, 90, 0.35); color: #C82E34; }
+    .m-chip.es { background: var(--es-soft); border-color: rgba(245, 165, 36, 0.4); color: #B4690E; }
+    .m-chip.uk { background: var(--uk-soft); border-color: rgba(18, 165, 148, 0.35); color: #0B786B; }
+
+    .m-chip .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .weekstart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* =======================================================
+       SCREEN 7: Settings (Grouped iOS List)
+       ======================================================= */
+    .settings-body {
+      background: #F2F4F7;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .settings-header {
+      padding: 4px 18px 8px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .settings-scroll {
+      flex: 1;
+      padding: 0 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .set-sec-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0 6px 4px;
+    }
+
+    .set-group {
+      background: var(--bg-surface);
+      border-radius: 16px;
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      overflow: hidden;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px;
+    }
+
+    .theme-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .theme-opt.active {
+      border-color: var(--de);
+      background: var(--de-soft);
+    }
+
+    .theme-thumb {
+      width: 100%;
+      height: 44px;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 5px;
+      gap: 4px;
+      position: relative;
+    }
+
+    .theme-thumb.light { background: #FFFFFF; }
+    .theme-thumb.dark { background: #0B0D12; border-color: #252A38; }
+    .theme-thumb.system { background: linear-gradient(135deg, #FFFFFF 50%, #0B0D12 50%); }
+
+    .tt-bar { height: 5px; width: 62%; border-radius: 999px; background: #E2E8F0; }
+    .theme-thumb.dark .tt-bar { background: #252A38; }
+    .tt-mint { height: 7px; width: 80%; border-radius: 4px; background: #DCFCE7; }
+    .theme-thumb.dark .tt-mint { background: #12351F; border: 1px solid #4ADE80; }
+    .tt-dots { display: flex; gap: 3px; margin-top: auto; }
+    .tt-dots i { width: 4px; height: 4px; border-radius: 50%; display: block; }
+
+    .theme-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .theme-opt.active .theme-label {
+      color: #3B3BB2;
+    }
+
+    .set-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7.5px 12px;
+      font-size: 12.5px;
+      border-top: 1px solid var(--border-soft);
+      gap: 8px;
+    }
+
+    .set-row:first-child {
+      border-top: none;
+    }
+
+    .set-row-title {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .set-row-val {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lang-list {
+      border-top: 1px solid var(--border);
+      background: #FAFBFC;
+    }
+
+    .lang-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4.5px 12px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 11.5px;
+    }
+
+    .lang-row:first-child { border-top: none; }
+    .lang-row.active { background: #F0F4FF; }
+
+    .lang-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .lang-native {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .lang-en {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .lang-check {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--de);
+    }
+
+    .ios-toggle.sm {
+      width: 36px;
+      height: 21px;
+    }
+
+    .ios-toggle.sm .knob {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* =======================================================
+       SCREEN 8: Dark Theme Override (.phone-frame.dark)
+       ======================================================= */
+    .phone-frame.dark {
+      --bg-surface: #0B0D12;
+      --bg-subtle: #151821;
+      --bg-muted: #1D2230;
+      --text-primary: #E6E8EE;
+      --text-secondary: #A6ACBE;
+      --text-muted: #8A90A2;
+      --border: #252A38;
+      --border-soft: #1B1F2B;
+
+      --de: #7B7BF2;
+      --de-soft: rgba(123, 123, 242, 0.16);
+      --fr: #FF6B70;
+      --fr-soft: rgba(255, 107, 112, 0.16);
+      --es: #FFB838;
+      --es-soft: rgba(255, 184, 56, 0.16);
+      --uk: #2DD4BF;
+      --uk-soft: rgba(45, 212, 191, 0.16);
+
+      --mint-bg: #12351F;
+      --mint-text: #4ADE80;
+      --mint-border: #226B3D;
+      --today-ring: #E6E8EE;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .phone-frame.dark .dynamic-island {
+      border: 1px solid #222634;
+    }
+
+    .phone-frame.dark .home-indicator {
+      background: rgba(230, 232, 238, 0.28);
+    }
+
+    .phone-frame.dark .country-chip.de { color: #B8B8FF; border-color: rgba(123, 123, 242, 0.35); }
+    .phone-frame.dark .country-chip.fr { color: #FFA1A4; border-color: rgba(255, 107, 112, 0.35); }
+    .phone-frame.dark .country-chip.es { color: #FFD078; border-color: rgba(255, 184, 56, 0.35); }
+    .phone-frame.dark .country-chip.uk { color: #7AF0DF; border-color: rgba(45, 212, 191, 0.35); }
+
+    .phone-frame.dark .legend-pill.bridge {
+      background: var(--bg-subtle);
+    }
+
+    .phone-frame.dark .day-cell.out .day-num {
+      color: #3D4354;
+    }
+
+    .phone-frame.dark .day-cell.in-lw .day-num {
+      color: #DCFCE7;
+    }
+
+    .phone-frame.dark .day-cell.is-bridge {
+      background: rgba(11, 13, 18, 0.65);
+    }
+
+    .phone-frame.dark .lw-tag {
+      background: #4ADE80;
+      color: #062814;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .phone-frame.dark .agenda-wrap {
+      background: #0F1219;
+    }
+
+    .phone-frame.dark .agenda-item {
+      background: #151821;
+      border-color: #232836;
+    }
+
+    .phone-frame.dark .tab-bar {
+      background: rgba(21, 24, 33, 0.96);
+    }
+
+    .phone-frame.dark .seg-item.active {
+      background: #272D3F;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    /* =======================================================
+       DESIGN SYSTEM SECTION
+       ======================================================= */
+    .ds-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 40px;
+      box-shadow: 0 10px 32px rgba(15, 23, 42, 0.05);
+    }
+
+    .ds-header {
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+
+    .ds-header h2 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .ds-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .ds-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+
+    @media (max-width: 1080px) {
+      .ds-grid { grid-template-columns: 1fr; }
+    }
+
+    .ds-col-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .swatch-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 14px 0 8px;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .swatch-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+    }
+
+    .swatch-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .swatch-name { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+    .swatch-hex { font-size: 11px; font-weight: 600; color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, monospace; }
+
+    .type-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .type-row {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .type-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+    }
+
+    .legend-preview {
+      width: 58px;
+      height: 38px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .legend-item h4 { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .legend-item p { font-size: 11.5px; color: var(--text-secondary); margin-top: 1px; }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+      <div class="brand-eyebrow">
+        <span class="brand-dots">
+          <i style="background: var(--de)"></i>
+          <i style="background: var(--fr)"></i>
+          <i style="background: var(--es)"></i>
+          <i style="background: var(--uk)"></i>
+        </span>
+        iOS Mobile Concept · 2027 Calendar Dataset
+      </div>
+      <h1>Breakaway</h1>
+      <p>Public holidays, regional school breaks, and bridge-day long weekends across four countries on one shared calendar.</p>
+    </header>
+
+    <!-- 8 IPHONE SCREENS -->
+    <main class="showcase-grid">
+
+      <!-- =====================================================
+           SCREEN 1: Year View — Home / Launch Screen (2027)
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <div class="top-nav">
+              <div class="year-btn">2027 ▾</div>
+              <div class="segmented">
+                <span class="seg-item active">Year</span>
+                <span class="seg-item">Month</span>
+                <span class="seg-item">Breaks</span>
+              </div>
+              <div class="icon-btn">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h14M6 10h8M8.5 15h3"/></svg>
+              </div>
+            </div>
+
+            <div class="region-banner">
+              <span class="region-banner-text">Showing 🇩🇪 Germany · Bavaria (from your device region) · <span class="region-banner-link">Add countries ›</span></span>
+              <span class="region-banner-close">×</span>
+            </div>
+
+            <div class="chips-row" style="padding-bottom: 7px;">
+              <span class="country-chip de"><i class="dot d-de"></i>DE · Bavaria</span>
+              <span class="country-chip fr"><i class="dot d-fr"></i>FR · Zone C</span>
+              <span class="country-chip es"><i class="dot d-es"></i>ES · Madrid</span>
+              <span class="country-chip uk"><i class="dot d-uk"></i>UK · Eng</span>
+            </div>
+
+            <div class="year-grid">
+              <!-- January 2027 -->
+              <div class="mm"><div class="mm-head"><span>Jan</span><span class="mm-cnt">2</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md lw-s">1<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-es"></i><i class="d-uk"></i></span><span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md wk lw-m">2<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md wk lw-e">3<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span>
+                <span class="md">4<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">5<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">6<span class="md-dots"><i class="d-de"></i><i class="d-es"></i></span><span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">7<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">8<span class="md-sch s-de"></span></span><span class="md wk">9</span><span class="md wk">10</span>
+                <span class="md">11</span><span class="md">12</span><span class="md">13</span><span class="md">14</span><span class="md">15</span><span class="md wk">16</span><span class="md wk">17</span>
+                <span class="md">18</span><span class="md">19</span><span class="md">20</span><span class="md">21</span><span class="md">22</span><span class="md wk">23</span><span class="md wk">24</span>
+                <span class="md">25</span><span class="md">26</span><span class="md">27</span><span class="md">28</span><span class="md">29</span><span class="md wk">30</span><span class="md wk">31</span>
+              </div></div>
+
+              <!-- February 2027 -->
+              <div class="mm"><div class="mm-head"><span>Feb</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md">1</span><span class="md">2</span><span class="md">3</span><span class="md">4</span><span class="md">5</span><span class="md wk">6</span><span class="md wk">7</span>
+                <span class="md">8<span class="md-sch s-de"></span></span><span class="md">9<span class="md-sch s-de"></span></span><span class="md">10<span class="md-sch s-de"></span></span><span class="md">11<span class="md-sch s-de"></span></span><span class="md">12<span class="md-sch s-de"></span></span><span class="md wk">13<span class="md-sch s-fr"></span></span><span class="md wk">14<span class="md-sch s-fr"></span></span>
+                <span class="md">15<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">16<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">17<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">18<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">19<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md wk">20<span class="md-sch s-fr"></span></span><span class="md wk">21<span class="md-sch s-fr"></span></span>
+                <span class="md">22<span class="md-sch s-fr"></span></span><span class="md">23<span class="md-sch s-fr"></span></span><span class="md">24<span class="md-sch s-fr"></span></span><span class="md">25<span class="md-sch s-fr"></span></span><span class="md">26<span class="md-sch s-fr"></span></span><span class="md wk">27<span class="md-sch s-fr"></span></span><span class="md wk">28<span class="md-sch s-fr"></span></span>
+              </div></div>
+
+              <!-- March 2027 -->
+              <div class="mm"><div class="mm-head"><span>Mar</span><span class="mm-cnt">3</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md">1</span><span class="md">2</span><span class="md">3</span><span class="md">4</span><span class="md">5</span><span class="md wk">6</span><span class="md wk">7</span>
+                <span class="md">8</span><span class="md">9</span><span class="md">10</span><span class="md">11</span><span class="md">12</span><span class="md wk">13</span><span class="md wk">14</span>
+                <span class="md">15</span><span class="md">16</span><span class="md">17</span><span class="md">18</span><span class="md">19</span><span class="md wk">20</span><span class="md wk">21</span>
+                <span class="md">22<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">23<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">24<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md lw-s">25<span class="md-dots"><i class="d-es"></i></span><span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md lw-m">26<span class="md-dots"><i class="d-de"></i><i class="d-es"></i><i class="d-uk"></i></span><span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md wk lw-m">27<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md wk lw-e">28<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span>
+                <span class="md lw-1">29<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-uk"></i></span><span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">30<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md">31<span class="md-sch s-de"></span><span class="md-sch2 s-es"></span></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- April 2027 -->
+              <div class="mm"><div class="mm-head"><span>Apr</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md">1<span class="md-sch s-de"></span><span class="md-sch2 s-uk"></span></span><span class="md">2<span class="md-sch s-de"></span><span class="md-sch2 s-uk"></span></span><span class="md wk">3<span class="md-sch s-uk"></span></span><span class="md wk">4<span class="md-sch s-uk"></span></span>
+                <span class="md">5<span class="md-sch s-uk"></span></span><span class="md">6<span class="md-sch s-uk"></span></span><span class="md">7<span class="md-sch s-uk"></span></span><span class="md">8<span class="md-sch s-uk"></span></span><span class="md">9<span class="md-sch s-uk"></span></span><span class="md wk">10<span class="md-sch s-fr"></span></span><span class="md wk">11<span class="md-sch s-fr"></span></span>
+                <span class="md">12<span class="md-sch s-fr"></span></span><span class="md">13<span class="md-sch s-fr"></span></span><span class="md">14<span class="md-sch s-fr"></span></span><span class="md">15<span class="md-sch s-fr"></span></span><span class="md">16<span class="md-sch s-fr"></span></span><span class="md wk">17<span class="md-sch s-fr"></span></span><span class="md wk">18<span class="md-sch s-fr"></span></span>
+                <span class="md">19<span class="md-sch s-fr"></span></span><span class="md">20<span class="md-sch s-fr"></span></span><span class="md">21<span class="md-sch s-fr"></span></span><span class="md">22<span class="md-sch s-fr"></span></span><span class="md">23<span class="md-sch s-fr"></span></span><span class="md wk">24<span class="md-sch s-fr"></span></span><span class="md wk">25<span class="md-sch s-fr"></span></span>
+                <span class="md">26</span><span class="md">27</span><span class="md">28</span><span class="md">29</span><span class="md">30</span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- May 2027 (Active / Today = May 4) -->
+              <div class="mm mm-active"><div class="mm-head"><span>May</span><span class="mm-cnt">8</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md wk lw-s">1<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-es"></i></span></span><span class="md wk lw-e">2<span class="md-dots"><i class="d-es"></i></span></span>
+                <span class="md lw-1">3<span class="md-dots"><i class="d-uk"></i></span></span><span class="md today">4</span><span class="md">5</span><span class="md lw-s">6<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i></span><span class="md-sch s-fr"></span></span><span class="md lw-m br">7<span class="md-sch s-fr"></span></span><span class="md wk lw-m">8<span class="md-dots"><i class="d-fr"></i></span><span class="md-sch s-fr"></span></span><span class="md wk lw-e">9<span class="md-sch s-fr"></span></span>
+                <span class="md">10</span><span class="md">11</span><span class="md">12</span><span class="md">13</span><span class="md">14</span><span class="md wk lw-s">15</span><span class="md wk lw-e">16</span>
+                <span class="md lw-1">17<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i></span></span><span class="md">18<span class="md-sch s-de"></span></span><span class="md">19<span class="md-sch s-de"></span></span><span class="md">20<span class="md-sch s-de"></span></span><span class="md">21<span class="md-sch s-de"></span></span><span class="md wk">22<span class="md-sch s-de"></span></span><span class="md wk">23<span class="md-sch s-de"></span></span>
+                <span class="md">24<span class="md-sch s-de"></span></span><span class="md">25<span class="md-sch s-de"></span></span><span class="md">26<span class="md-sch s-de"></span></span><span class="md lw-s">27<span class="md-dots"><i class="d-de"></i></span><span class="md-sch s-de"></span></span><span class="md lw-m br">28<span class="md-sch s-de"></span></span><span class="md wk lw-m">29<span class="md-sch s-de"></span></span><span class="md wk lw-e">30</span>
+                <span class="md lw-1">31<span class="md-dots"><i class="d-uk"></i></span><span class="md-sch s-uk"></span></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- June 2027 -->
+              <div class="mm"><div class="mm-head"><span>Jun</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md">1<span class="md-sch s-uk"></span></span><span class="md">2<span class="md-sch s-uk"></span></span><span class="md">3<span class="md-sch s-uk"></span></span><span class="md">4<span class="md-sch s-uk"></span></span><span class="md wk">5</span><span class="md wk">6</span>
+                <span class="md">7</span><span class="md">8</span><span class="md">9</span><span class="md">10</span><span class="md">11</span><span class="md wk">12</span><span class="md wk">13</span>
+                <span class="md">14</span><span class="md">15</span><span class="md">16</span><span class="md">17</span><span class="md">18</span><span class="md wk">19</span><span class="md wk">20</span>
+                <span class="md">21</span><span class="md">22<span class="md-sch s-es"></span></span><span class="md">23<span class="md-sch s-es"></span></span><span class="md">24<span class="md-sch s-es"></span></span><span class="md">25<span class="md-sch s-es"></span></span><span class="md wk">26<span class="md-sch s-es"></span></span><span class="md wk">27<span class="md-sch s-es"></span></span>
+                <span class="md">28<span class="md-sch s-es"></span></span><span class="md">29<span class="md-sch s-es"></span></span><span class="md">30<span class="md-sch s-es"></span></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- July 2027 -->
+              <div class="mm"><div class="mm-head"><span>Jul</span><span class="mm-cnt">1</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md">1<span class="md-sch s-es"></span></span><span class="md">2<span class="md-sch s-es"></span></span><span class="md wk">3<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">4<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">5<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">6<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">7<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">8<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">9<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">10<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">11<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">12<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">13<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">14<span class="md-dots"><i class="d-fr"></i></span><span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">15<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">16<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">17<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">18<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">19<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">20<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">21<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">22<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">23<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">24<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">25<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">26<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">27<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">28<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">29<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">30<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">31<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- August 2027 -->
+              <div class="mm"><div class="mm-head"><span>Aug</span><span class="mm-cnt">2</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md wk">1<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">2<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">3<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">4<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">5<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">6<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">7<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">8<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">9<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">10<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">11<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">12<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">13<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">14<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">15<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-es"></i></span><span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">16<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">17<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">18<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">19<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">20<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">21<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk">22<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md">23<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">24<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">25<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">26<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">27<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk lw-s">28<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md wk lw-e">29<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span>
+                <span class="md lw-1">30<span class="md-dots"><i class="d-uk"></i></span><span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md">31<span class="md-sch s-es"></span><span class="md-sch2 s-fr"></span></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- September 2027 -->
+              <div class="mm"><div class="mm-head"><span>Sep</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md">1<span class="md-sch s-es"></span><span class="md-sch2 s-uk"></span></span><span class="md">2<span class="md-sch s-es"></span><span class="md-sch2 s-de"></span></span><span class="md">3<span class="md-sch s-es"></span><span class="md-sch2 s-de"></span></span><span class="md wk">4<span class="md-sch s-es"></span><span class="md-sch2 s-de"></span></span><span class="md wk">5<span class="md-sch s-es"></span><span class="md-sch2 s-de"></span></span>
+                <span class="md">6<span class="md-sch s-es"></span><span class="md-sch2 s-de"></span></span><span class="md">7<span class="md-sch s-es"></span><span class="md-sch2 s-de"></span></span><span class="md">8<span class="md-sch s-de"></span></span><span class="md">9<span class="md-sch s-de"></span></span><span class="md">10<span class="md-sch s-de"></span></span><span class="md wk">11<span class="md-sch s-de"></span></span><span class="md wk">12<span class="md-sch s-de"></span></span>
+                <span class="md">13<span class="md-sch s-de"></span></span><span class="md">14</span><span class="md">15</span><span class="md">16</span><span class="md">17</span><span class="md wk">18</span><span class="md wk">19</span>
+                <span class="md">20</span><span class="md">21</span><span class="md">22</span><span class="md">23</span><span class="md">24</span><span class="md wk">25</span><span class="md wk">26</span>
+                <span class="md">27</span><span class="md">28</span><span class="md">29</span><span class="md">30</span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- October 2027 -->
+              <div class="mm"><div class="mm-head"><span>Oct</span><span class="mm-cnt">2</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md">1</span><span class="md wk">2</span><span class="md wk">3<span class="md-dots"><i class="d-de"></i></span></span>
+                <span class="md">4</span><span class="md">5</span><span class="md">6</span><span class="md">7</span><span class="md">8</span><span class="md wk lw-s">9</span><span class="md wk lw-e">10</span>
+                <span class="md lw-s br">11</span><span class="md lw-e">12<span class="md-dots"><i class="d-es"></i></span></span><span class="md">13</span><span class="md">14</span><span class="md">15</span><span class="md wk">16</span><span class="md wk">17</span>
+                <span class="md">18</span><span class="md">19</span><span class="md">20</span><span class="md">21</span><span class="md">22</span><span class="md wk">23<span class="md-sch s-fr"></span></span><span class="md wk">24<span class="md-sch s-fr"></span></span>
+                <span class="md">25<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">26<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">27<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">28<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">29<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md wk lw-s">30<span class="md-sch s-fr"></span></span><span class="md wk lw-e">31<span class="md-sch s-fr"></span></span>
+              </div></div>
+
+              <!-- November 2027 -->
+              <div class="mm"><div class="mm-head"><span>Nov</span><span class="mm-cnt">2</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md lw-1">1<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-es"></i></span><span class="md-sch s-fr"></span></span><span class="md">2<span class="md-sch s-fr"></span><span class="md-sch2 s-de"></span></span><span class="md">3<span class="md-sch s-fr"></span><span class="md-sch2 s-de"></span></span><span class="md">4<span class="md-sch s-fr"></span><span class="md-sch2 s-de"></span></span><span class="md">5<span class="md-sch s-fr"></span><span class="md-sch2 s-de"></span></span><span class="md wk">6<span class="md-sch s-fr"></span></span><span class="md wk">7<span class="md-sch s-fr"></span></span>
+                <span class="md">8</span><span class="md">9</span><span class="md">10</span><span class="md lw-s">11<span class="md-dots"><i class="d-fr"></i></span></span><span class="md lw-m br">12</span><span class="md wk lw-m">13</span><span class="md wk lw-e">14</span>
+                <span class="md">15</span><span class="md">16</span><span class="md">17</span><span class="md">18</span><span class="md">19</span><span class="md wk">20</span><span class="md wk">21</span>
+                <span class="md">22</span><span class="md">23</span><span class="md">24</span><span class="md">25</span><span class="md">26</span><span class="md wk">27</span><span class="md wk">28</span>
+                <span class="md">29</span><span class="md">30</span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+
+              <!-- December 2027 -->
+              <div class="mm"><div class="mm-head"><span>Dec</span><span class="mm-cnt">6</span></div><div class="mm-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div><div class="mm-days">
+                <span class="md empty"></span><span class="md empty"></span><span class="md">1</span><span class="md">2</span><span class="md">3</span><span class="md wk lw-s">4</span><span class="md wk lw-e">5</span>
+                <span class="md lw-s">6<span class="md-dots"><i class="d-es"></i></span></span><span class="md lw-m br">7</span><span class="md lw-e">8<span class="md-dots"><i class="d-es"></i></span></span><span class="md">9</span><span class="md">10</span><span class="md wk">11</span><span class="md wk">12</span>
+                <span class="md">13</span><span class="md">14</span><span class="md">15</span><span class="md">16</span><span class="md">17</span><span class="md wk">18<span class="md-sch s-fr"></span></span><span class="md wk">19<span class="md-sch s-fr"></span></span>
+                <span class="md">20<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">21<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">22<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">23<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">24<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md wk lw-s">25<span class="md-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-es"></i><i class="d-uk"></i></span><span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md wk lw-e">26<span class="md-dots"><i class="d-de"></i></span><span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span>
+                <span class="md lw-s">27<span class="md-dots"><i class="d-uk"></i></span><span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md lw-e">28<span class="md-dots"><i class="d-uk"></i></span><span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">29<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">30<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md">31<span class="md-sch s-fr"></span><span class="md-sch2 s-uk"></span></span><span class="md empty"></span><span class="md empty"></span>
+              </div></div>
+            </div>
+
+            <div class="zoom-hint">Tap a month to zoom in · pinch to zoom</div>
+
+            <div class="tab-bar">
+              <div class="tab-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span>Calendar</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+                <span>Breaks</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+                <span>Countries</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">1</span> Year view — Home / launch screen</div>
+          <p>Instant 2027 overview launching from device region with a slim dismissible country prompt and 12-month heatmap.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 2: Month View (May 2027)
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <div class="month-header">
+              <div class="month-switcher">
+                <span class="nav-arrow">‹</span>
+                <span>May 2027</span>
+                <span class="nav-arrow">›</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="today-pill">Today</span>
+                <div class="icon-btn" style="width: 28px; height: 28px;">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 5h14M6 10h8M8.5 15h3"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="month-sub-controls">
+              <div class="segmented">
+                <span class="seg-item">Year</span>
+                <span class="seg-item active">Month</span>
+                <span class="seg-item">Breaks</span>
+              </div>
+              <div class="mini-legend">
+                <span class="legend-pill mint">Long wknd</span>
+                <span class="legend-pill bridge">+1 Bridge</span>
+              </div>
+            </div>
+
+            <div class="chips-row" style="padding-bottom: 6px;">
+              <span class="country-chip de"><i class="dot d-de"></i>DE</span>
+              <span class="country-chip fr"><i class="dot d-fr"></i>FR</span>
+              <span class="country-chip es"><i class="dot d-es"></i>ES</span>
+              <span class="country-chip uk"><i class="dot d-uk"></i>UK</span>
+              <span style="font-size: 10.5px; color: var(--text-muted); font-weight: 600; margin-left: auto;">Bar = School</span>
+            </div>
+
+            <div class="cal-dow-row">
+              <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+            </div>
+
+            <div class="cal-month-grid">
+              <!-- Week 1: Apr 26 - May 2 -->
+              <div class="week-row">
+                <div class="lw-capsule col-6-7 open-right"></div>
+                <div class="day-cell out"><span class="day-num">26</span></div>
+                <div class="day-cell out"><span class="day-num">27</span></div>
+                <div class="day-cell out"><span class="day-num">28</span></div>
+                <div class="day-cell out"><span class="day-num">29</span></div>
+                <div class="day-cell out"><span class="day-num">30</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">1</span><div class="cell-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-es"></i></div></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">2</span><div class="cell-dots"><i class="d-es"></i></div></div>
+              </div>
+
+              <!-- Week 2: May 3 - May 9 -->
+              <div class="week-row">
+                <div class="lw-capsule col-1-1 open-left"></div>
+                <div class="lw-capsule col-4-7"><span class="lw-tag">4 days</span></div>
+                <div class="day-cell in-lw"><span class="day-num">3</span><div class="cell-dots"><i class="d-uk"></i></div></div>
+                <div class="day-cell is-today"><span class="day-num">4</span></div>
+                <div class="day-cell"><span class="day-num">5</span></div>
+                <div class="day-cell in-lw"><span class="day-num">6</span><div class="cell-dots"><i class="d-de"></i><i class="d-fr"></i></div></div>
+                <div class="day-cell in-lw is-bridge"><span class="day-num">7</span><span class="bridge-badge">+1</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">8</span><div class="cell-dots"><i class="d-fr"></i></div></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">9</span></div>
+                <div class="sch-bar fr-asc"></div>
+              </div>
+
+              <!-- Week 3: May 10 - May 16 -->
+              <div class="week-row">
+                <div class="lw-capsule col-6-7 open-right"></div>
+                <div class="day-cell"><span class="day-num">10</span></div>
+                <div class="day-cell"><span class="day-num">11</span></div>
+                <div class="day-cell"><span class="day-num">12</span></div>
+                <div class="day-cell"><span class="day-num">13</span></div>
+                <div class="day-cell"><span class="day-num">14</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">15</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">16</span></div>
+              </div>
+
+              <!-- Week 4: May 17 - May 23 -->
+              <div class="week-row">
+                <div class="lw-capsule col-1-1 open-left"><span class="lw-tag" style="right: auto; left: 3px;">3d</span></div>
+                <div class="day-cell in-lw"><span class="day-num">17</span><div class="cell-dots"><i class="d-de"></i><i class="d-fr"></i></div></div>
+                <div class="day-cell"><span class="day-num">18</span></div>
+                <div class="day-cell"><span class="day-num">19</span></div>
+                <div class="day-cell"><span class="day-num">20</span></div>
+                <div class="day-cell"><span class="day-num">21</span></div>
+                <div class="day-cell wknd"><span class="day-num">22</span></div>
+                <div class="day-cell wknd"><span class="day-num">23</span></div>
+                <div class="sch-bar de-pf1"></div>
+              </div>
+
+              <!-- Week 5: May 24 - May 30 -->
+              <div class="week-row">
+                <div class="lw-capsule col-4-7"><span class="lw-tag">4 days</span></div>
+                <div class="day-cell"><span class="day-num">24</span></div>
+                <div class="day-cell"><span class="day-num">25</span></div>
+                <div class="day-cell"><span class="day-num">26</span></div>
+                <div class="day-cell in-lw"><span class="day-num">27</span><div class="cell-dots"><i class="d-de"></i></div></div>
+                <div class="day-cell in-lw is-bridge"><span class="day-num">28</span><span class="bridge-badge">+1</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">29</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">30</span></div>
+                <div class="sch-bar de-pf2"></div>
+              </div>
+
+              <!-- Week 6: May 31 - Jun 6 -->
+              <div class="week-row">
+                <div class="lw-capsule col-1-1 open-left"><span class="lw-tag" style="right: auto; left: 3px;">3d</span></div>
+                <div class="day-cell in-lw"><span class="day-num">31</span><div class="cell-dots"><i class="d-uk"></i></div></div>
+                <div class="day-cell out"><span class="day-num">1</span></div>
+                <div class="day-cell out"><span class="day-num">2</span></div>
+                <div class="day-cell out"><span class="day-num">3</span></div>
+                <div class="day-cell out"><span class="day-num">4</span></div>
+                <div class="day-cell out"><span class="day-num">5</span></div>
+                <div class="day-cell out"><span class="day-num">6</span></div>
+                <div class="sch-bar uk-half"></div>
+              </div>
+            </div>
+
+            <!-- Agenda List -->
+            <div class="agenda-wrap">
+              <div class="agenda-title">
+                <span>May 2027 Agenda</span>
+                <span>8 events</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 1–3</div>
+                  <div>
+                    <div class="ag-name">Labour Day &amp; Early May Bank Hol.</div>
+                    <div class="ag-sub">🇩🇪 🇫🇷 🇪🇸 🇬🇧 · Sat–Mon</div>
+                  </div>
+                </div>
+                <span class="type-tag lw">Long wknd</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 6–9</div>
+                  <div>
+                    <div class="ag-name">Ascension Day (+1 bridge May 7)</div>
+                    <div class="ag-sub">🇩🇪 🇫🇷 · 4 days off · FR school break</div>
+                  </div>
+                </div>
+                <span class="type-tag lw">Long wknd</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 8</div>
+                  <div>
+                    <div class="ag-name">Victory in Europe Day (1945)</div>
+                    <div class="ag-sub">🇫🇷 France (Zone C)</div>
+                  </div>
+                </div>
+                <span class="type-tag pub">Public</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 18–29</div>
+                  <div>
+                    <div class="ag-name">Pfingstferien (Whitsun School Break)</div>
+                    <div class="ag-sub">🇩🇪 Bavaria · 2 weeks</div>
+                  </div>
+                </div>
+                <span class="type-tag sch">School</span>
+              </div>
+            </div>
+
+            <div class="tab-bar">
+              <div class="tab-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span>Calendar</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+                <span>Breaks</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+                <span>Countries</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">2</span> Month View (May 2027)</div>
+          <p>7-column grid with stacked holiday dots, spanning school-holiday bars, bridge-day outline, and agenda list.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 3: Holiday Detail Bottom Sheet
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <!-- Dimmed background Month View -->
+            <div class="month-header">
+              <div class="month-switcher">
+                <span class="nav-arrow">‹</span>
+                <span>May 2027</span>
+                <span class="nav-arrow">›</span>
+              </div>
+              <span class="today-pill">Today</span>
+            </div>
+            <div class="cal-dow-row" style="margin-top: 8px;">
+              <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+            </div>
+            <div class="cal-month-grid">
+              <div class="week-row">
+                <div class="lw-capsule col-6-7 open-right"></div>
+                <div class="day-cell out"><span class="day-num">26</span></div>
+                <div class="day-cell out"><span class="day-num">27</span></div>
+                <div class="day-cell out"><span class="day-num">28</span></div>
+                <div class="day-cell out"><span class="day-num">29</span></div>
+                <div class="day-cell out"><span class="day-num">30</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">1</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">2</span></div>
+              </div>
+              <div class="week-row">
+                <div class="lw-capsule col-1-1 open-left"></div>
+                <div class="lw-capsule col-4-7"></div>
+                <div class="day-cell in-lw"><span class="day-num">3</span></div>
+                <div class="day-cell is-today"><span class="day-num">4</span></div>
+                <div class="day-cell"><span class="day-num">5</span></div>
+                <div class="day-cell in-lw"><span class="day-num">6</span></div>
+                <div class="day-cell in-lw is-bridge"><span class="day-num">7</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">8</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">9</span></div>
+              </div>
+            </div>
+
+            <div class="scrim-overlay"></div>
+
+            <!-- Holiday Detail Sheet -->
+            <div class="bottom-sheet">
+              <div class="sheet-handle"></div>
+              <div class="sheet-top-row">
+                <span class="eyebrow-pill">Public Holiday · Long Weekend</span>
+                <span class="close-btn">✕</span>
+              </div>
+
+              <div>
+                <div class="detail-title">Ascension Day</div>
+                <div class="detail-date">Thu 6 May 2027 · Christi Himmelfahrt / Ascension</div>
+              </div>
+
+              <div>
+                <div class="detail-sec-label">Observed In (2 of 4 selected)</div>
+                <div class="obs-pills">
+                  <span class="obs-pill de">🇩🇪 Germany · Bavaria</span>
+                  <span class="obs-pill fr">🇫🇷 France · Zone C</span>
+                </div>
+              </div>
+
+              <div class="lw-opp-card">
+                <div class="lw-opp-head">Long weekend opportunity</div>
+                <div class="lw-opp-title">Take Fri 7 May off → 4 days (Thu–Sun)</div>
+                <div class="timeline-row">
+                  <div class="tl-day">
+                    <div class="tl-d">Thu 6</div>
+                    <div class="tl-t">Public</div>
+                  </div>
+                  <div class="tl-day bridge">
+                    <div class="tl-d">Fri 7</div>
+                    <div class="tl-t">+1 Bridge</div>
+                  </div>
+                  <div class="tl-day">
+                    <div class="tl-d">Sat 8</div>
+                    <div class="tl-t">Wknd · FR</div>
+                  </div>
+                  <div class="tl-day">
+                    <div class="tl-d">Sun 9</div>
+                    <div class="tl-t">Weekend</div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="detail-sec-label">School Holiday Status</div>
+                <div class="sch-status-list">
+                  <div class="sch-status-row">
+                    <span>🇫🇷 <strong>France · Zone C</strong></span>
+                    <span class="sch-pill off">Pont de l'Ascension (May 6–9)</span>
+                  </div>
+                  <div class="sch-status-row">
+                    <span>🇩🇪 <strong>Germany · Bavaria</strong></span>
+                    <span class="sch-pill in">In session · Break starts May 18</span>
+                  </div>
+                  <div class="sch-status-row">
+                    <span>🇪🇸 <strong>Madrid</strong> &amp; 🇬🇧 <strong>England</strong></span>
+                    <span class="sch-pill in">Regular school week</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="detail-actions">
+                <div class="btn-primary" style="height: 46px; border-radius: 15px;">Add to my calendar</div>
+                <div class="btn-secondary">Share</div>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">3</span> Holiday Detail Bottom Sheet</div>
+          <p>Contextual sheet with observing countries, 4-day bridge-day timeline, and regional school break status.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 4: Breaks View
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <div class="top-nav">
+              <div class="year-btn">2027 ▾</div>
+              <div class="segmented">
+                <span class="seg-item">Year</span>
+                <span class="seg-item">Month</span>
+                <span class="seg-item active">Breaks</span>
+              </div>
+              <div class="icon-btn">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h14M6 10h8M8.5 15h3"/></svg>
+              </div>
+            </div>
+
+            <div class="breaks-banner">
+              <div>
+                <h3>14 long weekends across 4 countries in 2027</h3>
+                <p>8 natural breaks · 6 with 1 bridge day</p>
+              </div>
+              <div class="breaks-num">14</div>
+            </div>
+
+            <div class="filter-pills">
+              <span class="f-pill active">All lengths</span>
+              <span class="f-pill">≥4 days</span>
+              <span class="f-pill">Needs bridge day</span>
+            </div>
+
+            <div class="breaks-list">
+              <!-- Card 1 -->
+              <div class="break-card">
+                <div class="bc-top">
+                  <div>
+                    <div class="bc-dates">Jan 1 – Jan 3</div>
+                    <div class="bc-name">New Year's Weekend</div>
+                  </div>
+                  <span class="len-badge">3 days</span>
+                </div>
+                <div class="bc-bottom">
+                  <div class="bc-countries">
+                    <span class="mini-c-pill de">🇩🇪 DE</span>
+                    <span class="mini-c-pill fr">🇫🇷 FR</span>
+                    <span class="mini-c-pill es">🇪🇸 ES</span>
+                    <span class="mini-c-pill uk">🇬🇧 UK</span>
+                  </div>
+                  <div class="day-strip">
+                    <span class="ds-box">M</span><span class="ds-box">T</span><span class="ds-box">W</span><span class="ds-box">T</span><span class="ds-box off">F</span><span class="ds-box off">S</span><span class="ds-box off">S</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 2 -->
+              <div class="break-card">
+                <div class="bc-top">
+                  <div>
+                    <div class="bc-dates">Mar 25 – Mar 29</div>
+                    <div class="bc-name">Easter Weekend (Good Fri &amp; Mon)</div>
+                  </div>
+                  <span class="len-badge">4 days</span>
+                </div>
+                <div class="bc-bottom">
+                  <div class="bc-countries">
+                    <span class="mini-c-pill de">🇩🇪 DE</span>
+                    <span class="mini-c-pill fr">🇫🇷 FR</span>
+                    <span class="mini-c-pill es">🇪🇸 ES</span>
+                    <span class="mini-c-pill uk">🇬🇧 UK</span>
+                  </div>
+                  <div class="day-strip">
+                    <span class="ds-box off">M</span><span class="ds-box">T</span><span class="ds-box">W</span><span class="ds-box off">T</span><span class="ds-box off">F</span><span class="ds-box off">S</span><span class="ds-box off">S</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3 -->
+              <div class="break-card">
+                <div class="bc-top">
+                  <div>
+                    <div class="bc-dates">May 1 – May 3</div>
+                    <div class="bc-name">Early May Bank Holiday</div>
+                  </div>
+                  <span class="len-badge">3 days</span>
+                </div>
+                <div class="bc-bottom">
+                  <div class="bc-countries">
+                    <span class="mini-c-pill uk">🇬🇧 UK · England</span>
+                  </div>
+                  <div class="day-strip">
+                    <span class="ds-box off">M</span><span class="ds-box">T</span><span class="ds-box">W</span><span class="ds-box">T</span><span class="ds-box">F</span><span class="ds-box off">S</span><span class="ds-box off">S</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4 -->
+              <div class="break-card" style="border-color: var(--mint-border); background: #FAFFFC;">
+                <div class="bc-top">
+                  <div>
+                    <div class="bc-dates">May 6 – May 9</div>
+                    <div class="bc-name">Ascension Day Bridge</div>
+                  </div>
+                  <span class="len-badge">4 days · 1 bridge</span>
+                </div>
+                <div class="bc-bottom">
+                  <div class="bc-countries">
+                    <span class="mini-c-pill de">🇩🇪 DE</span>
+                    <span class="mini-c-pill fr">🇫🇷 FR</span>
+                  </div>
+                  <div class="day-strip">
+                    <span class="ds-box">M</span><span class="ds-box">T</span><span class="ds-box">W</span><span class="ds-box off">T</span><span class="ds-box bridge">F</span><span class="ds-box off">S</span><span class="ds-box off">S</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 5 -->
+              <div class="break-card">
+                <div class="bc-top">
+                  <div>
+                    <div class="bc-dates">May 15 – May 17</div>
+                    <div class="bc-name">Whit Monday Weekend</div>
+                  </div>
+                  <span class="len-badge">3 days</span>
+                </div>
+                <div class="bc-bottom">
+                  <div class="bc-countries">
+                    <span class="mini-c-pill de">🇩🇪 DE</span>
+                    <span class="mini-c-pill fr">🇫🇷 FR</span>
+                  </div>
+                  <div class="day-strip">
+                    <span class="ds-box off">M</span><span class="ds-box">T</span><span class="ds-box">W</span><span class="ds-box">T</span><span class="ds-box">F</span><span class="ds-box off">S</span><span class="ds-box off">S</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 6 -->
+              <div class="break-card">
+                <div class="bc-top">
+                  <div>
+                    <div class="bc-dates">Dec 4 – Dec 8</div>
+                    <div class="bc-name">Puente de Diciembre</div>
+                  </div>
+                  <span class="len-badge">5 days with 1 bridge day</span>
+                </div>
+                <div class="bc-bottom">
+                  <div class="bc-countries">
+                    <span class="mini-c-pill es">🇪🇸 ES · Madrid</span>
+                  </div>
+                  <div class="day-strip">
+                    <span class="ds-box off">M</span><span class="ds-box bridge">T</span><span class="ds-box off">W</span><span class="ds-box">T</span><span class="ds-box">F</span><span class="ds-box off">S</span><span class="ds-box off">S</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-bar">
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span>Calendar</span>
+              </div>
+              <div class="tab-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+                <span>Breaks</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+                <span>Countries</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">4</span> Breaks View (2027 Planner)</div>
+          <p>Sorted long weekends with length filters, country tags, and M–S day-strip visualizations.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 5: Countries Tab (My Countries)
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <div class="s1-header">
+              <h2>My countries</h2>
+              <p>Manage public &amp; regional school calendars shown in your views.</p>
+            </div>
+
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l4 4" stroke-linecap="round"/></svg>
+              <span>Search countries or school regions…</span>
+            </div>
+
+            <div class="s1-meta">
+              <span class="s1-count">Active calendars <span>4 selected</span></span>
+              <span style="color: var(--text-muted); font-weight: 600;">Region filter: All</span>
+            </div>
+
+            <div class="s1-list">
+              <!-- Germany -->
+              <div class="country-row selected">
+                <div class="c-left">
+                  <div class="c-color-bar d-de"></div>
+                  <span class="c-flag">🇩🇪</span>
+                  <div class="c-info">
+                    <div class="c-name">Germany <i class="c-chip d-de"></i></div>
+                    <div class="c-region">Bavaria (Bayern) ▾</div>
+                  </div>
+                </div>
+                <div class="ios-toggle on"><div class="knob"></div></div>
+              </div>
+
+              <!-- France -->
+              <div class="country-row selected">
+                <div class="c-left">
+                  <div class="c-color-bar d-fr"></div>
+                  <span class="c-flag">🇫🇷</span>
+                  <div class="c-info">
+                    <div class="c-name">France <i class="c-chip d-fr"></i></div>
+                    <div class="c-region">Zone C (Paris, Toulouse) ▾</div>
+                  </div>
+                </div>
+                <div class="ios-toggle on"><div class="knob"></div></div>
+              </div>
+
+              <!-- Spain -->
+              <div class="country-row selected">
+                <div class="c-left">
+                  <div class="c-color-bar d-es"></div>
+                  <span class="c-flag">🇪🇸</span>
+                  <div class="c-info">
+                    <div class="c-name">Spain <i class="c-chip d-es"></i></div>
+                    <div class="c-region">Community of Madrid ▾</div>
+                  </div>
+                </div>
+                <div class="ios-toggle on"><div class="knob"></div></div>
+              </div>
+
+              <!-- UK -->
+              <div class="country-row selected">
+                <div class="c-left">
+                  <div class="c-color-bar d-uk"></div>
+                  <span class="c-flag">🇬🇧</span>
+                  <div class="c-info">
+                    <div class="c-name">United Kingdom <i class="c-chip d-uk"></i></div>
+                    <div class="c-region">England ▾</div>
+                  </div>
+                </div>
+                <div class="ios-toggle on"><div class="knob"></div></div>
+              </div>
+
+              <!-- Italy -->
+              <div class="country-row unselected">
+                <div class="c-left">
+                  <div class="c-color-bar" style="background: #CBD5E1;"></div>
+                  <span class="c-flag">🇮🇹</span>
+                  <div class="c-info">
+                    <div class="c-name">Italy</div>
+                    <div class="c-region">Lombardy (Milan) ▾</div>
+                  </div>
+                </div>
+                <div class="ios-toggle"><div class="knob"></div></div>
+              </div>
+
+              <!-- Netherlands -->
+              <div class="country-row unselected">
+                <div class="c-left">
+                  <div class="c-color-bar" style="background: #CBD5E1;"></div>
+                  <span class="c-flag">🇳🇱</span>
+                  <div class="c-info">
+                    <div class="c-name">Netherlands</div>
+                    <div class="c-region">Region North ▾</div>
+                  </div>
+                </div>
+                <div class="ios-toggle"><div class="knob"></div></div>
+              </div>
+
+              <!-- Switzerland -->
+              <div class="country-row unselected">
+                <div class="c-left">
+                  <div class="c-color-bar" style="background: #CBD5E1;"></div>
+                  <span class="c-flag">🇨🇭</span>
+                  <div class="c-info">
+                    <div class="c-name">Switzerland</div>
+                    <div class="c-region">Canton of Zurich ▾</div>
+                  </div>
+                </div>
+                <div class="ios-toggle"><div class="knob"></div></div>
+              </div>
+            </div>
+
+            <div class="tab-bar">
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span>Calendar</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+                <span>Breaks</span>
+              </div>
+              <div class="tab-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+                <span>Countries</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">5</span> Countries Tab (My Countries)</div>
+          <p>Always-accessible tab to add countries, switch school regions, and toggle calendars without blocking launch.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 6: Layers & Filters Sheet
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <!-- Dimmed Calendar Header Behind Sheet -->
+            <div class="top-nav">
+              <div class="year-btn">2027 ▾</div>
+              <div class="segmented">
+                <span class="seg-item">Year</span>
+                <span class="seg-item active">Month</span>
+                <span class="seg-item">Breaks</span>
+              </div>
+              <div class="icon-btn">✕</div>
+            </div>
+
+            <div class="scrim-overlay"></div>
+
+            <!-- Layers & Filters Sheet -->
+            <div class="filter-sheet">
+              <div>
+                <div class="sheet-handle"></div>
+                <div class="fs-head">
+                  <h3>Layers &amp; Filters</h3>
+                  <span class="fs-reset">Reset all</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="fs-group-label">Calendar Layers</div>
+                <div class="layer-rows">
+                  <div class="layer-row">
+                    <div class="lr-left">
+                      <div class="lr-swatch">
+                        <span style="display:flex; gap:2px;"><i style="width:5px;height:5px;border-radius:50%;background:var(--de);"></i><i style="width:5px;height:5px;border-radius:50%;background:var(--fr);"></i></span>
+                      </div>
+                      <div>
+                        <div class="lr-title">Public holidays</div>
+                        <div class="lr-sub">National &amp; regional bank holidays</div>
+                      </div>
+                    </div>
+                    <div class="ios-toggle on"><div class="knob"></div></div>
+                  </div>
+
+                  <div class="layer-row">
+                    <div class="lr-left">
+                      <div class="lr-swatch">
+                        <span style="width:16px;height:4px;border-radius:999px;background:var(--de);"></span>
+                      </div>
+                      <div>
+                        <div class="lr-title">School holidays</div>
+                        <div class="lr-sub">Official term breaks by region</div>
+                      </div>
+                    </div>
+                    <div class="ios-toggle on"><div class="knob"></div></div>
+                  </div>
+
+                  <div class="layer-row">
+                    <div class="lr-left">
+                      <div class="lr-swatch">
+                        <span style="width:18px;height:12px;border-radius:6px;background:var(--mint-bg);border:1px solid var(--mint-border);"></span>
+                      </div>
+                      <div>
+                        <div class="lr-title">Long weekends</div>
+                        <div class="lr-sub">3+ consecutive days off</div>
+                      </div>
+                    </div>
+                    <div class="ios-toggle on"><div class="knob"></div></div>
+                  </div>
+
+                  <div class="layer-row">
+                    <div class="lr-left">
+                      <div class="lr-swatch">
+                        <span style="width:15px;height:15px;border-radius:5px;border:1.5px dashed var(--mint-text);"></span>
+                      </div>
+                      <div>
+                        <div class="lr-title">Bridge-day suggestions</div>
+                        <div class="lr-sub">Single PTO days linking breaks</div>
+                      </div>
+                    </div>
+                    <div class="ios-toggle on"><div class="knob"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="fs-group-label">Countries (Multi-select)</div>
+                <div class="multi-chips">
+                  <div class="m-chip de"><i class="dot d-de"></i>🇩🇪 DE · Bavaria</div>
+                  <div class="m-chip fr"><i class="dot d-fr"></i>🇫🇷 FR · Zone C</div>
+                  <div class="m-chip es"><i class="dot d-es"></i>🇪🇸 ES · Madrid</div>
+                  <div class="m-chip uk"><i class="dot d-uk"></i>🇬🇧 UK · England</div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="layer-row" style="background: #F8FAFC; border-color: #E2E8F0;">
+                  <div>
+                    <div class="lr-title">Overlap mode</div>
+                    <div class="lr-sub">Show days off shared by all selected countries</div>
+                  </div>
+                  <div class="ios-toggle"><div class="knob"></div></div>
+                </div>
+
+                <div class="weekstart-row">
+                  <span>Week starts on</span>
+                  <div class="segmented">
+                    <span class="seg-item active">Mon</span>
+                    <span class="seg-item">Sun</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="btn-primary">Apply filters</div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">6</span> Layers &amp; Filters Sheet</div>
+          <p>Toggle holiday layers, isolate countries, enable shared overlap mode, or switch Mon/Sun week start.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 7: Settings
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame" style="background: #F2F4F7;">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="settings-body">
+            <div class="settings-header">Settings</div>
+
+            <div class="settings-scroll">
+              <!-- Appearance -->
+              <div>
+                <div class="set-sec-label">Appearance</div>
+                <div class="set-group">
+                  <div class="theme-grid">
+                    <div class="theme-opt active">
+                      <div class="theme-thumb light">
+                        <div class="tt-bar"></div>
+                        <div class="tt-mint"></div>
+                        <div class="tt-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-uk"></i></div>
+                      </div>
+                      <span class="theme-label">Light</span>
+                    </div>
+                    <div class="theme-opt">
+                      <div class="theme-thumb dark">
+                        <div class="tt-bar"></div>
+                        <div class="tt-mint"></div>
+                        <div class="tt-dots"><i style="background:#7B7BF2;"></i><i style="background:#FF6B70;"></i><i style="background:#2DD4BF;"></i></div>
+                      </div>
+                      <span class="theme-label">Dark</span>
+                    </div>
+                    <div class="theme-opt">
+                      <div class="theme-thumb system">
+                        <div class="tt-bar"></div>
+                        <div class="tt-mint" style="opacity:0.85;"></div>
+                        <div class="tt-dots"><i class="d-de"></i><i class="d-es"></i><i class="d-uk"></i></div>
+                      </div>
+                      <span class="theme-label">System</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Language -->
+              <div>
+                <div class="set-sec-label">Language</div>
+                <div class="set-group">
+                  <div class="set-row">
+                    <span class="set-row-title">Language</span>
+                    <span class="set-row-val">English ›</span>
+                  </div>
+                  <div class="lang-list">
+                    <div class="lang-row active">
+                      <div class="lang-left"><span>🇬🇧</span><span class="lang-native">English</span><span class="lang-en">English</span></div>
+                      <span class="lang-check">✓</span>
+                    </div>
+                    <div class="lang-row">
+                      <div class="lang-left"><span>🇩🇪</span><span class="lang-native">Deutsch</span><span class="lang-en">German</span></div>
+                    </div>
+                    <div class="lang-row">
+                      <div class="lang-left"><span>🇫🇷</span><span class="lang-native">Français</span><span class="lang-en">French</span></div>
+                    </div>
+                    <div class="lang-row">
+                      <div class="lang-left"><span>🇪🇸</span><span class="lang-native">Español</span><span class="lang-en">Spanish</span></div>
+                    </div>
+                    <div class="lang-row">
+                      <div class="lang-left"><span>🇮🇹</span><span class="lang-native">Italiano</span><span class="lang-en">Italian</span></div>
+                    </div>
+                    <div class="lang-row">
+                      <div class="lang-left"><span>🇺🇦</span><span class="lang-native">Українська</span><span class="lang-en">Ukrainian</span></div>
+                    </div>
+                    <div class="lang-row">
+                      <div class="lang-left"><span>🇵🇱</span><span class="lang-native">Polski</span><span class="lang-en">Polish</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Calendar Preferences & Data -->
+              <div>
+                <div class="set-sec-label">Calendar &amp; Notifications</div>
+                <div class="set-group">
+                  <div class="set-row">
+                    <span class="set-row-title">Week starts on</span>
+                    <span class="set-row-val">Mon ›</span>
+                  </div>
+                  <div class="set-row">
+                    <span class="set-row-title">Upcoming long-weekend alerts</span>
+                    <div class="ios-toggle sm on"><div class="knob"></div></div>
+                  </div>
+                  <div class="set-row">
+                    <span class="set-row-title">Default view</span>
+                    <span class="set-row-val">Month ›</span>
+                  </div>
+                  <div class="set-row">
+                    <span class="set-row-title">Data source</span>
+                    <span class="set-row-val">Official 2027 · May 4</span>
+                  </div>
+                  <div class="set-row">
+                    <span class="set-row-title">About Breakaway</span>
+                    <span class="set-row-val">v1.4 ›</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-bar">
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span>Calendar</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+                <span>Breaks</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+                <span>Countries</span>
+              </div>
+              <div class="tab-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">7</span> Settings</div>
+          <p>Grouped iOS preferences with Light/Dark/System previews, inline 7-language picker, and break alerts.</p>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           SCREEN 8: Month View — Dark Theme (May 2027)
+           ===================================================== -->
+      <section class="phone-unit">
+        <div class="phone-frame dark">
+          <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="dynamic-island"></div>
+            <div class="status-icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.5" height="4" rx="0.8"/><rect x="4" y="5" width="2.5" height="6" rx="0.8"/><rect x="8" y="2.5" width="2.5" height="8.5" rx="0.8"/><rect x="12" y="0" width="2.5" height="11" rx="0.8"/></svg>
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 3.8C4.8 0.8 10.2 0.8 13.5 3.8"/><path d="M4 6.5C5.9 4.7 9.1 4.7 11 6.5"/><circle cx="7.5" cy="9.4" r="1.2" fill="currentColor" stroke="none"/></svg>
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.7" y="0.7" width="20" height="9.6" rx="2.6" stroke="currentColor" stroke-opacity="0.4"/><rect x="2.2" y="2.2" width="16" height="6.6" rx="1.4" fill="currentColor"/><path d="M22 3.8V7.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <div class="screen-body">
+            <div class="month-header">
+              <div class="month-switcher">
+                <span class="nav-arrow">‹</span>
+                <span>May 2027</span>
+                <span class="nav-arrow">›</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="today-pill">Today</span>
+                <div class="icon-btn" style="width: 28px; height: 28px;">
+                  <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 5h14M6 10h8M8.5 15h3"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="month-sub-controls">
+              <div class="segmented">
+                <span class="seg-item">Year</span>
+                <span class="seg-item active">Month</span>
+                <span class="seg-item">Breaks</span>
+              </div>
+              <div class="mini-legend">
+                <span class="legend-pill mint">Long wknd</span>
+                <span class="legend-pill bridge">+1 Bridge</span>
+              </div>
+            </div>
+
+            <div class="chips-row" style="padding-bottom: 6px;">
+              <span class="country-chip de"><i class="dot d-de"></i>DE</span>
+              <span class="country-chip fr"><i class="dot d-fr"></i>FR</span>
+              <span class="country-chip es"><i class="dot d-es"></i>ES</span>
+              <span class="country-chip uk"><i class="dot d-uk"></i>UK</span>
+              <span style="font-size: 10.5px; color: var(--text-muted); font-weight: 600; margin-left: auto;">Bar = School</span>
+            </div>
+
+            <div class="cal-dow-row">
+              <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+            </div>
+
+            <div class="cal-month-grid">
+              <!-- Week 1: Apr 26 - May 2 -->
+              <div class="week-row">
+                <div class="lw-capsule col-6-7 open-right"></div>
+                <div class="day-cell out"><span class="day-num">26</span></div>
+                <div class="day-cell out"><span class="day-num">27</span></div>
+                <div class="day-cell out"><span class="day-num">28</span></div>
+                <div class="day-cell out"><span class="day-num">29</span></div>
+                <div class="day-cell out"><span class="day-num">30</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">1</span><div class="cell-dots"><i class="d-de"></i><i class="d-fr"></i><i class="d-es"></i></div></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">2</span><div class="cell-dots"><i class="d-es"></i></div></div>
+              </div>
+
+              <!-- Week 2: May 3 - May 9 -->
+              <div class="week-row">
+                <div class="lw-capsule col-1-1 open-left"></div>
+                <div class="lw-capsule col-4-7"><span class="lw-tag">4 days</span></div>
+                <div class="day-cell in-lw"><span class="day-num">3</span><div class="cell-dots"><i class="d-uk"></i></div></div>
+                <div class="day-cell is-today"><span class="day-num">4</span></div>
+                <div class="day-cell"><span class="day-num">5</span></div>
+                <div class="day-cell in-lw"><span class="day-num">6</span><div class="cell-dots"><i class="d-de"></i><i class="d-fr"></i></div></div>
+                <div class="day-cell in-lw is-bridge"><span class="day-num">7</span><span class="bridge-badge">+1</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">8</span><div class="cell-dots"><i class="d-fr"></i></div></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">9</span></div>
+                <div class="sch-bar fr-asc"></div>
+              </div>
+
+              <!-- Week 3: May 10 - May 16 -->
+              <div class="week-row">
+                <div class="lw-capsule col-6-7 open-right"></div>
+                <div class="day-cell"><span class="day-num">10</span></div>
+                <div class="day-cell"><span class="day-num">11</span></div>
+                <div class="day-cell"><span class="day-num">12</span></div>
+                <div class="day-cell"><span class="day-num">13</span></div>
+                <div class="day-cell"><span class="day-num">14</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">15</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">16</span></div>
+              </div>
+
+              <!-- Week 4: May 17 - May 23 -->
+              <div class="week-row">
+                <div class="lw-capsule col-1-1 open-left"><span class="lw-tag" style="right: auto; left: 3px;">3d</span></div>
+                <div class="day-cell in-lw"><span class="day-num">17</span><div class="cell-dots"><i class="d-de"></i><i class="d-fr"></i></div></div>
+                <div class="day-cell"><span class="day-num">18</span></div>
+                <div class="day-cell"><span class="day-num">19</span></div>
+                <div class="day-cell"><span class="day-num">20</span></div>
+                <div class="day-cell"><span class="day-num">21</span></div>
+                <div class="day-cell wknd"><span class="day-num">22</span></div>
+                <div class="day-cell wknd"><span class="day-num">23</span></div>
+                <div class="sch-bar de-pf1"></div>
+              </div>
+
+              <!-- Week 5: May 24 - May 30 -->
+              <div class="week-row">
+                <div class="lw-capsule col-4-7"><span class="lw-tag">4 days</span></div>
+                <div class="day-cell"><span class="day-num">24</span></div>
+                <div class="day-cell"><span class="day-num">25</span></div>
+                <div class="day-cell"><span class="day-num">26</span></div>
+                <div class="day-cell in-lw"><span class="day-num">27</span><div class="cell-dots"><i class="d-de"></i></div></div>
+                <div class="day-cell in-lw is-bridge"><span class="day-num">28</span><span class="bridge-badge">+1</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">29</span></div>
+                <div class="day-cell wknd in-lw"><span class="day-num">30</span></div>
+                <div class="sch-bar de-pf2"></div>
+              </div>
+
+              <!-- Week 6: May 31 - Jun 6 -->
+              <div class="week-row">
+                <div class="lw-capsule col-1-1 open-left"><span class="lw-tag" style="right: auto; left: 3px;">3d</span></div>
+                <div class="day-cell in-lw"><span class="day-num">31</span><div class="cell-dots"><i class="d-uk"></i></div></div>
+                <div class="day-cell out"><span class="day-num">1</span></div>
+                <div class="day-cell out"><span class="day-num">2</span></div>
+                <div class="day-cell out"><span class="day-num">3</span></div>
+                <div class="day-cell out"><span class="day-num">4</span></div>
+                <div class="day-cell out"><span class="day-num">5</span></div>
+                <div class="day-cell out"><span class="day-num">6</span></div>
+                <div class="sch-bar uk-half"></div>
+              </div>
+            </div>
+
+            <!-- Agenda List -->
+            <div class="agenda-wrap">
+              <div class="agenda-title">
+                <span>May 2027 Agenda</span>
+                <span>8 events</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 1–3</div>
+                  <div>
+                    <div class="ag-name">Labour Day &amp; Early May Bank Hol.</div>
+                    <div class="ag-sub">🇩🇪 🇫🇷 🇪🇸 🇬🇧 · Sat–Mon</div>
+                  </div>
+                </div>
+                <span class="type-tag lw">Long wknd</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 6–9</div>
+                  <div>
+                    <div class="ag-name">Ascension Day (+1 bridge May 7)</div>
+                    <div class="ag-sub">🇩🇪 🇫🇷 · 4 days off · FR school break</div>
+                  </div>
+                </div>
+                <span class="type-tag lw">Long wknd</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 8</div>
+                  <div>
+                    <div class="ag-name">Victory in Europe Day (1945)</div>
+                    <div class="ag-sub">🇫🇷 France (Zone C)</div>
+                  </div>
+                </div>
+                <span class="type-tag pub">Public</span>
+              </div>
+
+              <div class="agenda-item">
+                <div class="ag-left">
+                  <div class="ag-date">May 18–29</div>
+                  <div>
+                    <div class="ag-name">Pfingstferien (Whitsun School Break)</div>
+                    <div class="ag-sub">🇩🇪 Bavaria · 2 weeks</div>
+                  </div>
+                </div>
+                <span class="type-tag sch">School</span>
+              </div>
+            </div>
+
+            <div class="tab-bar">
+              <div class="tab-item active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                <span>Calendar</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6L7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+                <span>Breaks</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/></svg>
+                <span>Countries</span>
+              </div>
+              <div class="tab-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>Settings</span>
+              </div>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </div>
+
+        <div class="phone-caption">
+          <div class="phone-caption-title"><span class="cap-num">8</span> Month View — Dark Theme</div>
+          <p>OLED-friendly dark palette (#0B0D12 / #151821) with deep mint capsules and lifted country accents.</p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =====================================================
+         DESIGN SYSTEM SECTION
+         ===================================================== -->
+    <section class="ds-section">
+      <div class="ds-header">
+        <h2>Design System</h2>
+        <p>Color tokens, typography hierarchy, and shared calendar component primitives used across Breakaway.</p>
+      </div>
+
+      <div class="ds-grid">
+        <!-- Column 1: Color Palette -->
+        <div>
+          <div class="ds-col-title">Color Palette</div>
+
+          <div class="swatch-group-label">Country Accents</div>
+          <div class="swatch-grid">
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--de);"></div>
+              <div>
+                <div class="swatch-name">DE · Bavaria</div>
+                <div class="swatch-hex">#5B5BD6</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--fr);"></div>
+              <div>
+                <div class="swatch-name">FR · Zone C</div>
+                <div class="swatch-hex">#F2555A</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--es);"></div>
+              <div>
+                <div class="swatch-name">ES · Madrid</div>
+                <div class="swatch-hex">#F5A524</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--uk);"></div>
+              <div>
+                <div class="swatch-name">UK · England</div>
+                <div class="swatch-hex">#12A594</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="swatch-group-label">Semantic &amp; Surface Tokens</div>
+          <div class="swatch-grid">
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--mint-bg);"></div>
+              <div>
+                <div class="swatch-name">Break Fill</div>
+                <div class="swatch-hex">#DCFCE7</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--mint-text);"></div>
+              <div>
+                <div class="swatch-name">Break / Bridge</div>
+                <div class="swatch-hex">#16A34A</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--text-primary);"></div>
+              <div>
+                <div class="swatch-name">Today / Ink</div>
+                <div class="swatch-hex">#111827</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: var(--text-muted);"></div>
+              <div>
+                <div class="swatch-name">Weekend Muted</div>
+                <div class="swatch-hex">#9CA3AF</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="swatch-group-label">Dark Theme Tokens</div>
+          <div class="swatch-grid">
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: #0B0D12;"></div>
+              <div>
+                <div class="swatch-name">Dark Canvas</div>
+                <div class="swatch-hex">#0B0D12</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: #151821;"></div>
+              <div>
+                <div class="swatch-name">Dark Surface</div>
+                <div class="swatch-hex">#151821</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: #E6E8EE;"></div>
+              <div>
+                <div class="swatch-name">Dark Text</div>
+                <div class="swatch-hex">#E6E8EE</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: #8A90A2;"></div>
+              <div>
+                <div class="swatch-name">Dark Muted</div>
+                <div class="swatch-hex">#8A90A2</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: #12351F;"></div>
+              <div>
+                <div class="swatch-name">Dark Break Fill</div>
+                <div class="swatch-hex">#12351F</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: #4ADE80;"></div>
+              <div>
+                <div class="swatch-name">Dark Break Badge</div>
+                <div class="swatch-hex">#4ADE80</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: linear-gradient(135deg, #7B7BF2 50%, #FF6B70 50%);"></div>
+              <div>
+                <div class="swatch-name">DE / FR Dark</div>
+                <div class="swatch-hex">#7B7BF2 · #FF6B70</div>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background: linear-gradient(135deg, #FFB838 50%, #2DD4BF 50%);"></div>
+              <div>
+                <div class="swatch-name">ES / UK Dark</div>
+                <div class="swatch-hex">#FFB838 · #2DD4BF</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: Typography Scale -->
+        <div>
+          <div class="ds-col-title">Typography Scale (Inter)</div>
+          <div class="type-list">
+            <div class="type-row">
+              <span style="font-size: 22px; font-weight: 800; letter-spacing: -0.03em;">Ascension Day</span>
+              <span class="type-meta">22px / 800 · Screen Title</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size: 16px; font-weight: 700; letter-spacing: -0.02em;">May 2027</span>
+              <span class="type-meta">16px / 700 · Nav Header</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size: 13.5px; font-weight: 700;">May 6 – May 9 · 4 days</span>
+              <span class="type-meta">13.5px / 700 · Card Title</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;">1 · 6 · 17 · 27 · 31</span>
+              <span class="type-meta">12px / 600 · Grid Numeral</span>
+            </div>
+            <div class="type-row">
+              <span style="font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary);">PUBLIC · SCHOOL · BRIDGE</span>
+              <span class="type-meta">10.5px / 700 · Micro Tag</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 3: Component Legend -->
+        <div>
+          <div class="ds-col-title">Component Legend</div>
+          <div class="legend-list">
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="display: flex; gap: 3px;">
+                  <i style="width:6px;height:6px;border-radius:50%;background:var(--de);"></i>
+                  <i style="width:6px;height:6px;border-radius:50%;background:var(--fr);"></i>
+                  <i style="width:6px;height:6px;border-radius:50%;background:var(--es);"></i>
+                </div>
+              </div>
+              <div>
+                <h4>Holiday Dot</h4>
+                <p>Country-colored indicator stacked up to 4 per day.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="display:flex;flex-direction:column;gap:3px;width:40px;">
+                  <span style="height:4px;border-radius:999px;background:var(--de);"></span>
+                  <span style="height:4px;border-radius:999px;background:var(--uk);width:70%;"></span>
+                </div>
+              </div>
+              <div>
+                <h4>School-Holiday Bar</h4>
+                <p>Horizontal region bar spanning multi-day school breaks.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="background:var(--mint-bg);border-radius:8px;padding:3px 7px;font-size:10px;font-weight:700;color:var(--mint-text);">4 days</div>
+              </div>
+              <div>
+                <h4>Long-Weekend Capsule</h4>
+                <p>Soft mint capsule highlighting 3+ consecutive days off.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="width:28px;height:26px;border:1.5px dashed var(--mint-text);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                  <span style="font-size:9.5px;font-weight:700;line-height:1;">7</span>
+                  <span style="font-size:7px;font-weight:800;color:var(--mint-text);line-height:1;">+1</span>
+                </div>
+              </div>
+              <div>
+                <h4>Bridge-Day Dashed Outline</h4>
+                <p>Single workday linking a public holiday to a weekend.</p>
+              </div>
+            </div>
+
+            <div class="legend-item">
+              <div class="legend-preview">
+                <div style="width:24px;height:24px;border-radius:999px;border:2px solid var(--today-ring);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">4</div>
+              </div>
+              <div>
+                <h4>Today Ring</h4>
+                <p>High-contrast dark circular ring marking the current date.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
