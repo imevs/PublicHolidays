@@ -291,6 +291,63 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
+  overscroll-behavior-x: contain;
+  overflow-x: hidden;
+  touch-action: pan-y;
+}
+
+.swipeViewport {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+.swipeTrack {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  width: 100%;
+  position: relative;
+  will-change: transform;
+}
+
+.swipeDragging {
+  user-select: none;
+}
+
+.swipePane {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.adjacentPane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.prevPane {
+  left: -100%;
+}
+
+.nextPane {
+  left: 100%;
 }
 
 @keyframes calendarZoomIn {
@@ -329,6 +386,11 @@
   .calendarZoomIn,
   .calendarZoomOut {
     animation: none !important;
+  }
+
+  .swipeTrack {
+    transition: none !important;
+    transform: none !important;
   }
 }
 
@@ -493,8 +555,17 @@
     display: block !important;
   }
 
-  .mainSlot {
+  .mainSlot,
+  .swipeViewport,
+  .swipeTrack,
+  .swipePane {
     width: 100% !important;
     display: block !important;
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .adjacentPane {
+    display: none !important;
   }
 }

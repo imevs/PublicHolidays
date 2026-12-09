@@ -21,6 +21,7 @@ jest.mock("../components/Breakaway/desktop/DesktopShell.module.css", () => ({
 import { AnyEvents } from "../AnyEvents.tsx";
 import { Holidays } from "../Holidays.tsx";
 import { AddCountryModal } from "../components/Breakaway/desktop/AddCountryModal.tsx";
+import { CustomEventsWorkspace } from "../components/Breakaway/CustomEventsWorkspace.tsx";
 import { DesktopBreaksView } from "../components/Breakaway/desktop/DesktopBreaksView.tsx";
 import { DesktopMonthView } from "../components/Breakaway/desktop/DesktopMonthView.tsx";
 import { DesktopShell } from "../components/Breakaway/desktop/DesktopShell.tsx";
@@ -1523,6 +1524,536 @@ describe("Breakaway v2 Requested Features", () => {
             expect(screen.getByRole("button", { name: TRANSLATIONS.ru.controls.todayAria })).toHaveTextContent(
                 TRANSLATIONS.ru.controls.today,
             );
+        });
+    });
+
+    describe("Desktop swipe actions (trackpad wheel & mouse pointer drag)", () => {
+        it("DesktopShell responds to horizontal trackpad wheel swipes with live finger tracking, gesture-end commit, spring-back below threshold, and inertia cooldown", () => {
+            installViewportMock(1280);
+            const onNavigateMonth = jest.fn();
+            const onDateChange = jest.fn();
+
+            const Harness: React.FC<{ viewMode: "month" | "year" }> = ({ viewMode }) => {
+                const settings = useBreakawaySettings(["LV"]);
+                return (
+                    <LanguageProvider>
+                        <DesktopShell
+                            currentDate={new UTCDate("2026-05-15")}
+                            viewMode={viewMode}
+                            onViewModeChange={jest.fn()}
+                            onDateChange={onDateChange}
+                            onNavigateMonth={onNavigateMonth}
+                            holidaysData={[]}
+                            selectedCountries={["LV"]}
+                            onToggleCountry={jest.fn()}
+                            settings={settings}
+                        />
+                    </LanguageProvider>
+                );
+            };
+
+            jest.useFakeTimers();
+            try {
+                const { rerender } = render(<Harness viewMode="month" />);
+                const main = screen.getByRole("main");
+                Object.defineProperty(main, "clientWidth", { configurable: true, value: 800 });
+                const swipeViewport = main.firstElementChild as HTMLElement;
+                const swipeTrack = swipeViewport.firstElementChild as HTMLElement;
+                expect(swipeViewport).toHaveClass("swipeViewport");
+                expect(swipeTrack).toHaveClass("swipeTrack");
+
+                // Vertical scroll (absX <= absY * 1.3) and sub-pixel noise -> ignored
+                fireEvent.wheel(main, { deltaX: 25, deltaY: 120 });
+                fireEvent.wheel(main, { deltaX: 80, deltaY: 120 });
+                fireEvent.wheel(main, { deltaX: 0.5, deltaY: 0 });
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(within(main).queryByRole("region", { name: /June 2026 month view/i })).not.toBeInTheDocument();
+
+                // Active 2-finger gesture: updates .swipeTrack live and mounts adjacent pane, without committing mid-gesture
+                fireEvent.wheel(main, { deltaX: 40, deltaY: 0 });
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-40px)");
+                expect(swipeTrack.style.transition).toBe("none");
+                expect(within(main).getByRole("region", { name: /June 2026 month view/i })).toBeInTheDocument();
+
+                act(() => {
+                    jest.advanceTimersByTime(30);
+                });
+                fireEvent.wheel(main, { deltaX: 55, deltaY: 0 });
+                // Even above 80px threshold, stays in live drag until gesture finishes
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-95px)");
+
+                // Advancing past WHEEL_GESTURE_END_MS (70ms) starts the 260ms settle transition
+                act(() => {
+                    jest.advanceTimersByTime(70);
+                });
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+                expect(swipeTrack.style.transition).toBe("transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)");
+                expect(within(main).getByRole("region", { name: /June 2026 month view/i })).toBeInTheDocument();
+
+                // Inertia tail arriving during settle is ignored and extends inertia tracking
+                act(() => {
+                    jest.advanceTimersByTime(100);
+                });
+                fireEvent.wheel(main, { deltaX: 60, deltaY: 0 });
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+                act(() => {
+                    jest.advanceTimersByTime(100);
+                });
+                fireEvent.wheel(main, { deltaX: 40, deltaY: 0 });
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+
+                // Finish remaining 60ms of 260ms settle -> commits month change
+                act(() => {
+                    jest.advanceTimersByTime(60);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+                expect(onNavigateMonth).toHaveBeenCalledWith(1);
+                expect(swipeTrack.style.transform).toBe("translateX(0)");
+                expect(within(main).queryByRole("region", { name: /June 2026 month view/i })).not.toBeInTheDocument();
+
+                // Trailing momentum wheel events arriving right after commit (< 140ms gap within 550ms cooldown) -> ignored
+                act(() => {
+                    jest.advanceTimersByTime(60);
+                });
+                fireEvent.wheel(main, { deltaX: 120, deltaY: 0 });
+                act(() => {
+                    jest.advanceTimersByTime(60);
+                });
+                fireEvent.wheel(main, { deltaX: -120, deltaY: 0 });
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(0)");
+                act(() => {
+                    jest.advanceTimersByTime(200);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+
+                // Small horizontal wheel nudge below 80px springs back to translateX(0) without changing month
+                fireEvent.wheel(main, { deltaX: 50, deltaY: 0 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-50px)");
+                expect(within(main).getByRole("region", { name: /June 2026 month view/i })).toBeInTheDocument();
+
+                act(() => {
+                    jest.advanceTimersByTime(70);
+                });
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(0)");
+                expect(swipeTrack.style.transition).toBe("transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)");
+                expect(within(main).getByRole("region", { name: /June 2026 month view/i })).toBeInTheDocument();
+
+                act(() => {
+                    jest.advanceTimersByTime(220);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+                expect(within(main).queryByRole("region", { name: /June 2026 month view/i })).not.toBeInTheDocument();
+
+                // Negative deltaX -> previous month ("right" swipe)
+                fireEvent.wheel(main, { deltaX: -90, deltaY: 0 });
+                expect(swipeTrack.style.transform).toBe("translateX(90px)");
+                expect(within(main).getByRole("region", { name: /April 2026 month view/i })).toBeInTheDocument();
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+
+                act(() => {
+                    jest.advanceTimersByTime(70);
+                });
+                expect(swipeTrack.style.transform).toBe("translateX(100%)");
+                expect(swipeTrack.style.transition).toBe("transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)");
+
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(2);
+                expect(onNavigateMonth).toHaveBeenLastCalledWith(-1);
+
+                // Quiet gap >= 140ms allows a brand-new gesture even within 550ms cooldown; Year mode steps year
+                rerender(<Harness viewMode="year" />);
+                act(() => {
+                    jest.advanceTimersByTime(150);
+                });
+                fireEvent.wheel(main, { deltaX: 85, deltaY: 0 });
+                expect(onDateChange).not.toHaveBeenCalled();
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-85px)");
+                expect(within(main).getByRole("grid", { name: /2027/i })).toBeInTheDocument();
+
+                act(() => {
+                    jest.advanceTimersByTime(70);
+                });
+                expect(onDateChange).not.toHaveBeenCalled();
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onDateChange).toHaveBeenCalledTimes(1);
+                expect(onDateChange.mock.calls[0][0].getFullYear()).toBe(2027);
+            } finally {
+                jest.useRealTimers();
+            }
+        });
+
+        it("DesktopShell commits macOS trackpad flicks immediately on deceleration or autoCommitDist while keeping 70ms debounce for slow drags and spring-back for nudges", () => {
+            installViewportMock(1280);
+            const onNavigateMonth = jest.fn();
+
+            const Harness: React.FC = () => {
+                const settings = useBreakawaySettings(["LV"]);
+                return (
+                    <LanguageProvider>
+                        <DesktopShell
+                            currentDate={new UTCDate("2026-05-15")}
+                            viewMode="month"
+                            onViewModeChange={jest.fn()}
+                            onDateChange={jest.fn()}
+                            onNavigateMonth={onNavigateMonth}
+                            holidaysData={[]}
+                            selectedCountries={["LV"]}
+                            onToggleCountry={jest.fn()}
+                            settings={settings}
+                        />
+                    </LanguageProvider>
+                );
+            };
+
+            jest.useFakeTimers();
+            try {
+                render(<Harness />);
+                const main = screen.getByRole("main");
+                Object.defineProperty(main, "clientWidth", { configurable: true, value: 800 });
+                const swipeViewport = main.firstElementChild as HTMLElement;
+                const swipeTrack = swipeViewport.firstElementChild as HTMLElement;
+
+                // 1. macOS-style flick with inertial deceleration (45, 50, 10) commits immediately on deceleration
+                fireEvent.wheel(main, { deltaX: 45, deltaY: 0 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-45px)");
+
+                act(() => {
+                    jest.advanceTimersByTime(16);
+                });
+                fireEvent.wheel(main, { deltaX: 50, deltaY: 0 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-95px)");
+
+                act(() => {
+                    jest.advanceTimersByTime(16);
+                });
+                fireEvent.wheel(main, { deltaX: 10, deltaY: 0 });
+                // Immediately enters 260ms settle without waiting 70ms gesture-end timer
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+                expect(swipeTrack.style.transition).toBe("transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)");
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+
+                // Trailing inertia ticks during settle (3, 2, 1, ...) are absorbed
+                for (const deltaX of [3, 2, 1, 1, 1]) {
+                    act(() => {
+                        jest.advanceTimersByTime(50);
+                    });
+                    fireEvent.wheel(main, { deltaX, deltaY: 0 });
+                    expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+                }
+
+                // Finish remaining settle (260 - 250 = 10ms) -> commits exactly once
+                act(() => {
+                    jest.advanceTimersByTime(10);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+                expect(onNavigateMonth).toHaveBeenCalledWith(1);
+
+                // Post-settle trailing inertia ticks arriving every 80ms (< 140ms gap) are absorbed past 550ms
+                for (let i = 0; i < 8; i++) {
+                    act(() => {
+                        jest.advanceTimersByTime(80);
+                    });
+                    fireEvent.wheel(main, { deltaX: 2, deltaY: 0 });
+                    expect(swipeTrack).not.toHaveClass("swipeDragging");
+                    expect(swipeTrack.style.transform).toBe("translateX(0)");
+                }
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+
+                // Quiet gap >= 140ms resets inertia cooldown
+                act(() => {
+                    jest.advanceTimersByTime(150);
+                });
+
+                // 2. Large drag hitting autoCommitDist (min(800 * 0.55, 320) = 320px) commits immediately
+                fireEvent.wheel(main, { deltaX: -180, deltaY: 0 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(180px)");
+
+                act(() => {
+                    jest.advanceTimersByTime(16);
+                });
+                fireEvent.wheel(main, { deltaX: -150, deltaY: 0 });
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(100%)");
+
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(2);
+                expect(onNavigateMonth).toHaveBeenLastCalledWith(-1);
+
+                // Quiet gap >= 140ms for next gesture
+                act(() => {
+                    jest.advanceTimersByTime(150);
+                });
+
+                // 3. Slow, moderate 2-finger drag (45, 45 = 90px, no deceleration) tracks live and commits 70ms after gesture ends
+                fireEvent.wheel(main, { deltaX: 45, deltaY: 0 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-45px)");
+
+                act(() => {
+                    jest.advanceTimersByTime(30);
+                });
+                fireEvent.wheel(main, { deltaX: 45, deltaY: 0 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-90px)");
+                expect(onNavigateMonth).toHaveBeenCalledTimes(2);
+
+                act(() => {
+                    jest.advanceTimersByTime(69);
+                });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-90px)");
+
+                act(() => {
+                    jest.advanceTimersByTime(1);
+                });
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(3);
+                expect(onNavigateMonth).toHaveBeenLastCalledWith(1);
+
+                // Quiet gap >= 140ms
+                act(() => {
+                    jest.advanceTimersByTime(150);
+                });
+
+                // 4. Small nudge (< 80px) springs back smoothly to translateX(0) after 70ms
+                fireEvent.wheel(main, { deltaX: 35, deltaY: 0 });
+                act(() => {
+                    jest.advanceTimersByTime(20);
+                });
+                fireEvent.wheel(main, { deltaX: 25, deltaY: 0 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-60px)");
+
+                act(() => {
+                    jest.advanceTimersByTime(70);
+                });
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(0)");
+                expect(swipeTrack.style.transition).toBe("transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)");
+
+                act(() => {
+                    jest.advanceTimersByTime(220);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(3);
+            } finally {
+                jest.useRealTimers();
+            }
+        });
+
+        it("DesktopShell responds to horizontal mouse pointer drag with 1:1 side-by-side carousel, 260ms settle, 220ms spring-back, and click suppression", () => {
+            installViewportMock(1280);
+            const onNavigateMonth = jest.fn();
+            const onDateChange = jest.fn();
+
+            const Harness: React.FC = () => {
+                const settings = useBreakawaySettings(["LV"]);
+                return (
+                    <LanguageProvider>
+                        <DesktopShell
+                            currentDate={new UTCDate("2026-05-15")}
+                            viewMode="month"
+                            onViewModeChange={jest.fn()}
+                            onDateChange={onDateChange}
+                            onNavigateMonth={onNavigateMonth}
+                            holidaysData={[]}
+                            selectedCountries={["LV"]}
+                            onToggleCountry={jest.fn()}
+                            settings={settings}
+                        />
+                    </LanguageProvider>
+                );
+            };
+
+            jest.useFakeTimers();
+            try {
+                render(<Harness />);
+                const main = screen.getByRole("main");
+                Object.defineProperty(main, "clientWidth", { configurable: true, value: 800 });
+                const swipeViewport = main.firstElementChild as HTMLElement;
+                const swipeTrack = swipeViewport.firstElementChild as HTMLElement;
+                expect(swipeViewport).toHaveClass("swipeViewport");
+                expect(swipeTrack).toHaveClass("swipeTrack");
+
+                // Secondary button drag is ignored
+                fireEvent.pointerDown(main, { pointerType: "mouse", button: 2, clientX: 300, clientY: 150 });
+                fireEvent.pointerMove(main, { pointerType: "mouse", clientX: 160, clientY: 150 });
+                fireEvent.pointerUp(main, { pointerType: "mouse", clientX: 160, clientY: 150 });
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+
+                // Primary mouse drag left -> 1:1 translate + adjacent next pane mounted side-by-side
+                fireEvent.pointerDown(main, { pointerType: "mouse", button: 0, clientX: 300, clientY: 150 });
+                fireEvent.pointerMove(main, { pointerType: "mouse", clientX: 200, clientY: 150 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-100px)");
+                expect(swipeTrack.style.transition).toBe("none");
+                const nextRegion = within(main).getByRole("region", { name: /June 2026 month view/i });
+                expect(nextRegion.parentElement).toHaveClass("adjacentPane", "nextPane");
+
+                // Release above threshold -> transitions to translateX(-100%) and commits after 260ms
+                fireEvent.pointerUp(main, { pointerType: "mouse", clientX: 200, clientY: 150 });
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+                expect(swipeTrack).not.toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+                expect(swipeTrack.style.transition).toBe("transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)");
+                expect(within(main).getByRole("region", { name: /June 2026 month view/i })).toBeInTheDocument();
+
+                // Stray click right after drag release is suppressed (does not select the day)
+                const currentPane = swipeTrack.querySelector(".swipePane") as HTMLElement;
+                const dayCell = within(currentPane).getByRole("gridcell", { name: "2026-05-10" });
+                expect(dayCell).toHaveAttribute("aria-selected", "false");
+                const clickResult = fireEvent.click(dayCell);
+                expect(clickResult).toBe(false);
+                expect(dayCell).toHaveAttribute("aria-selected", "false");
+
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+                expect(onNavigateMonth).toHaveBeenCalledWith(1);
+                expect(swipeTrack.style.transform).toBe("translateX(0)");
+                expect(within(main).queryByRole("region", { name: /June 2026 month view/i })).not.toBeInTheDocument();
+
+                // Short drag below minDistance (dx = -30) -> springs back over 220ms without committing
+                fireEvent.pointerDown(main, { pointerType: "mouse", button: 0, clientX: 300, clientY: 150 });
+                fireEvent.pointerMove(main, { pointerType: "mouse", clientX: 270, clientY: 150 });
+                expect(swipeTrack.style.transform).toBe("translateX(-30px)");
+                expect(within(main).getByRole("region", { name: /June 2026 month view/i })).toBeInTheDocument();
+
+                fireEvent.pointerUp(main, { pointerType: "mouse", clientX: 270, clientY: 150 });
+                expect(swipeTrack.style.transform).toBe("translateX(0)");
+                expect(swipeTrack.style.transition).toBe("transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)");
+                expect(within(main).getByRole("region", { name: /June 2026 month view/i })).toBeInTheDocument();
+
+                act(() => {
+                    jest.advanceTimersByTime(220);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+                expect(within(main).queryByRole("region", { name: /June 2026 month view/i })).not.toBeInTheDocument();
+
+                // Primary mouse drag right -> previous month side-by-side + 260ms settle to translateX(100%)
+                fireEvent.pointerDown(main, { pointerType: "mouse", button: 0, clientX: 150, clientY: 150 });
+                fireEvent.pointerMove(main, { pointerType: "mouse", clientX: 260, clientY: 150 });
+                expect(swipeTrack).toHaveClass("swipeDragging");
+                expect(swipeTrack.style.transform).toBe("translateX(110px)");
+                const prevRegion = within(main).getByRole("region", { name: /April 2026 month view/i });
+                expect(prevRegion.parentElement).toHaveClass("adjacentPane", "prevPane");
+
+                fireEvent.pointerUp(main, { pointerType: "mouse", clientX: 260, clientY: 150 });
+                expect(swipeTrack.style.transform).toBe("translateX(100%)");
+                expect(swipeTrack.style.transition).toBe("transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)");
+
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(2);
+                expect(onNavigateMonth).toHaveBeenLastCalledWith(-1);
+            } finally {
+                jest.useRealTimers();
+            }
+        });
+
+        it("CustomEventsWorkspace uses side-by-side carousel swipe on desktop Month & Year views", () => {
+            installViewportMock(1280);
+            const onDateChange = jest.fn();
+            const onNavigateMonth = jest.fn();
+
+            const Harness: React.FC<{ mode: "year" | "month" }> = ({ mode }) => {
+                const settings = useBreakawaySettings([]);
+                return (
+                    <LanguageProvider>
+                        <CustomEventsWorkspace
+                            currentDate={new UTCDate("2026-05-15")}
+                            mode={mode}
+                            isMobile={false}
+                            holidaysData={[]}
+                            dataText=""
+                            setDataText={jest.fn()}
+                            setHolidaysData={jest.fn()}
+                            settings={settings}
+                            onDateChange={onDateChange}
+                            onNavigateMonth={onNavigateMonth}
+                            onModeChange={jest.fn()}
+                            onNewEvent={jest.fn()}
+                            onEditEvent={jest.fn()}
+                            onDeleteEvent={jest.fn()}
+                        />
+                    </LanguageProvider>
+                );
+            };
+
+            jest.useFakeTimers();
+            try {
+                const { rerender } = render(<Harness mode="year" />);
+                const main = screen.getByRole("main");
+                Object.defineProperty(main, "clientWidth", { configurable: true, value: 900 });
+                const swipeViewport = main.firstElementChild as HTMLElement;
+                const swipeTrack = swipeViewport.firstElementChild as HTMLElement;
+                expect(swipeViewport).toHaveClass("swipeViewport");
+                expect(swipeTrack).toHaveClass("swipeTrack");
+
+                // Drag left on Year view mounts 2027 adjacent pane side-by-side and settles over 260ms
+                fireEvent.pointerDown(main, { pointerType: "mouse", button: 0, clientX: 400, clientY: 150 });
+                fireEvent.pointerMove(main, { pointerType: "mouse", clientX: 280, clientY: 150 });
+                expect(swipeTrack.style.transform).toBe("translateX(-120px)");
+                expect(within(main).getByRole("grid", { name: /2027/i })).toBeInTheDocument();
+
+                fireEvent.pointerUp(main, { pointerType: "mouse", clientX: 280, clientY: 150 });
+                expect(onDateChange).not.toHaveBeenCalled();
+                expect(swipeTrack.style.transform).toBe("translateX(-100%)");
+                expect(swipeTrack.style.transition).toBe("transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)");
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onDateChange).toHaveBeenCalledTimes(1);
+                expect(onDateChange.mock.calls[0][0].getFullYear()).toBe(2027);
+
+                // Switch to Month view and swipe right via wheel -> April 2026
+                rerender(<Harness mode="month" />);
+                fireEvent.wheel(main, { deltaX: -90, deltaY: 0 });
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+                expect(swipeTrack.style.transform).toBe("translateX(90px)");
+                expect(within(main).getByRole("region", { name: /April 2026 month view/i })).toBeInTheDocument();
+                act(() => {
+                    jest.advanceTimersByTime(70);
+                });
+                expect(onNavigateMonth).not.toHaveBeenCalled();
+                expect(swipeTrack.style.transform).toBe("translateX(100%)");
+                act(() => {
+                    jest.advanceTimersByTime(260);
+                });
+                expect(onNavigateMonth).toHaveBeenCalledTimes(1);
+                expect(onNavigateMonth).toHaveBeenCalledWith(-1);
+            } finally {
+                jest.useRealTimers();
+            }
         });
     });
 });
