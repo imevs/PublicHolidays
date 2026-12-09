@@ -427,9 +427,15 @@
   transition: background 0.12s ease, border-color 0.12s ease;
 }
 
-.layerRow:hover {
+.layerRow:hover:not(:disabled) {
   background: var(--bg-muted);
   border-color: var(--border-strong);
+}
+
+.layerRowDisabled,
+.layerRow:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .layerLeft {

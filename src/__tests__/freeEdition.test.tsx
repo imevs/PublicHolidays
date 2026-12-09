@@ -203,4 +203,16 @@ describe("free edition enforcement", () => {
             codes.forEach((code) => expect(isAllowedCountry(code as never)).toBe(true));
         }
     });
+
+    it("hides Planner mode in Breakaway DesktopShell and normalizes #mode=planner to Year view in free edition", async () => {
+        const { render, screen } = await import("@testing-library/react/pure");
+        const { Holidays } = await import("../Holidays.tsx");
+
+        window.location.hash = "date=2026-05-01&countries=LV&mode=planner";
+        render(<Holidays />);
+
+        await screen.findByRole("button", { name: /Remove Latvia/i });
+        expect(screen.queryByRole("button", { name: "Planner" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute("aria-current", "page");
+    });
 });

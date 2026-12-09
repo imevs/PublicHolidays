@@ -2,10 +2,17 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { EUROPE_ONLY, MAX_COUNTRIES } from "../../../config/edition.ts";
 import { type CountryCode, countryNames } from "../../../data/countryNames.ts";
 import {
+    type ContinentId,
     COUNTRY_TO_CONTINENT,
     isAllowedCountry,
 } from "../../../data/holidays_v2/continents/index.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
+import { useLiveClock } from "../../../hooks/useLiveClock.ts";
+import {
+    countryTimeZones,
+    formatCountryLocalClock,
+    formatCountryUtcOffset,
+} from "../../../utils/timeZones.ts";
 import { CountryFlag } from "../CountryFlag.tsx";
 import styles from "./Modals.module.css";
 
@@ -16,19 +23,36 @@ export interface AddCountryModalProps {
     onClose: () => void;
 }
 
+type FilterContinentId = Exclude<ContinentId, "oceania">;
+
+const CONTINENT_ORDER: readonly FilterContinentId[] = [
+    "europe",
+    "asia",
+    "northAmerica",
+    "southAmerica",
+];
+
+const getFilterContinent = (cc: CountryCode): FilterContinentId => {
+    const c = COUNTRY_TO_CONTINENT[cc] ?? "europe";
+    return c === "oceania" ? "asia" : c;
+};
+
 export const AddCountryModal: React.FC<AddCountryModalProps> = ({
     isOpen,
     selectedCountries,
     onToggleCountry,
     onClose,
 }) => {
-    const { t, format, getCountryName, getContinentName } = useTranslation();
+    const { t, format, intlLocale, getCountryName, getContinentName } = useTranslation();
+    const now = useLiveClock();
     const [query, setQuery] = useState("");
+    const [selectedContinent, setSelectedContinent] = useState<FilterContinentId | "all">("all");
     const inputRef = useRef<HTMLInputElement | null>(null);
 
     useEffect(() => {
         if (!isOpen) {
             setQuery("");
+            setSelectedContinent("all");
             return;
         }
         const timer = window.setTimeout(() => {
@@ -59,23 +83,36 @@ export const AddCountryModal: React.FC<AddCountryModalProps> = ({
                     code,
                     name: getCountryName(code, countryNames[code]),
                     englishName: countryNames[code],
+                    filterContinentId: getFilterContinent(code),
                     continentName: getContinentName(continentId),
                 };
             })
             .sort((a, b) => a.name.localeCompare(b.name));
     }, [getCountryName, getContinentName]);
 
+    const availableContinents = useMemo(
+        () =>
+            CONTINENT_ORDER.filter((continentId) =>
+                allowedCountries.some((item) => item.filterContinentId === continentId),
+            ),
+        [allowedCountries],
+    );
+
     const filteredCountries = useMemo(() => {
         const trimmed = query.trim().toLowerCase();
-        if (!trimmed) return allowedCountries;
-        return allowedCountries.filter(
-            (item) =>
+        return allowedCountries.filter((item) => {
+            if (selectedContinent !== "all" && item.filterContinentId !== selectedContinent) {
+                return false;
+            }
+            if (!trimmed) return true;
+            return (
                 item.name.toLowerCase().includes(trimmed) ||
                 item.englishName.toLowerCase().includes(trimmed) ||
                 item.code.toLowerCase().includes(trimmed) ||
-                item.continentName.toLowerCase().includes(trimmed),
-        );
-    }, [allowedCountries, query]);
+                item.continentName.toLowerCase().includes(trimmed)
+            );
+        });
+    }, [allowedCountries, query, selectedContinent]);
 
     if (!isOpen) return null;
 
@@ -125,6 +162,38 @@ export const AddCountryModal: React.FC<AddCountryModalProps> = ({
                     />
                 </div>
 
+                {availableContinents.length > 1 && (
+                    <div
+                        className={styles.continentBar}
+                        role="group"
+                        aria-label={t.breakaway.filterByContinentAria}
+                    >
+                        <button
+                            type="button"
+                            className={`${styles.continentChip} ${
+                                selectedContinent === "all" ? styles.active : ""
+                            }`}
+                            aria-pressed={selectedContinent === "all"}
+                            onClick={() => setSelectedContinent("all")}
+                        >
+                            {t.breakaway.allContinents}
+                        </button>
+                        {availableContinents.map((continentId) => (
+                            <button
+                                key={continentId}
+                                type="button"
+                                className={`${styles.continentChip} ${
+                                    selectedContinent === continentId ? styles.active : ""
+                                }`}
+                                aria-pressed={selectedContinent === continentId}
+                                onClick={() => setSelectedContinent(continentId)}
+                            >
+                                {getContinentName(continentId)}
+                            </button>
+                        ))}
+                    </div>
+                )}
+
                 {atLimit && MAX_COUNTRIES !== null && (
                     <div className={styles.limitBanner}>
                         {format(t.breakaway.maxCountriesHint, { max: MAX_COUNTRIES })}
@@ -140,6 +209,11 @@ export const AddCountryModal: React.FC<AddCountryModalProps> = ({
                         filteredCountries.map((item) => {
                             const isSelected = selectedCountries.includes(item.code);
                             const isDisabled = atLimit && !isSelected;
+                            const utcOffset = formatCountryUtcOffset(item.code, now);
+                            const localClock = formatCountryLocalClock(item.code, intlLocale, now);
+                            const metaText = [item.continentName, utcOffset, localClock]
+                                .filter(Boolean)
+                                .join(" · ");
 
                             return (
                                 <button
@@ -161,10 +235,13 @@ export const AddCountryModal: React.FC<AddCountryModalProps> = ({
                                         />
                                         <div>
                                             <div className={styles.countryName}>
-                                                {item.name} ({item.code})
+                                                {item.name}
                                             </div>
-                                            <div className={styles.countrySub}>
-                                                {item.continentName}
+                                            <div
+                                                className={styles.countrySub}
+                                                title={countryTimeZones[item.code]}
+                                            >
+                                                {metaText}
                                             </div>
                                         </div>
                                     </div>

@@ -1,15 +1,13 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { useCalendar } from "./hooks/useCalendar.ts";
-import CalendarGrid from "./components/CalendarGrid/CalendarGrid.tsx";
-import { CalendarEvent, type OtherEvent } from "./types/index.ts";
-import { EventListInput } from "./components/EventListInput/EventListInput.tsx";
-import Controls from "./components/Controls/Controls.tsx";
-import { ActionButtons } from "./components/EventsList/EventsListActionButtons.tsx";
-import { EventsList } from "./components/EventsList/EventsList.tsx";
+import { CustomEventsWorkspace, type CustomEventsViewMode } from "./components/Breakaway/CustomEventsWorkspace.tsx";
 import { STORAGE_KEY } from "./consts.ts";
+import { useBreakawaySettings } from "./hooks/useBreakawaySettings.ts";
+import { useCalendar } from "./hooks/useCalendar.ts";
+import { useIsMobileViewport } from "./hooks/useIsMobileViewport.ts";
 import { useTranslation } from "./i18n/useTranslation.ts";
-import { AppLayout } from "./components/AppLayout/AppLayout.tsx";
+import { CalendarEvent, type OtherEvent } from "./types/index.ts";
 import { doesLineMatchEvent, formatEventLine } from "./utils/customEventDSL.ts";
+import { updatePageMetadata } from "./utils/seo.ts";
 
 const defaultData = `
 2025-09-10 🎂 Birthday of Joe
@@ -18,20 +16,19 @@ const defaultData = `
 `;
 
 export const AnyEvents: React.FC = () => {
-    const { t, format } = useTranslation();
+    const { language, t, format } = useTranslation();
+    const isMobile = useIsMobileViewport();
+    const settings = useBreakawaySettings([]);
     const [holidaysData, setHolidaysData] = useState<CalendarEvent[]>([]);
 
     const {
         currentDate,
-        selectedMonthDays,
-        selectedYearDays,
         mode,
         navigateMonth,
         handleModeChange,
         handleDateChange,
-        shouldScrollToMonth,
-        clearShouldScrollToMonth,
     } = useCalendar(holidaysData);
+
     const [dataText, setDataText] = useState<string>(() => {
         return localStorage.getItem(STORAGE_KEY) ?? defaultData.trim();
     });
@@ -40,6 +37,18 @@ export const AnyEvents: React.FC = () => {
     const documentTitle = format(t.app.eventsDocumentTitle, { year });
     const description = format(t.app.eventsMetaDescription, { year });
     const keywords = format(t.app.eventsMetaKeywords, { year });
+
+    useEffect(() => {
+        document.documentElement.lang = language;
+    }, [language]);
+
+    useEffect(() => {
+        updatePageMetadata({
+            title: documentTitle,
+            description,
+            keywords,
+        });
+    }, [documentTitle, description, keywords]);
 
     useEffect(() => {
         localStorage.setItem(STORAGE_KEY, dataText);
@@ -83,61 +92,36 @@ export const AnyEvents: React.FC = () => {
         });
     }, []);
 
+    const handleNavigateMonthDelta = useCallback(
+        (delta: number) => {
+            navigateMonth(currentDate.getMonth() + delta);
+        },
+        [navigateMonth, currentDate],
+    );
+
+    const handleViewModeChange = useCallback(
+        (nextMode: CustomEventsViewMode, monthIndex?: number) => {
+            handleModeChange(nextMode, monthIndex ?? currentDate.getMonth());
+        },
+        [handleModeChange, currentDate],
+    );
+
     return (
-        <AppLayout
-            title={t.app.eventsTitle}
-            subtitle={t.app.eventsSubtitle}
-            documentTitle={documentTitle}
-            description={description}
-            keywords={keywords}
-            activeRoute="EditEvents"
-        >
-            <Controls
-                selectedDate={currentDate}
-                onDateChange={handleDateChange}
-                onNavigateMonth={navigateMonth}
-                mode={mode}
-            />
-
-            <ActionButtons
-                selectedYearDays={selectedYearDays}
-                viewMode={mode}
-                toggleMode={() => handleModeChange(mode === "month" ? "year" : "month", currentDate.getMonth())}
-                onSetMode={(newMode) => handleModeChange(newMode, currentDate.getMonth())}
-                isCustomEditor={true}
-                setDataText={setDataText}
-                setHolidaysData={setHolidaysData}
-            />
-
-            <div id="calendar-grid-print-container">
-                <CalendarGrid
-                    selectedYearDays={selectedYearDays}
-                    selectedMonthDays={selectedMonthDays}
-                    currentDate={currentDate}
-                    mode={mode}
-                    countryData={{}}
-                    onModeChange={handleModeChange}
-                    shouldScrollToMonth={shouldScrollToMonth}
-                    onScrolledToMonth={clearShouldScrollToMonth}
-                    onNewEvent={onNewEvent}
-                    onEditEvent={onEditEvent}
-                    onDeleteEvent={onDeleteEvent}
-                />
-
-                <EventsList
-                    selectedYearDays={selectedYearDays}
-                    currentDate={currentDate}
-                    mode={mode}
-                    countryData={{}}
-                />
-            </div>
-
-            <EventListInput
-                dataText={dataText}
-                setDataText={setDataText}
-                setHolidaysData={setHolidaysData}
-                referenceYear={currentDate.getFullYear()}
-            />
-        </AppLayout>
+        <CustomEventsWorkspace
+            currentDate={currentDate}
+            mode={mode}
+            isMobile={isMobile}
+            holidaysData={holidaysData}
+            dataText={dataText}
+            setDataText={setDataText}
+            setHolidaysData={setHolidaysData}
+            settings={settings}
+            onDateChange={handleDateChange}
+            onNavigateMonth={handleNavigateMonthDelta}
+            onModeChange={handleViewModeChange}
+            onNewEvent={onNewEvent}
+            onEditEvent={onEditEvent}
+            onDeleteEvent={onDeleteEvent}
+        />
     );
 };

@@ -12,7 +12,6 @@ import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
 import styles from "./DesktopBreaksView.module.css";
 import {
     buildBreakICSEvents,
-    formatCountryCodeLabel,
     formatDateRangeLabel,
     formatShortMonthDay,
     formatWeekdayShort,
@@ -46,7 +45,7 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
     lengthFilter: controlledLengthFilter,
     onLengthFilterChange,
 }) => {
-    const { t, format, language, intlLocale } = useTranslation();
+    const { t, format, language, intlLocale, getCountryName } = useTranslation();
     const [internalLengthFilter, setInternalLengthFilter] = useState<BreaksLengthFilter>("all");
     const [internalCountryFilter, setInternalCountryFilter] = useState<CountryCode | "ALL">("ALL");
 
@@ -84,7 +83,7 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
         if (effectiveCountryFilter !== "ALL") {
             return format(
                 count === 1 ? t.breakaway.longWeekendForCountry : t.breakaway.longWeekendsForCountry,
-                { count, country: formatCountryCodeLabel(effectiveCountryFilter), year },
+                { count, country: getCountryName(effectiveCountryFilter), year },
             );
         }
         if (selectedCountries.length === 1) {
@@ -178,7 +177,7 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
                             onClick={() => setCountryFilter(cc)}
                         >
                             <CountryFlag countryCode={cc} size={12} decorative />
-                            <span>{formatCountryCodeLabel(cc)}</span>
+                            <span>{getCountryName(cc)}</span>
                         </button>
                     ))}
                 </div>
@@ -237,8 +236,8 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
 
                         const footerCodes =
                             singleSubregion && singleSubregion !== "ALL"
-                                ? `${formatCountryCodeLabel(brk.countryCodes[0])} · ${getSubregionName(singleSubregion)}`
-                                : brk.countryCodes.map(formatCountryCodeLabel).join(" · ");
+                                ? `${getCountryName(brk.countryCodes[0])} · ${getSubregionName(singleSubregion)}`
+                                : brk.countryCodes.map((cc) => getCountryName(cc)).join(" · ");
 
                         return (
                             <article

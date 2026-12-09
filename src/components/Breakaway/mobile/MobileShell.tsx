@@ -14,6 +14,7 @@ import {
     type BreakOpportunity,
 } from "../../../utils/breakPlanner.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { SeoInfoPage } from "../SeoInfoPage.tsx";
 import { FlagStack } from "../CountryFlag.tsx";
 import { HolidayDetailSheet } from "./HolidayDetailSheet.tsx";
 import { LayersFilterSheet } from "./LayersFilterSheet.tsx";
@@ -29,7 +30,7 @@ import {
 } from "./mobileUtils.ts";
 import { MobileYearView } from "./MobileYearView.tsx";
 
-export type MobileTab = "calendar" | "breaks" | "countries" | "settings";
+export type MobileTab = "calendar" | "breaks" | "countries" | "settings" | "about";
 
 export interface MobileShellProps {
     currentDate: UTCDate;
@@ -42,6 +43,7 @@ export interface MobileShellProps {
     onModeChange: (mode: CalendarMode, month?: number) => void;
     onToggleCountry: (countryCode: CountryCode) => void;
     onOpenCustomEvents?: () => void;
+    onOpenAbout?: () => void;
 }
 
 interface DetailState {
@@ -70,6 +72,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     onModeChange,
     onToggleCountry,
     onOpenCustomEvents,
+    onOpenAbout,
 }) => {
     const internalSettings = useBreakawaySettings(selectedCountries);
     const settings = externalSettings ?? internalSettings;
@@ -88,6 +91,11 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     const searchTitleId = useId();
     const searchInputRef = useRef<HTMLInputElement | null>(null);
     const prevModeRef = useRef<CalendarMode>(mode);
+    const [calendarTransition, setCalendarTransition] = useState<"zoomIn" | "zoomOut" | null>(null);
+
+    const effectiveCalendarMode: "year" | "month" =
+        mode === "month" ? "month" : mode === "year" ? "year" : lastCalendarMode;
+    const prevCalendarModeRef = useRef<"year" | "month">(effectiveCalendarMode);
 
     useEffect(() => {
         if (mode === "year" || mode === "month") {
@@ -102,6 +110,29 @@ export const MobileShell: React.FC<MobileShellProps> = ({
             }
         }
     }, [mode]);
+
+    useEffect(() => {
+        if (activeTab !== "calendar") {
+            setCalendarTransition(null);
+            prevCalendarModeRef.current = effectiveCalendarMode;
+            return;
+        }
+        const prev = prevCalendarModeRef.current;
+        if (prev !== effectiveCalendarMode) {
+            prevCalendarModeRef.current = effectiveCalendarMode;
+            if (prev === "year" && effectiveCalendarMode === "month") {
+                setCalendarTransition("zoomIn");
+            } else if (prev === "month" && effectiveCalendarMode === "year") {
+                setCalendarTransition("zoomOut");
+            }
+        }
+    }, [activeTab, effectiveCalendarMode]);
+
+    useEffect(() => {
+        if (!calendarTransition) return;
+        const timer = setTimeout(() => setCalendarTransition(null), 300);
+        return () => clearTimeout(timer);
+    }, [calendarTransition]);
 
     useEffect(() => {
         if (!searchOpen) return;
@@ -236,6 +267,10 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     }, [searchOpen, searchQuery, holidaysData, selectedCountries, settings.countrySubregions, year, language, getCountryName, intlLocale, t.breakaway]);
 
     const handleTabSelect = (tab: MobileTab) => {
+        if (tab === "about" && onOpenAbout) {
+            onOpenAbout();
+            return;
+        }
         setActiveTab(tab);
         if (tab === "calendar") {
             if (mode !== "year" && mode !== "month") {
@@ -278,48 +313,77 @@ export const MobileShell: React.FC<MobileShellProps> = ({
         handleSelectDate(item.date, null);
     };
 
-    const effectiveCalendarMode: "year" | "month" =
-        mode === "month" ? "month" : mode === "year" ? "year" : lastCalendarMode;
+    const handleBackFromAbout = () => {
+        if (sessionStorage.getItem("enableLongHolidays") === "1") {
+            sessionStorage.removeItem("enableLongHolidays");
+            settings.setLayer("longWeekends", true);
+        }
+        setActiveTab("calendar");
+        if (mode !== "year" && mode !== "month") {
+            onModeChange(lastCalendarMode, currentDate.getMonth());
+        }
+        if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    };
+
+    const monthIndex = currentDate.getMonth();
+    const gridCol = monthIndex % 3;
+    const gridRow = Math.floor(monthIndex / 3);
+    const originX = ((gridCol + 0.5) / 3) * 100;
+    const originY = ((gridRow + 0.5) / 4) * 100;
+    const transitionOrigin = calendarTransition ? `${originX}% ${originY}%` : undefined;
 
     return (
         <div className={styles.shell} data-theme={settings.resolvedTheme}>
             <div className={styles.screenBody}>
-                {activeTab === "calendar" && effectiveCalendarMode === "year" && (
-                    <MobileYearView
-                        currentDate={currentDate}
-                        holidaysData={holidaysData}
-                        selectedCountries={selectedCountries}
-                        primaryCountry={settings.primaryCountry}
-                        countrySubregions={settings.countrySubregions}
-                        weekStart={settings.weekStart}
-                        layers={settings.layers}
-                        onYearChange={handleYearChange}
-                        onSelectMonth={(month) => onModeChange("month", month)}
-                        onSwitchToMonth={() => onModeChange("month", currentDate.getMonth())}
-                        onToday={handleToday}
-                        onOpenSearch={() => setSearchOpen(true)}
-                        onOpenLayers={() => setLayersOpen(true)}
-                        onOpenCountries={() => setActiveTab("countries")}
-                    />
-                )}
-
-                {activeTab === "calendar" && effectiveCalendarMode === "month" && (
-                    <MobileMonthView
-                        currentDate={currentDate}
-                        holidaysData={holidaysData}
-                        selectedCountries={selectedCountries}
-                        primaryCountry={settings.primaryCountry}
-                        countrySubregions={settings.countrySubregions}
-                        weekStart={settings.weekStart}
-                        layers={settings.layers}
-                        onBackToYear={() => onModeChange("year", currentDate.getMonth())}
-                        onNavigateMonth={onNavigateMonth}
-                        onToday={handleToday}
-                        onOpenSearch={() => setSearchOpen(true)}
-                        onOpenLayers={() => setLayersOpen(true)}
-                        onOpenCountries={() => setActiveTab("countries")}
-                        onSelectDate={handleSelectDate}
-                    />
+                {activeTab === "calendar" && (
+                    <div
+                        className={styles.calendarTransitionWrap}
+                        data-calendar-transition={calendarTransition ?? undefined}
+                    >
+                        {effectiveCalendarMode === "year" ? (
+                            <MobileYearView
+                                currentDate={currentDate}
+                                holidaysData={holidaysData}
+                                selectedCountries={selectedCountries}
+                                primaryCountry={settings.primaryCountry}
+                                countrySubregions={settings.countrySubregions}
+                                weekStart={settings.weekStart}
+                                layers={settings.layers}
+                                calendarTransition={calendarTransition}
+                                transitionOrigin={transitionOrigin}
+                                onTransitionEnd={() => setCalendarTransition(null)}
+                                onYearChange={handleYearChange}
+                                onSelectMonth={(month) => onModeChange("month", month)}
+                                onSwitchToMonth={() => onModeChange("month", currentDate.getMonth())}
+                                onToday={handleToday}
+                                onOpenSearch={() => setSearchOpen(true)}
+                                onOpenLayers={() => setLayersOpen(true)}
+                                onOpenCountries={() => setActiveTab("countries")}
+                            />
+                        ) : (
+                            <MobileMonthView
+                                currentDate={currentDate}
+                                holidaysData={holidaysData}
+                                selectedCountries={selectedCountries}
+                                primaryCountry={settings.primaryCountry}
+                                countrySubregions={settings.countrySubregions}
+                                weekStart={settings.weekStart}
+                                layers={settings.layers}
+                                calendarTransition={calendarTransition}
+                                transitionOrigin={transitionOrigin}
+                                onTransitionEnd={() => setCalendarTransition(null)}
+                                onBackToYear={() => onModeChange("year", currentDate.getMonth())}
+                                onNavigateMonth={onNavigateMonth}
+                                onToday={handleToday}
+                                onOpenSearch={() => setSearchOpen(true)}
+                                onOpenLayers={() => setLayersOpen(true)}
+                                onOpenCountries={() => setActiveTab("countries")}
+                                onSelectDate={handleSelectDate}
+                            />
+                        )}
+                    </div>
                 )}
 
                 {activeTab === "breaks" && (
@@ -359,6 +423,10 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                         onSetDefaultView={settings.setDefaultView}
                         onOpenCustomEvents={onOpenCustomEvents}
                     />
+                )}
+
+                {activeTab === "about" && (
+                    <SeoInfoPage onBack={handleBackFromAbout} />
                 )}
             </div>
 
@@ -412,6 +480,19 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                     </svg>
                     <span>{t.breakaway.settings}</span>
+                </button>
+
+                <button
+                    type="button"
+                    className={`${styles.tabItem} ${activeTab === "about" ? styles.active : ""}`}
+                    aria-current={activeTab === "about" ? "page" : undefined}
+                    onClick={() => handleTabSelect("about")}
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={activeTab === "about" ? "2" : "1.8"} aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="M12 16v-4M12 8h.01" strokeLinecap="round" />
+                    </svg>
+                    <span>{t.breakaway.info}</span>
                 </button>
             </nav>
 

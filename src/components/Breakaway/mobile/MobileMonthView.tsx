@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import { getSubregionName } from "../../../data/subregionNames.ts";
 import type { CalendarLayers, WeekStart } from "../../../hooks/useBreakawaySettings.ts";
+import { useHorizontalSwipe } from "../../../hooks/useHorizontalSwipe.ts";
 import { getLocalizedHolidayName } from "../../../i18n/holidayNames.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
 import type { CalendarEvent, HolidayWithCountry, OtherEvent } from "../../../types/index.ts";
@@ -15,12 +16,14 @@ import {
 import { formatDateString, isWeekend } from "../../../utils/dateUtils.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
+import { TopBarLanguageSelector } from "../TopBarLanguageSelector.tsx";
 import styles from "./MobileMonthView.module.css";
 import {
     formatCompactDateRange,
     formatDateRangeTitle,
     formatMonthYear,
     formatShortDate,
+    getMonthYearOptions,
     getOrderedWeekdays,
     getSelectedCountryAccent,
     isCustomEvent,
@@ -36,6 +39,9 @@ export interface MobileMonthViewProps {
     countrySubregions: Readonly<Record<string, string>>;
     weekStart: WeekStart;
     layers: CalendarLayers;
+    calendarTransition?: "zoomIn" | "zoomOut" | null;
+    transitionOrigin?: string;
+    onTransitionEnd?: () => void;
     onBackToYear: () => void;
     onNavigateMonth: (delta: number) => void;
     onToday: () => void;
@@ -66,40 +72,51 @@ interface AgendaItem {
     breakOpp?: BreakOpportunity;
 }
 
-export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
-    currentDate,
+function offsetYearMonth(year: number, month: number, delta: number): { year: number; month: number } {
+    const d = new Date(Date.UTC(year, month + delta, 1, 12));
+    return { year: d.getUTCFullYear(), month: d.getUTCMonth() };
+}
+
+interface MobileMonthPaneProps {
+    year: number;
+    month: number;
+    holidaysData: readonly CalendarEvent[];
+    filteredEvents: readonly CalendarEvent[];
+    selectedCountries: readonly CountryCode[];
+    primaryCountry: CountryCode;
+    countrySubregions: Readonly<Record<string, string>>;
+    weekStart: WeekStart;
+    layers: CalendarLayers;
+    orderedWeekdays: readonly string[];
+    publicCountriesByDate: ReadonlyMap<DateString, CountryCode[]>;
+    customEventsByDate: ReadonlyMap<DateString, OtherEvent[]>;
+    onSelectDate: (date: DateString, breakOpp?: BreakOpportunity | null) => void;
+    paneClassName?: string;
+}
+
+const MobileMonthPane: React.FC<MobileMonthPaneProps> = ({
+    year,
+    month,
     holidaysData,
+    filteredEvents,
     selectedCountries,
     primaryCountry,
     countrySubregions,
     weekStart,
     layers,
-    onBackToYear,
-    onNavigateMonth,
-    onToday,
-    onOpenSearch,
-    onOpenLayers,
-    onOpenCountries,
+    orderedWeekdays,
+    publicCountriesByDate,
+    customEventsByDate,
     onSelectDate,
+    paneClassName,
 }) => {
     const { t, format, language, intlLocale, getCountryName } = useTranslation();
-    const year = currentDate.getFullYear();
-    const month = currentDate.getMonth();
     const monthPrefix = `${year}-${String(month + 1).padStart(2, "0")}`;
-
-    const orderedWeekdays = useMemo(
-        () => getOrderedWeekdays(t.dates.weekdaysShort, weekStart),
-        [t.dates.weekdaysShort, weekStart],
-    );
+    const monthYearLabel = formatMonthYear(year, month, intlLocale);
 
     const weeks = useMemo(
         () => buildMonthGridDates(year, month, weekStart),
         [year, month, weekStart],
-    );
-
-    const filteredEvents = useMemo(
-        () => filterHolidaysBySubregion(holidaysData, selectedCountries, countrySubregions),
-        [holidaysData, selectedCountries, countrySubregions],
     );
 
     const breakPlan = useMemo(
@@ -124,26 +141,6 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
         }
         return map;
     }, [breakPlan.breaks]);
-
-    const { publicCountriesByDate, customEventsByDate } = useMemo(() => {
-        const pubMap = new Map<DateString, CountryCode[]>();
-        const custMap = new Map<DateString, OtherEvent[]>();
-
-        for (const ev of filteredEvents) {
-            if (isPublicHolidayEvent(ev)) {
-                const list = pubMap.get(ev.date) ?? [];
-                if (!list.includes(ev.countryCode)) {
-                    list.push(ev.countryCode);
-                    pubMap.set(ev.date, list);
-                }
-            } else if (isCustomEvent(ev)) {
-                const list = custMap.get(ev.date) ?? [];
-                list.push(ev);
-                custMap.set(ev.date, list);
-            }
-        }
-        return { publicCountriesByDate: pubMap, customEventsByDate: custMap };
-    }, [filteredEvents]);
 
     // Determine which week index displays the `.lwTag` for each visible break
     const tagWeekForBreak = useMemo(() => {
@@ -316,26 +313,403 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
         t.breakaway.customEventFallback,
     ]);
 
+    return (
+        <div className={`${styles.monthBody} ${paneClassName ?? ""}`.trim()}>
+            <div className={styles.calendarCol}>
+                <div className={styles.calDowRow} aria-hidden="true">
+                    {orderedWeekdays.map((w, idx) => (
+                        <span key={idx}>{w.toUpperCase()}</span>
+                    ))}
+                </div>
+
+                <div className={styles.calMonthGrid} role="grid" aria-label={format(t.breakaway.monthCalendarAria, { month: monthYearLabel })}>
+                    {weeks.map((week, weekIdx) => {
+                        const capsules: WeekCapsuleSpan[] = [];
+                        if (layers.longWeekends) {
+                            let col = 0;
+                            while (col < 7) {
+                                const dateStr = formatDateString(week[col]);
+                                const meta = breakPlan.longWeekendDateMap.get(dateStr);
+                                if (meta) {
+                                    const startCol = col;
+                                    const breakId = meta.breakId;
+                                    const totalDays = meta.totalDays;
+                                    const firstMeta = meta;
+                                    let lastMeta = meta;
+                                    while (col + 1 < 7) {
+                                        const nextMeta = breakPlan.longWeekendDateMap.get(formatDateString(week[col + 1]));
+                                        if (nextMeta && nextMeta.breakId === breakId) {
+                                            col++;
+                                            lastMeta = nextMeta;
+                                        } else {
+                                            break;
+                                        }
+                                    }
+                                    const endCol = col;
+                                    capsules.push({
+                                        breakId,
+                                        startCol,
+                                        endCol,
+                                        openLeft: startCol === 0 && !firstMeta.isStart,
+                                        openRight: endCol === 6 && !lastMeta.isEnd,
+                                        totalDays,
+                                        showTag: tagWeekForBreak.get(breakId) === weekIdx,
+                                    });
+                                }
+                                col++;
+                            }
+                        }
+
+                        const schoolBars = layers.schoolHolidays
+                            ? computeSchoolHolidayBarsForWeek(week, holidaysData, selectedCountries, countrySubregions)
+                                .filter((bar) => bar.trackIndex < 2)
+                            : [];
+
+                        return (
+                            <div key={`week-${weekIdx}`} className={styles.weekRow} role="row">
+                                {capsules.map((cap, cIdx) => {
+                                    const spanWidth = cap.endCol - cap.startCol + 1;
+                                    const tagText = spanWidth === 1
+                                        ? format(t.breakaway.daysShort, { count: cap.totalDays })
+                                        : format(t.breakaway.daysCount, { count: cap.totalDays });
+                                    const tagOnLeft = spanWidth === 1 && cap.startCol === 0;
+                                    return (
+                                        <div
+                                            key={`${cap.breakId}-${cIdx}`}
+                                            className={[
+                                                styles.lwCapsule,
+                                                cap.openLeft ? styles.openLeft : "",
+                                                cap.openRight ? styles.openRight : "",
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" ")}
+                                            style={{
+                                                left: `calc(${cap.startCol} * 100% / 7 + 1px)`,
+                                                right: `calc(${6 - cap.endCol} * 100% / 7 + 1px)`,
+                                            }}
+                                            aria-hidden="true"
+                                        >
+                                            {cap.showTag && (
+                                                <span
+                                                    className={`${styles.lwTag} ${tagOnLeft ? styles.lwTagLeft : ""}`}
+                                                >
+                                                    {tagText}
+                                                </span>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+
+                                {week.map((dt) => {
+                                    const dateStr = formatDateString(dt);
+                                    const isOut = dt.getMonth() !== month;
+                                    const isWknd = isWeekend(dt.getDay());
+                                    const isTodayCell = dt.isToday();
+                                    const lwMeta = layers.longWeekends
+                                        ? breakPlan.longWeekendDateMap.get(dateStr)
+                                        : undefined;
+                                    const isBridge = Boolean(layers.bridgeDays && lwMeta?.isBridge);
+                                    const dayPublicCountries = layers.publicHolidays
+                                        ? publicCountriesByDate.get(dateStr) ?? []
+                                        : [];
+                                    const dayCustoms = layers.publicHolidays
+                                        ? customEventsByDate.get(dateStr) ?? []
+                                        : [];
+
+                                    const breakOpp = lwMeta ? breakById.get(lwMeta.breakId) ?? null : null;
+
+                                    const cellClass = [
+                                        styles.dayCell,
+                                        isOut ? styles.out : "",
+                                        isWknd ? styles.wknd : "",
+                                        lwMeta ? styles.inLw : "",
+                                        isTodayCell ? styles.isToday : "",
+                                        isBridge ? styles.isBridge : "",
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ");
+
+                                    const ariaParts = [formatShortDate(dateStr, intlLocale)];
+                                    if (isTodayCell) ariaParts.push(t.controls.today);
+                                    if (isBridge) ariaParts.push(t.breakaway.bridgeDayLabel);
+                                    if (dayPublicCountries.length > 0) {
+                                        ariaParts.push(dayPublicCountries.map((cc) => getCountryName(cc)).join(", "));
+                                    }
+
+                                    return (
+                                        <button
+                                            key={dateStr}
+                                            type="button"
+                                            role="gridcell"
+                                            className={cellClass}
+                                            aria-label={ariaParts.join(": ")}
+                                            onClick={() => onSelectDate(dateStr, breakOpp)}
+                                        >
+                                            <span className={styles.dayNum}>{dt.getDate()}</span>
+                                            {isBridge && <span className={styles.bridgeBadge}>+1</span>}
+                                            {dayPublicCountries.length > 0 && (
+                                                <span className={styles.cellFlags}>
+                                                    <FlagStack
+                                                        countries={dayPublicCountries}
+                                                        max={2}
+                                                        size={11}
+                                                        density="compact"
+                                                    />
+                                                </span>
+                                            )}
+                                            {dayPublicCountries.length === 0 && dayCustoms.length > 0 && (
+                                                <span className={styles.cellFlags}>
+                                                    <span className={styles.customDot} aria-hidden="true">
+                                                        {dayCustoms[0].icon || "•"}
+                                                    </span>
+                                                </span>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+
+                                {schoolBars.map((bar, bIdx) => {
+                                    const accent = getSelectedCountryAccent(bar.countryCode, selectedCountries);
+                                    const countryIndex = selectedCountries.indexOf(bar.countryCode);
+                                    const patternIdx = ((countryIndex >= 0 ? countryIndex : 0) % 4) as 0 | 1 | 2 | 3;
+                                    const patternClass = [
+                                        styles.pattern0,
+                                        styles.pattern1,
+                                        styles.pattern2,
+                                        styles.pattern3,
+                                    ][patternIdx];
+                                    return (
+                                        <div
+                                            key={`${bar.countryCode}-${bar.trackIndex}-${bIdx}`}
+                                            className={`${bar.trackIndex === 0 ? styles.schBar : styles.schBar2} ${patternClass}`}
+                                            style={
+                                                {
+                                                    left: bar.continuesPrev
+                                                        ? "0px"
+                                                        : `calc(${bar.startCol - 1} * 100% / 7 + 3px)`,
+                                                    right: bar.continuesNext
+                                                        ? "0px"
+                                                        : `calc(${7 - bar.endCol} * 100% / 7 + 3px)`,
+                                                    "--bar-color": accent.main,
+                                                    borderStartStartRadius: bar.continuesPrev ? "1px" : undefined,
+                                                    borderEndStartRadius: bar.continuesPrev ? "1px" : undefined,
+                                                    borderStartEndRadius: bar.continuesNext ? "1px" : undefined,
+                                                    borderEndEndRadius: bar.continuesNext ? "1px" : undefined,
+                                                } as React.CSSProperties
+                                            }
+                                            aria-hidden="true"
+                                        >
+                                            {bar.trackIndex === 0 && (
+                                                <span
+                                                    className={styles.schCode}
+                                                    style={{
+                                                        background: accent.schoolBg,
+                                                        color: accent.schoolInk,
+                                                    }}
+                                                >
+                                                    {bar.countryCode}
+                                                </span>
+                                            )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+            <div className={styles.agendaWrap}>
+                <div className={styles.agendaTitle}>
+                    <span>{format(t.breakaway.agendaTitle, { month: monthYearLabel })}</span>
+                    <span>
+                        {format(
+                            agendaItems.length === 1 ? t.breakaway.eventCount : t.breakaway.eventsCount,
+                            { count: agendaItems.length },
+                        )}
+                    </span>
+                </div>
+
+                {agendaItems.length === 0 ? (
+                    <div className={styles.emptyAgenda}>
+                        {format(t.breakaway.noAgendaEvents, { month: monthYearLabel })}
+                    </div>
+                ) : (
+                    agendaItems.map((item) => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            className={styles.agendaItem}
+                            onClick={() => {
+                                const targetDate = item.breakOpp
+                                    ? item.breakOpp.days.find((d) => d.kind === "holiday")?.date ?? item.sortDate
+                                    : item.sortDate;
+                                onSelectDate(targetDate, item.breakOpp ?? null);
+                            }}
+                        >
+                            <span className={styles.agLeft}>
+                                <span className={styles.agDate}>{item.dateLabel}</span>
+                                <span className={styles.agTextWrap}>
+                                    <span className={styles.agName} style={{ display: "block" }}>
+                                        {item.title}
+                                    </span>
+                                    <span className={styles.agSub}>
+                                        {item.countries.length > 0 && (
+                                            <FlagStack
+                                                countries={item.countries}
+                                                max={3}
+                                                size={12}
+                                                density="compact"
+                                            />
+                                        )}
+                                        <span>{item.subtitle}</span>
+                                    </span>
+                                </span>
+                            </span>
+                            <span className={`${styles.typeTag} ${styles[item.kind]}`}>
+                                {item.kind === "lw"
+                                    ? t.breakaway.longWkndShort
+                                    : item.kind === "pub"
+                                        ? t.breakaway.publicKind
+                                        : t.breakaway.schoolKind}
+                            </span>
+                        </button>
+                    ))
+                )}
+            </div>
+        </div>
+    );
+};
+
+export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
+    currentDate,
+    holidaysData,
+    selectedCountries,
+    primaryCountry,
+    countrySubregions,
+    weekStart,
+    layers,
+    calendarTransition,
+    transitionOrigin,
+    onTransitionEnd,
+    onBackToYear,
+    onNavigateMonth,
+    onToday,
+    onOpenSearch,
+    onOpenLayers,
+    onOpenCountries,
+    onSelectDate,
+}) => {
+    const { t, intlLocale, getCountryName } = useTranslation();
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    const orderedWeekdays = useMemo(
+        () => getOrderedWeekdays(t.dates.weekdaysShort, weekStart),
+        [t.dates.weekdaysShort, weekStart],
+    );
+
+    const filteredEvents = useMemo(
+        () => filterHolidaysBySubregion(holidaysData, selectedCountries, countrySubregions),
+        [holidaysData, selectedCountries, countrySubregions],
+    );
+
+    const { publicCountriesByDate, customEventsByDate } = useMemo(() => {
+        const pubMap = new Map<DateString, CountryCode[]>();
+        const custMap = new Map<DateString, OtherEvent[]>();
+
+        for (const ev of filteredEvents) {
+            if (isPublicHolidayEvent(ev)) {
+                const list = pubMap.get(ev.date) ?? [];
+                if (!list.includes(ev.countryCode)) {
+                    list.push(ev.countryCode);
+                    pubMap.set(ev.date, list);
+                }
+            } else if (isCustomEvent(ev)) {
+                const list = custMap.get(ev.date) ?? [];
+                list.push(ev);
+                custMap.set(ev.date, list);
+            }
+        }
+        return { publicCountriesByDate: pubMap, customEventsByDate: custMap };
+    }, [filteredEvents]);
+
     const monthYearLabel = formatMonthYear(year, month, intlLocale);
+    const monthOptions = useMemo(() => getMonthYearOptions(year, month), [year, month]);
+    const currentMonthValue = `${year}-${String(month + 1).padStart(2, "0")}`;
+
+    const swipe = useHorizontalSwipe({
+        onSwipeLeft: () => onNavigateMonth(1),
+        onSwipeRight: () => onNavigateMonth(-1),
+        animateTransition: true,
+    });
+
+    const showAdjacentPanes = swipe.isDragging || swipe.isTransitioning;
+    const prevYM = useMemo(() => offsetYearMonth(year, month, -1), [year, month]);
+    const nextYM = useMemo(() => offsetYearMonth(year, month, 1), [year, month]);
+
+    const trackTransform = swipe.isDragging
+        ? `translateX(${swipe.dragOffset}px)`
+        : swipe.settlingDirection === "left"
+            ? "translateX(-100%)"
+            : swipe.settlingDirection === "right"
+                ? "translateX(100%)"
+                : "translateX(0)";
+
+    const trackTransition = swipe.isDragging
+        ? "none"
+        : swipe.settlingDirection !== null
+            ? "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)"
+            : swipe.isTransitioning
+                ? "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)"
+                : "none";
 
     return (
-        <div className={styles.root}>
+        <div
+            className={styles.root}
+            data-calendar-transition={calendarTransition ?? undefined}
+            {...swipe.handlers}
+        >
             <div className={styles.monthHeader}>
                 <div className={styles.monthSwitcher}>
                     <button
                         type="button"
                         className={styles.navArrow}
                         aria-label={t.controls.previousMonthAria}
-                        onClick={() => onNavigateMonth(-1)}
+                        onClick={() => swipe.triggerSlide("right")}
                     >
                         ‹
                     </button>
-                    <span className={styles.monthLabel}>{monthYearLabel}</span>
+                    <div className={styles.monthPicker}>
+                        <span className={styles.monthLabel}>
+                            {monthYearLabel} <span className={styles.caret} aria-hidden="true">▾</span>
+                        </span>
+                        <select
+                            className={styles.monthSelect}
+                            value={currentMonthValue}
+                            aria-label={t.controls.selectMonth}
+                            onChange={(e) => {
+                                const [yStr, mStr] = e.target.value.split("-");
+                                const targetYear = Number(yStr);
+                                const targetMonth = Number(mStr) - 1;
+                                const delta = (targetYear - year) * 12 + (targetMonth - month);
+                                if (delta !== 0) {
+                                    onNavigateMonth(delta);
+                                }
+                            }}
+                        >
+                            {monthOptions.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                    {formatMonthYear(opt.year, opt.month, intlLocale)}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
                     <button
                         type="button"
                         className={styles.navArrow}
                         aria-label={t.controls.nextMonthAria}
-                        onClick={() => onNavigateMonth(1)}
+                        onClick={() => swipe.triggerSlide("left")}
                     >
                         ›
                     </button>
@@ -350,6 +724,7 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
                     >
                         {t.controls.today}
                     </button>
+                    <TopBarLanguageSelector variant="mobile" />
                     <button
                         type="button"
                         className={styles.iconBtn}
@@ -411,275 +786,90 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
                                 onClick={onOpenCountries}
                             >
                                 <CountryFlag countryCode={cc} size={15} decorative />
-                                <span>{cc}</span>
+                                <span>{getCountryName(cc)}</span>
                             </button>
                         );
                     })}
                 </div>
             </div>
 
-            <div className={styles.monthBody}>
-                <div className={styles.calendarCol}>
-                    <div className={styles.calDowRow} aria-hidden="true">
-                        {orderedWeekdays.map((w, idx) => (
-                            <span key={idx}>{w.toUpperCase()}</span>
-                        ))}
-                    </div>
-
-                    <div className={styles.calMonthGrid} role="grid" aria-label={format(t.breakaway.monthCalendarAria, { month: monthYearLabel })}>
-                        {weeks.map((week, weekIdx) => {
-                            // Build contiguous long-weekend capsules for this week
-                            const capsules: WeekCapsuleSpan[] = [];
-                            if (layers.longWeekends) {
-                                let col = 0;
-                                while (col < 7) {
-                                    const dateStr = formatDateString(week[col]);
-                                    const meta = breakPlan.longWeekendDateMap.get(dateStr);
-                                    if (meta) {
-                                        const startCol = col;
-                                        const breakId = meta.breakId;
-                                        const totalDays = meta.totalDays;
-                                        const firstMeta = meta;
-                                        let lastMeta = meta;
-                                        while (col + 1 < 7) {
-                                            const nextMeta = breakPlan.longWeekendDateMap.get(formatDateString(week[col + 1]));
-                                            if (nextMeta && nextMeta.breakId === breakId) {
-                                                col++;
-                                                lastMeta = nextMeta;
-                                            } else {
-                                                break;
-                                            }
-                                        }
-                                        const endCol = col;
-                                        capsules.push({
-                                            breakId,
-                                            startCol,
-                                            endCol,
-                                            openLeft: startCol === 0 && !firstMeta.isStart,
-                                            openRight: endCol === 6 && !lastMeta.isEnd,
-                                            totalDays,
-                                            showTag: tagWeekForBreak.get(breakId) === weekIdx,
-                                        });
-                                    }
-                                    col++;
-                                }
-                            }
-
-                            const schoolBars = layers.schoolHolidays
-                                ? computeSchoolHolidayBarsForWeek(week, holidaysData, selectedCountries, countrySubregions)
-                                    .filter((bar) => bar.trackIndex < 2)
-                                : [];
-
-                            return (
-                                <div key={`week-${weekIdx}`} className={styles.weekRow} role="row">
-                                    {capsules.map((cap, cIdx) => {
-                                        const spanWidth = cap.endCol - cap.startCol + 1;
-                                        const tagText = spanWidth === 1
-                                            ? format(t.breakaway.daysShort, { count: cap.totalDays })
-                                            : format(t.breakaway.daysCount, { count: cap.totalDays });
-                                        const tagOnLeft = spanWidth === 1 && cap.startCol === 0;
-                                        return (
-                                            <div
-                                                key={`${cap.breakId}-${cIdx}`}
-                                                className={[
-                                                    styles.lwCapsule,
-                                                    cap.openLeft ? styles.openLeft : "",
-                                                    cap.openRight ? styles.openRight : "",
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(" ")}
-                                                style={{
-                                                    left: `calc(${cap.startCol} * 100% / 7 + 1px)`,
-                                                    right: `calc(${6 - cap.endCol} * 100% / 7 + 1px)`,
-                                                }}
-                                                aria-hidden="true"
-                                            >
-                                                {cap.showTag && (
-                                                    <span
-                                                        className={`${styles.lwTag} ${tagOnLeft ? styles.lwTagLeft : ""}`}
-                                                    >
-                                                        {tagText}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-
-                                    {week.map((dt) => {
-                                        const dateStr = formatDateString(dt);
-                                        const isOut = dt.getMonth() !== month;
-                                        const isWknd = isWeekend(dt.getDay());
-                                        const isTodayCell = dt.isToday();
-                                        const lwMeta = layers.longWeekends
-                                            ? breakPlan.longWeekendDateMap.get(dateStr)
-                                            : undefined;
-                                        const isBridge = Boolean(layers.bridgeDays && lwMeta?.isBridge);
-                                        const dayPublicCountries = layers.publicHolidays
-                                            ? publicCountriesByDate.get(dateStr) ?? []
-                                            : [];
-                                        const dayCustoms = layers.publicHolidays
-                                            ? customEventsByDate.get(dateStr) ?? []
-                                            : [];
-
-                                        const breakOpp = lwMeta ? breakById.get(lwMeta.breakId) ?? null : null;
-
-                                        const cellClass = [
-                                            styles.dayCell,
-                                            isOut ? styles.out : "",
-                                            isWknd ? styles.wknd : "",
-                                            lwMeta ? styles.inLw : "",
-                                            isTodayCell ? styles.isToday : "",
-                                            isBridge ? styles.isBridge : "",
-                                        ]
-                                            .filter(Boolean)
-                                            .join(" ");
-
-                                        const ariaParts = [formatShortDate(dateStr, intlLocale)];
-                                        if (isTodayCell) ariaParts.push(t.controls.today);
-                                        if (isBridge) ariaParts.push(t.breakaway.bridgeDayLabel);
-                                        if (dayPublicCountries.length > 0) {
-                                            ariaParts.push(dayPublicCountries.map((cc) => getCountryName(cc)).join(", "));
-                                        }
-
-                                        return (
-                                            <button
-                                                key={dateStr}
-                                                type="button"
-                                                role="gridcell"
-                                                className={cellClass}
-                                                aria-label={ariaParts.join(": ")}
-                                                onClick={() => onSelectDate(dateStr, breakOpp)}
-                                            >
-                                                <span className={styles.dayNum}>{dt.getDate()}</span>
-                                                {isBridge && <span className={styles.bridgeBadge}>+1</span>}
-                                                {dayPublicCountries.length > 0 && (
-                                                    <span className={styles.cellFlags}>
-                                                        <FlagStack
-                                                            countries={dayPublicCountries}
-                                                            max={2}
-                                                            size={11}
-                                                            density="compact"
-                                                        />
-                                                    </span>
-                                                )}
-                                                {dayPublicCountries.length === 0 && dayCustoms.length > 0 && (
-                                                    <span className={styles.cellFlags}>
-                                                        <span className={styles.customDot} aria-hidden="true">
-                                                            {dayCustoms[0].icon || "•"}
-                                                        </span>
-                                                    </span>
-                                                )}
-                                            </button>
-                                        );
-                                    })}
-
-                                    {schoolBars.map((bar, bIdx) => {
-                                        const accent = getSelectedCountryAccent(bar.countryCode, selectedCountries);
-                                        const countryIndex = selectedCountries.indexOf(bar.countryCode);
-                                        const patternIdx = ((countryIndex >= 0 ? countryIndex : 0) % 4) as 0 | 1 | 2 | 3;
-                                        const patternClass = [
-                                            styles.pattern0,
-                                            styles.pattern1,
-                                            styles.pattern2,
-                                            styles.pattern3,
-                                        ][patternIdx];
-                                        return (
-                                            <div
-                                                key={`${bar.countryCode}-${bar.trackIndex}-${bIdx}`}
-                                                className={`${bar.trackIndex === 0 ? styles.schBar : styles.schBar2} ${patternClass}`}
-                                                style={
-                                                    {
-                                                        left: bar.continuesPrev
-                                                            ? "0px"
-                                                            : `calc(${bar.startCol - 1} * 100% / 7 + 3px)`,
-                                                        right: bar.continuesNext
-                                                            ? "0px"
-                                                            : `calc(${7 - bar.endCol} * 100% / 7 + 3px)`,
-                                                        "--bar-color": accent.main,
-                                                        borderStartStartRadius: bar.continuesPrev ? "1px" : undefined,
-                                                        borderEndStartRadius: bar.continuesPrev ? "1px" : undefined,
-                                                        borderStartEndRadius: bar.continuesNext ? "1px" : undefined,
-                                                        borderEndEndRadius: bar.continuesNext ? "1px" : undefined,
-                                                    } as React.CSSProperties
-                                                }
-                                                aria-hidden="true"
-                                            >
-                                                {bar.trackIndex === 0 && (
-                                                    <span
-                                                        className={styles.schCode}
-                                                        style={{
-                                                            background: accent.schoolBg,
-                                                            color: accent.schoolInk,
-                                                        }}
-                                                    >
-                                                        {bar.countryCode}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-
-                <div className={styles.agendaWrap}>
-                    <div className={styles.agendaTitle}>
-                        <span>{format(t.breakaway.agendaTitle, { month: monthYearLabel })}</span>
-                        <span>
-                            {format(
-                                agendaItems.length === 1 ? t.breakaway.eventCount : t.breakaway.eventsCount,
-                                { count: agendaItems.length },
-                            )}
-                        </span>
-                    </div>
-
-                    {agendaItems.length === 0 ? (
-                        <div className={styles.emptyAgenda}>
-                            {format(t.breakaway.noAgendaEvents, { month: monthYearLabel })}
-                        </div>
-                    ) : (
-                        agendaItems.map((item) => (
-                            <button
-                                key={item.id}
-                                type="button"
-                                className={styles.agendaItem}
-                                onClick={() => {
-                                    const targetDate = item.breakOpp
-                                        ? item.breakOpp.days.find((d) => d.kind === "holiday")?.date ?? item.sortDate
-                                        : item.sortDate;
-                                    onSelectDate(targetDate, item.breakOpp ?? null);
-                                }}
-                            >
-                                <span className={styles.agLeft}>
-                                    <span className={styles.agDate}>{item.dateLabel}</span>
-                                    <span className={styles.agTextWrap}>
-                                        <span className={styles.agName} style={{ display: "block" }}>
-                                            {item.title}
-                                        </span>
-                                        <span className={styles.agSub}>
-                                            {item.countries.length > 0 && (
-                                                <FlagStack
-                                                    countries={item.countries}
-                                                    max={3}
-                                                    size={12}
-                                                    density="compact"
-                                                />
-                                            )}
-                                            <span>{item.subtitle}</span>
-                                        </span>
-                                    </span>
-                                </span>
-                                <span className={`${styles.typeTag} ${styles[item.kind]}`}>
-                                    {item.kind === "lw"
-                                        ? t.breakaway.longWkndShort
-                                        : item.kind === "pub"
-                                            ? t.breakaway.publicKind
-                                            : t.breakaway.schoolKind}
-                                </span>
-                            </button>
-                        ))
+            <div
+                className={[
+                    styles.swipeViewport,
+                    calendarTransition === "zoomIn" ? styles.calendarZoomIn : "",
+                    calendarTransition === "zoomOut" ? styles.calendarZoomOut : "",
+                ]
+                    .filter(Boolean)
+                    .join(" ")}
+                style={
+                    calendarTransition && transitionOrigin
+                        ? { transformOrigin: transitionOrigin }
+                        : undefined
+                }
+                onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget) {
+                        onTransitionEnd?.();
+                    }
+                }}
+                data-calendar-transition={calendarTransition ?? undefined}
+            >
+                <div
+                    className={styles.swipeTrack}
+                    style={{
+                        transform: trackTransform,
+                        transition: trackTransition,
+                    }}
+                >
+                    {showAdjacentPanes && (
+                        <MobileMonthPane
+                            year={prevYM.year}
+                            month={prevYM.month}
+                            holidaysData={holidaysData}
+                            filteredEvents={filteredEvents}
+                            selectedCountries={selectedCountries}
+                            primaryCountry={primaryCountry}
+                            countrySubregions={countrySubregions}
+                            weekStart={weekStart}
+                            layers={layers}
+                            orderedWeekdays={orderedWeekdays}
+                            publicCountriesByDate={publicCountriesByDate}
+                            customEventsByDate={customEventsByDate}
+                            onSelectDate={onSelectDate}
+                            paneClassName={`${styles.adjacentPane} ${styles.prevPane}`}
+                        />
+                    )}
+                    <MobileMonthPane
+                        year={year}
+                        month={month}
+                        holidaysData={holidaysData}
+                        filteredEvents={filteredEvents}
+                        selectedCountries={selectedCountries}
+                        primaryCountry={primaryCountry}
+                        countrySubregions={countrySubregions}
+                        weekStart={weekStart}
+                        layers={layers}
+                        orderedWeekdays={orderedWeekdays}
+                        publicCountriesByDate={publicCountriesByDate}
+                        customEventsByDate={customEventsByDate}
+                        onSelectDate={onSelectDate}
+                    />
+                    {showAdjacentPanes && (
+                        <MobileMonthPane
+                            year={nextYM.year}
+                            month={nextYM.month}
+                            holidaysData={holidaysData}
+                            filteredEvents={filteredEvents}
+                            selectedCountries={selectedCountries}
+                            primaryCountry={primaryCountry}
+                            countrySubregions={countrySubregions}
+                            weekStart={weekStart}
+                            layers={layers}
+                            orderedWeekdays={orderedWeekdays}
+                            publicCountriesByDate={publicCountriesByDate}
+                            customEventsByDate={customEventsByDate}
+                            onSelectDate={onSelectDate}
+                            paneClassName={`${styles.adjacentPane} ${styles.nextPane}`}
+                        />
                     )}
                 </div>
             </div>

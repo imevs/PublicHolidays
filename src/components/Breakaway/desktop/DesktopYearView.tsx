@@ -14,7 +14,6 @@ import { FlagStack } from "../CountryFlag.tsx";
 import styles from "./DesktopYearView.module.css";
 import {
     buildFilteredEventsIndex,
-    formatCountryCodeLabel,
     formatDateRangeLabel,
     formatShortMonthDay,
     formatWeekdayShort,
@@ -50,7 +49,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
     onSelectDate,
     onOpenMonth,
 }) => {
-    const { t, format, language, intlLocale, getMonthName } = useTranslation();
+    const { t, format, language, intlLocale, getCountryName, getMonthName } = useTranslation();
     const year = currentDate.getFullYear();
     const activeMonth = currentDate.getMonth();
     const containerRef = useRef<HTMLElement | null>(null);
@@ -316,11 +315,22 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                         .filter(Boolean)
                                         .join(" ");
 
+                                    const firstCustomRangeColor = summary.otherEvents.find(
+                                        (ev) => Boolean(ev.isRange && ev.color),
+                                    )?.color;
+
                                     return (
                                         <button
                                             key={dateStr}
                                             type="button"
                                             className={className}
+                                            style={
+                                                holidayCountries.length === 0 && firstCustomRangeColor
+                                                    ? {
+                                                        background: `color-mix(in srgb, ${firstCustomRangeColor} 18%, transparent)`,
+                                                    }
+                                                    : undefined
+                                            }
                                             aria-label={dateStr}
                                             aria-selected={isSelected}
                                             onClick={() => onSelectDate(dateStr)}
@@ -344,7 +354,21 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                                         density="year"
                                                     />
                                                 ) : summary.otherEvents.length > 0 ? (
-                                                    <span className={styles.ydCustomDot} aria-hidden="true" />
+                                                    summary.otherEvents[0].icon ? (
+                                                        <span className={styles.ydCustomIcon} aria-hidden="true">
+                                                            {summary.otherEvents[0].icon}
+                                                        </span>
+                                                    ) : (
+                                                        <span
+                                                            className={styles.ydCustomDot}
+                                                            style={
+                                                                summary.otherEvents[0].color
+                                                                    ? { background: summary.otherEvents[0].color }
+                                                                    : undefined
+                                                            }
+                                                            aria-hidden="true"
+                                                        />
+                                                    )
                                                 ) : null}
                                             </span>
 
@@ -390,7 +414,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                     <div className={styles.ytHead}>
                         <span className={styles.ytTitle}>
                             {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0
-                                ? `${tooltipSummary.publicHolidays[0].displayName} · ${tooltipSummary.publicHolidays[0].countryCodes.map(formatCountryCodeLabel).join(" ")}`
+                                ? `${tooltipSummary.publicHolidays[0].displayName} · ${tooltipSummary.publicHolidays[0].countryCodes.map((cc) => getCountryName(cc)).join(", ")}`
                                 : tooltipSummary.otherEvents.length > 0
                                     ? tooltipSummary.otherEvents[0].name
                                     : settings.layers.longWeekends && tooltipSummary.activeBreak
@@ -433,7 +457,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                 new Set(
                                     tooltipSummary.schoolHolidays.map(
                                         (s) =>
-                                            `${formatCountryCodeLabel(s.countryCode)} (${getLocalizedHolidayName(
+                                            `${getCountryName(s.countryCode)} (${getLocalizedHolidayName(
                                                 s.name,
                                                 s.countryCode,
                                                 language,

@@ -305,7 +305,7 @@ describe("EventsListActionButtons and AnyEvents", () => {
         }
     });
 
-    it("supports direct edit and delete of custom events from the Day Popup and unified navigation in AnyEvents", () => {
+    it("supports direct add, edit, and delete of custom events from the Breakaway Custom Events workspace in AnyEvents", async () => {
         const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
         HTMLElement.prototype.scrollIntoView = jest.fn();
         const OriginalResizeObserver = globalThis.ResizeObserver;
@@ -322,15 +322,16 @@ describe("EventsListActionButtons and AnyEvents", () => {
             render(<AnyEvents />);
             expect(document.title).toBe("Custom Event Calendar 2025 — Printable Holiday & Events Calendar");
 
-            // Unified primary navigation is present with aria-current="page" on Custom Events
-            const customNav = screen.getByRole("link", { name: /Custom Events/i });
-            expect(customNav).toHaveAttribute("aria-current", "page");
+            // Breakaway top bar includes Back link to Public Holidays and Year/Month/Planner view switcher
+            expect(screen.getByRole("link", { name: /Public Holidays/i })).toHaveAttribute(
+                "href",
+                "/PublicHolidays/Holidays#date=2025-09-01&mode=year",
+            );
+            expect(screen.getByRole("navigation", { name: "Calendar view" })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute("aria-current", "page");
 
-            // Toolbar view mode group is present in AnyEvents too
-            expect(screen.getByRole("toolbar", { name: "Calendar actions" })).toBeInTheDocument();
-
-            // Click Sept 10 in YearView to open the day popup
-            const sept10Cell = screen.getAllByText("🎂")[0].closest("[data-month=\"9\"]")!;
+            // Click Sept 10 in DesktopYearView to select it in the Custom Events Editor
+            const sept10Cell = screen.getByRole("button", { name: "2025-09-10" });
             fireEvent.click(sept10Cell);
 
             expect(screen.getByText("Events on 2025-09-10")).toBeInTheDocument();
@@ -338,16 +339,14 @@ describe("EventsListActionButtons and AnyEvents", () => {
             // Click Edit on Birthday of Joe
             fireEvent.click(screen.getByRole("button", { name: "Edit Birthday of Joe" }));
             const nameInput = screen.getByLabelText("Name") as HTMLInputElement;
-            expect(nameInput.value).toBe("🎂 Birthday of Joe");
+            expect(nameInput.value).toBe("Birthday of Joe");
 
-            fireEvent.change(nameInput, { target: { value: "🎂 Birthday of Jane" } });
-            fireEvent.click(screen.getByRole("button", { name: "Save (Enter)" }));
+            fireEvent.change(nameInput, { target: { value: "Birthday of Jane" } });
+            fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
 
             expect((screen.getByLabelText(/Calendar events/i) as HTMLTextAreaElement).value).toContain("Birthday of Jane");
 
-            // Re-open Sept 10 popup and delete the event
-            const updatedCell = screen.getAllByText("🎂")[0].closest("[data-month=\"9\"]")!;
-            fireEvent.click(updatedCell);
+            // Delete the updated event from the selected date list
             fireEvent.click(screen.getByRole("button", { name: "Delete Birthday of Jane" }));
 
             expect((screen.getByLabelText(/Calendar events/i) as HTMLTextAreaElement).value).not.toContain("Birthday of Jane");
@@ -1380,7 +1379,7 @@ describe("CountryFilter Reset button & Year planner-only school holidays", () =>
         expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
     });
 
-    it("Holidays normalizes legacy planner mode to Year view and toggles the School holidays layer switch across views", async () => {
+    it("Holidays preserves planner mode in extended edition and toggles the School holidays layer switch across views", async () => {
         const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
         HTMLElement.prototype.scrollIntoView = jest.fn();
         const origResizeObserver = globalThis.ResizeObserver;
@@ -1397,7 +1396,8 @@ describe("CountryFilter Reset button & Year planner-only school holidays", () =>
             render(<Holidays />);
 
             await screen.findByRole("button", { name: /Remove Latvia/i });
-            expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("button", { name: "Planner" })).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("region", { name: "Year planner calendar for 2025" })).toBeInTheDocument();
 
             const schoolSwitch = screen.getByRole("switch", { name: "School holidays" });
             expect(schoolSwitch).toHaveAttribute("aria-checked", "true");

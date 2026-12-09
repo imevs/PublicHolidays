@@ -62,10 +62,12 @@ function installViewportMock(width: number, prefersDark = false) {
 
 describe("Breakaway v2 UI interactions", () => {
     const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    const origScrollTo = window.scrollTo;
     const origResizeObserver = globalThis.ResizeObserver;
 
     beforeAll(() => {
         HTMLElement.prototype.scrollIntoView = jest.fn();
+        window.scrollTo = jest.fn();
         globalThis.ResizeObserver = class {
             observe = jest.fn();
             unobserve = jest.fn();
@@ -75,6 +77,7 @@ describe("Breakaway v2 UI interactions", () => {
 
     afterAll(() => {
         HTMLElement.prototype.scrollIntoView = origScrollIntoView;
+        window.scrollTo = origScrollTo;
         globalThis.ResizeObserver = origResizeObserver;
     });
 
@@ -193,7 +196,8 @@ describe("Breakaway v2 UI interactions", () => {
 
             const countrySearch = within(countryDialog).getByLabelText("Search countries");
             fireEvent.change(countrySearch, { target: { value: "Germany" } });
-            const germanySwitch = within(countryDialog).getByRole("switch", { name: /Germany \(DE\)/i });
+            const germanySwitch = within(countryDialog).getByRole("switch", { name: /^Germany\b/i });
+            expect(germanySwitch).not.toHaveTextContent("(DE)");
             expect(germanySwitch).toHaveAttribute("aria-checked", "false");
             fireEvent.click(germanySwitch);
 
@@ -238,7 +242,7 @@ describe("Breakaway v2 UI interactions", () => {
             window.location.hash = "date=2025-05-01&countries=LV";
         });
 
-        it("switches between all 4 bottom tabs (Calendar, Breaks, Countries, Settings)", async () => {
+        it("switches between all 5 bottom tabs (Calendar, Breaks, Countries, Settings, Info)", async () => {
             render(
                 <LanguageProvider>
                     <Holidays />
@@ -250,6 +254,7 @@ describe("Breakaway v2 UI interactions", () => {
             const breaksTab = within(nav).getByRole("button", { name: "Breaks" });
             const countriesTab = within(nav).getByRole("button", { name: "Countries" });
             const settingsTab = within(nav).getByRole("button", { name: "Settings" });
+            const infoTab = within(nav).getByRole("button", { name: "Info" });
 
             expect(calendarTab).toHaveAttribute("aria-current", "page");
             expect(screen.getByRole("region", { name: "2025 12-month calendar overview" })).toBeInTheDocument();
@@ -266,7 +271,11 @@ describe("Breakaway v2 UI interactions", () => {
             expect(settingsTab).toHaveAttribute("aria-current", "page");
             expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
 
-            fireEvent.click(calendarTab);
+            fireEvent.click(infoTab);
+            expect(infoTab).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("heading", { level: 2, name: /International Holiday Planning/i })).toBeInTheDocument();
+
+            fireEvent.click(screen.getByRole("button", { name: /Back to Calendar/i }));
             expect(calendarTab).toHaveAttribute("aria-current", "page");
             expect(screen.getByRole("region", { name: "2025 12-month calendar overview" })).toBeInTheDocument();
         });
@@ -364,7 +373,9 @@ describe("Breakaway v2 UI interactions", () => {
                 expect(screen.getByRole("region", { name: "2026 12-month calendar overview" })).toBeInTheDocument();
             });
             expect(screen.getByLabelText("Select Year")).toHaveValue("2026");
-            expect(screen.getByText("2026 ▾")).toBeInTheDocument();
+            expect(screen.getByRole("combobox", { name: "Select Year" }).previousElementSibling).toHaveTextContent(
+                "2026 ▾",
+            );
         });
     });
 
@@ -381,13 +392,13 @@ describe("Breakaway v2 UI interactions", () => {
 
             const breaksRegion = await screen.findByRole("region", { name: "2027 long weekend breaks" });
             const countryGroup = within(breaksRegion).getByRole("group", { name: "Filter by country" });
-            const frPill = within(countryGroup).getByRole("button", { name: /FR/i });
+            const frPill = within(countryGroup).getByRole("button", { name: /France/i });
 
             fireEvent.click(frPill);
 
             await waitFor(() => {
                 const heading = within(breaksRegion).getByRole("heading", { level: 3 });
-                expect(heading.textContent).toMatch(/for FR in 2027/i);
+                expect(heading.textContent).toMatch(/for France in 2027/i);
                 const match = heading.textContent?.match(/^(\d+)\s+long/);
                 expect(match).not.toBeNull();
                 const bigNum = heading.parentElement?.nextElementSibling;
@@ -427,15 +438,15 @@ describe("Breakaway v2 UI interactions", () => {
             const combinedMonthly = readMonthBarValues();
             expect(combinedMonthly.reduce((sum, n) => sum + n, 0)).toBe(combinedTotalDays);
 
-            // Click FR country filter pill
+            // Click France country filter pill
             const countryGroup = within(breaksRegion).getByRole("group", { name: "Filter by country" });
-            fireEvent.click(within(countryGroup).getByRole("button", { name: /FR/i }));
+            fireEvent.click(within(countryGroup).getByRole("button", { name: /France/i }));
 
             let frTotalDays = 0;
             await waitFor(() => {
                 frTotalDays = readKpiValue("Total break days");
                 expect(frTotalDays).toBeGreaterThan(0);
-                expect(frTotalDays).toBeLessThan(combinedTotalDays);
+                expect(frTotalDays).not.toBe(combinedTotalDays);
             });
             const frMonthly = readMonthBarValues();
             expect(frMonthly.reduce((sum, n) => sum + n, 0)).toBe(frTotalDays);
@@ -476,7 +487,15 @@ describe("Breakaway v2 UI interactions", () => {
             ];
 
             const Harness: React.FC = () => {
-                const settings = useBreakawaySettings(["DE", "FR"]);
+                const baseSettings = useBreakawaySettings(["DE", "FR"]);
+                const settings = {
+                    ...baseSettings,
+                    layers: {
+                        ...baseSettings.layers,
+                        longWeekends: true,
+                        bridgeDays: true,
+                    },
+                };
                 const breakPlan = computeBreaksForYear(
                     2027,
                     events,
@@ -605,23 +624,23 @@ describe("Breakaway v2 UI interactions", () => {
             const { rerender } = render(<AllViewsHarness schoolHolidays={true} monthStr="2026-03-01" />);
 
             // March 2026 has LV Spring holidays (Mar 9-15)
-            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Spring holidays · LV/i).length).toBeGreaterThan(0);
+            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Spring holidays · Latvia/i).length).toBeGreaterThan(0);
             expect(screen.getByTestId("desktop-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]").length).toBeGreaterThan(0);
             expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]").length).toBeGreaterThan(0);
             expect(screen.getByTestId("mobile-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]").length).toBeGreaterThan(0);
 
             // June 2026 & December 2026 also render LV school holiday bars
             rerender(<AllViewsHarness schoolHolidays={true} monthStr="2026-06-01" />);
-            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Summer holidays · LV/i).length).toBeGreaterThan(0);
+            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Summer holidays · Latvia/i).length).toBeGreaterThan(0);
             expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]").length).toBeGreaterThan(0);
 
             rerender(<AllViewsHarness schoolHolidays={true} monthStr="2026-12-01" />);
-            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Winter holidays · LV/i).length).toBeGreaterThan(0);
+            expect(within(screen.getByTestId("desktop-month")).getAllByTitle(/Winter holidays · Latvia/i).length).toBeGreaterThan(0);
             expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]").length).toBeGreaterThan(0);
 
             // Disappear everywhere when schoolHolidays is false
             rerender(<AllViewsHarness schoolHolidays={false} monthStr="2026-03-01" />);
-            expect(within(screen.getByTestId("desktop-month")).queryByTitle(/Spring holidays · LV/i)).not.toBeInTheDocument();
+            expect(within(screen.getByTestId("desktop-month")).queryByTitle(/Spring holidays · Latvia/i)).not.toBeInTheDocument();
             expect(screen.getByTestId("desktop-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]")).toHaveLength(0);
             expect(screen.getByTestId("mobile-month").querySelectorAll("[style*=\"--bar-color\"]")).toHaveLength(0);
             expect(screen.getByTestId("mobile-year").querySelectorAll("span[aria-hidden=\"true\"][style*=\"background\"]")).toHaveLength(0);

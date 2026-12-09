@@ -13,6 +13,12 @@ import {
     filterHolidaysBySubregion,
 } from "../../../utils/breakPlanner.ts";
 import { formatDateString, isWeekend } from "../../../utils/dateUtils.ts";
+import {
+    countryTimeZones,
+    formatCountryLocalClock,
+    formatCountryUtcOffset,
+} from "../../../utils/timeZones.ts";
+import { useLiveClock } from "../../../hooks/useLiveClock.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
 import styles from "./LeftSidebar.module.css";
@@ -56,10 +62,12 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     onCloseDrawer,
 }) => {
     const { t, format, intlLocale, getCountryName, getMonthName } = useTranslation();
+    const now = useLiveClock();
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
 
     const displayedCountries = sidebarCountries ?? selectedCountries;
+    const isMultiCountry = selectedCountries.length > 1;
     const isMaxCountriesReached =
         MAX_COUNTRIES !== null && selectedCountries.length >= MAX_COUNTRIES;
 
@@ -334,6 +342,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                         const toggleAria = isActive
                             ? format(t.breakaway.removeCountryAria, { country: countryLabel })
                             : format(t.breakaway.toggleCountryAria, { country: countryLabel });
+                        const utcOffset = formatCountryUtcOffset(code, now);
+                        const localClock = formatCountryLocalClock(code, intlLocale, now);
+                        const tzLabel = [utcOffset, localClock].filter(Boolean).join(" · ");
 
                         return (
                             <div
@@ -364,6 +375,14 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                                                     </button>
                                                 ))}
                                         </div>
+                                        {tzLabel && (
+                                            <div
+                                                className={styles.sbCountryTime}
+                                                title={countryTimeZones[code]}
+                                            >
+                                                {tzLabel}
+                                            </div>
+                                        )}
                                         {isActive && availableSubregions.length > 0 && (
                                             <div className={styles.subregionSelectWrap}>
                                                 <select
@@ -472,9 +491,11 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
                     <button
                         type="button"
-                        className={styles.sbLayerRow}
+                        className={`${styles.sbLayerRow} ${isMultiCountry ? styles.sbLayerRowDisabled : ""}`}
                         role="switch"
                         aria-checked={settings.layers.longWeekends}
+                        disabled={isMultiCountry}
+                        title={isMultiCountry ? t.actionButtons.plannerSingleCountryOnly : undefined}
                         onClick={() => settings.toggleLayer("longWeekends")}
                     >
                         <span className={styles.sbLayerLeft}>
@@ -491,9 +512,11 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
                     <button
                         type="button"
-                        className={styles.sbLayerRow}
+                        className={`${styles.sbLayerRow} ${isMultiCountry ? styles.sbLayerRowDisabled : ""}`}
                         role="switch"
                         aria-checked={settings.layers.bridgeDays}
+                        disabled={isMultiCountry}
+                        title={isMultiCountry ? t.actionButtons.plannerSingleCountryOnly : undefined}
                         onClick={() => settings.toggleLayer("bridgeDays")}
                     >
                         <span className={styles.sbLayerLeft}>

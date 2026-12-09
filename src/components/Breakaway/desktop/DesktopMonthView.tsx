@@ -16,7 +16,6 @@ import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
 import styles from "./DesktopMonthView.module.css";
 import {
     buildFilteredEventsIndex,
-    formatCountryCodeLabel,
     getDayEventsSummary,
     getSelectedCountryAccent,
     getWeekdayHeaders,
@@ -51,7 +50,7 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
     selectedDateStr,
     onSelectDate,
 }) => {
-    const { t, format, language, getMonthName } = useTranslation();
+    const { t, format, language, getCountryName, getMonthName } = useTranslation();
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
 
@@ -339,6 +338,11 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                                                         <div
                                                             key={`other-${idx}-${ev.name}`}
                                                             className={styles.holidayEventPill}
+                                                            style={
+                                                                ev.color
+                                                                    ? { borderLeft: `3px solid ${ev.color}` }
+                                                                    : undefined
+                                                            }
                                                             title={ev.name}
                                                         >
                                                             {ev.icon && (
@@ -395,7 +399,7 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                                         bar.countryCode,
                                         language,
                                     );
-                                    const ccLabel = formatCountryCodeLabel(bar.countryCode);
+                                    const ccLabel = getCountryName(bar.countryCode);
                                     const regionText = bar.subregion
                                         ? ` (${getSubregionName(bar.subregion)})`
                                         : bar.continuesPrev

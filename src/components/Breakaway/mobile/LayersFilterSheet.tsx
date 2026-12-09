@@ -48,9 +48,10 @@ export const LayersFilterSheet: React.FC<LayersFilterSheetProps> = ({
         return null;
     }
 
+    const isMultiCountry = selectedCountries.length > 1;
     const primarySub = countrySubregions[primaryCountry] ?? countrySubregions[primaryCountry.toUpperCase()];
     const primaryLabel = primarySub && primarySub !== "ALL"
-        ? `${primaryCountry} · ${getSubregionName(primarySub)}`
+        ? `${getCountryName(primaryCountry)} · ${getSubregionName(primarySub)}`
         : getCountryName(primaryCountry);
 
     const handleToggleCountry = (code: CountryCode) => {
@@ -137,7 +138,7 @@ export const LayersFilterSheet: React.FC<LayersFilterSheetProps> = ({
                             </button>
                         </div>
 
-                        <div className={styles.layerRow}>
+                        <div className={`${styles.layerRow} ${isMultiCountry ? styles.layerRowDisabled : ""}`}>
                             <div className={styles.lrLeft}>
                                 <div className={styles.lrSwatch} aria-hidden="true">
                                     <span className={styles.swatchLw} />
@@ -145,38 +146,48 @@ export const LayersFilterSheet: React.FC<LayersFilterSheetProps> = ({
                                 <div>
                                     <div className={styles.lrTitle}>{t.breakaway.longWeekends}</div>
                                     <div className={styles.lrSub}>
-                                        {format(t.breakaway.longWeekendsSub, { country: primaryLabel })}
+                                        {isMultiCountry
+                                            ? t.actionButtons.plannerSingleCountryOnly
+                                            : format(t.breakaway.longWeekendsSub, { country: primaryLabel })}
                                     </div>
                                 </div>
                             </div>
                             <button
                                 type="button"
-                                className={`${styles.iosToggle} ${layers.longWeekends ? styles.on : ""}`}
+                                className={`${styles.iosToggle} ${layers.longWeekends ? styles.on : ""} ${isMultiCountry ? styles.disabled : ""}`}
                                 role="switch"
                                 aria-checked={layers.longWeekends}
                                 aria-label={t.breakaway.longWeekendsLayerAria}
+                                disabled={isMultiCountry}
+                                title={isMultiCountry ? t.actionButtons.plannerSingleCountryOnly : undefined}
                                 onClick={() => onToggleLayer("longWeekends")}
                             >
                                 <span className={styles.knob} />
                             </button>
                         </div>
 
-                        <div className={styles.layerRow}>
+                        <div className={`${styles.layerRow} ${isMultiCountry ? styles.layerRowDisabled : ""}`}>
                             <div className={styles.lrLeft}>
                                 <div className={styles.lrSwatch} aria-hidden="true">
                                     <span className={styles.swatchBridge} />
                                 </div>
                                 <div>
                                     <div className={styles.lrTitle}>{t.breakaway.bridgeDays}</div>
-                                    <div className={styles.lrSub}>{t.breakaway.bridgeDaysSub}</div>
+                                    <div className={styles.lrSub}>
+                                        {isMultiCountry
+                                            ? t.actionButtons.plannerSingleCountryOnly
+                                            : t.breakaway.bridgeDaysSub}
+                                    </div>
                                 </div>
                             </div>
                             <button
                                 type="button"
-                                className={`${styles.iosToggle} ${layers.bridgeDays ? styles.on : ""}`}
+                                className={`${styles.iosToggle} ${layers.bridgeDays ? styles.on : ""} ${isMultiCountry ? styles.disabled : ""}`}
                                 role="switch"
                                 aria-checked={layers.bridgeDays}
                                 aria-label={t.breakaway.bridgeDaysLayerAria}
+                                disabled={isMultiCountry}
+                                title={isMultiCountry ? t.actionButtons.plannerSingleCountryOnly : undefined}
                                 onClick={() => onToggleLayer("bridgeDays")}
                             >
                                 <span className={styles.knob} />
@@ -208,7 +219,7 @@ export const LayersFilterSheet: React.FC<LayersFilterSheetProps> = ({
                                     >
                                         <CountryFlag countryCode={cc} size={14} decorative />
                                         <span className={styles.mChipLabel}>
-                                            {cc}
+                                            {getCountryName(cc)}
                                             {subName ? ` · ${subName}` : ""}
                                         </span>
                                         {cc === primaryCountry && (

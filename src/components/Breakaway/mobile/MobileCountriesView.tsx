@@ -1,10 +1,20 @@
 import React, { useMemo, useState } from "react";
 import { EUROPE_ONLY, MAX_COUNTRIES } from "../../../config/edition.ts";
 import { countryNames, type CountryCode } from "../../../data/countryNames.ts";
-import { isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
+import {
+    type ContinentId,
+    COUNTRY_TO_CONTINENT,
+    isAllowedCountry,
+} from "../../../data/holidays_v2/continents/index.ts";
 import { getSubregionName } from "../../../data/subregionNames.ts";
 import { getAvailableSubregions, type SubregionOption } from "../../../hooks/useBreakawaySettings.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
+import { useLiveClock } from "../../../hooks/useLiveClock.ts";
+import {
+    countryTimeZones,
+    formatCountryLocalClock,
+    formatCountryUtcOffset,
+} from "../../../utils/timeZones.ts";
 import type { CalendarEvent } from "../../../types/index.ts";
 import { CountryFlag } from "../CountryFlag.tsx";
 import styles from "./MobileCountriesView.module.css";
@@ -21,6 +31,20 @@ export interface MobileCountriesViewProps {
     onClearCountrySubregion: (countryCode: CountryCode) => void;
 }
 
+type FilterContinentId = Exclude<ContinentId, "oceania">;
+
+const CONTINENT_ORDER: readonly FilterContinentId[] = [
+    "europe",
+    "asia",
+    "northAmerica",
+    "southAmerica",
+];
+
+const getFilterContinent = (cc: CountryCode): FilterContinentId => {
+    const c = COUNTRY_TO_CONTINENT[cc] ?? "europe";
+    return c === "oceania" ? "asia" : c;
+};
+
 export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
     holidaysData,
     selectedCountries,
@@ -31,12 +55,22 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
     onSetCountrySubregion,
     onClearCountrySubregion,
 }) => {
-    const { t, format, getCountryName } = useTranslation();
+    const { t, format, intlLocale, getCountryName, getContinentName } = useTranslation();
+    const now = useLiveClock();
     const [query, setQuery] = useState("");
+    const [selectedContinent, setSelectedContinent] = useState<FilterContinentId | "all">("all");
 
     const allowedCountries = useMemo(
         () => (Object.keys(countryNames) as CountryCode[]).filter(isAllowedCountry),
         [],
+    );
+
+    const availableContinents = useMemo(
+        () =>
+            CONTINENT_ORDER.filter((continentId) =>
+                allowedCountries.some((cc) => getFilterContinent(cc) === continentId),
+            ),
+        [allowedCountries],
     );
 
     const subregionsByCountry = useMemo(() => {
@@ -64,13 +98,18 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
             );
         };
 
-        const selectedList = selectedCountries.filter((cc) => isAllowedCountry(cc) && matchesQuery(cc));
+        const matchesContinent = (cc: CountryCode): boolean =>
+            selectedContinent === "all" || getFilterContinent(cc) === selectedContinent;
+
+        const selectedList = selectedCountries.filter(
+            (cc) => isAllowedCountry(cc) && matchesContinent(cc) && matchesQuery(cc),
+        );
         const unselectedList = allowedCountries
-            .filter((cc) => !selectedSet.has(cc) && matchesQuery(cc))
+            .filter((cc) => !selectedSet.has(cc) && matchesContinent(cc) && matchesQuery(cc))
             .sort((a, b) => getCountryName(a).localeCompare(getCountryName(b)));
 
         return [...selectedList, ...unselectedList];
-    }, [query, selectedCountries, allowedCountries, getCountryName, subregionsByCountry]);
+    }, [query, selectedContinent, selectedCountries, allowedCountries, getCountryName, subregionsByCountry]);
 
     const isAtMax = MAX_COUNTRIES !== null && selectedCountries.length >= MAX_COUNTRIES;
 
@@ -95,6 +134,38 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
                     aria-label={t.breakaway.searchCountriesRegionsAria}
                 />
             </label>
+
+            {availableContinents.length > 1 && (
+                <div
+                    className={styles.continentBar}
+                    role="group"
+                    aria-label={t.breakaway.filterByContinentAria}
+                >
+                    <button
+                        type="button"
+                        className={`${styles.continentChip} ${
+                            selectedContinent === "all" ? styles.active : ""
+                        }`}
+                        aria-pressed={selectedContinent === "all"}
+                        onClick={() => setSelectedContinent("all")}
+                    >
+                        {t.breakaway.allContinents}
+                    </button>
+                    {availableContinents.map((continentId) => (
+                        <button
+                            key={continentId}
+                            type="button"
+                            className={`${styles.continentChip} ${
+                                selectedContinent === continentId ? styles.active : ""
+                            }`}
+                            aria-pressed={selectedContinent === continentId}
+                            onClick={() => setSelectedContinent(continentId)}
+                        >
+                            {getContinentName(continentId)}
+                        </button>
+                    ))}
+                </div>
+            )}
 
             <div className={styles.s1Meta}>
                 <span className={styles.s1Count}>
@@ -136,6 +207,9 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
                             : t.breakaway.allRegions;
                         const countryLabel = getCountryName(cc);
                         const disableToggle = !isSelected && isAtMax;
+                        const utcOffset = formatCountryUtcOffset(cc, now);
+                        const localClock = formatCountryLocalClock(cc, intlLocale, now);
+                        const tzLabel = [utcOffset, localClock].filter(Boolean).join(" · ");
 
                         return (
                             <div
@@ -176,34 +250,46 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
                                             )}
                                         </div>
 
-                                        {availableSubs.length > 0 && (
-                                            <div className={styles.cRegionWrap}>
-                                                <span className={styles.cRegionLabel}>
-                                                    {activeSubLabel} ▾
-                                                </span>
-                                                <select
-                                                    className={styles.cRegionSelect}
-                                                    value={activeSubCode}
-                                                    aria-label={format(t.breakaway.changeCountryRegionAria, {
-                                                        country: countryLabel,
-                                                        region: activeSubLabel,
-                                                    })}
-                                                    onChange={(e) => {
-                                                        const val = e.target.value;
-                                                        if (!val) {
-                                                            onClearCountrySubregion(cc);
-                                                        } else {
-                                                            onSetCountrySubregion(cc, val);
-                                                        }
-                                                    }}
-                                                >
-                                                    <option value="">{t.breakaway.allRegions}</option>
-                                                    {availableSubs.map((sub) => (
-                                                        <option key={sub.code} value={sub.code}>
-                                                            {sub.name}
-                                                        </option>
-                                                    ))}
-                                                </select>
+                                        {(tzLabel || availableSubs.length > 0) && (
+                                            <div className={styles.cMetaRow}>
+                                                {tzLabel && (
+                                                    <span
+                                                        className={styles.cTimeMeta}
+                                                        title={countryTimeZones[cc]}
+                                                    >
+                                                        {tzLabel}
+                                                    </span>
+                                                )}
+                                                {availableSubs.length > 0 && (
+                                                    <div className={styles.cRegionWrap}>
+                                                        <span className={styles.cRegionLabel}>
+                                                            {activeSubLabel} ▾
+                                                        </span>
+                                                        <select
+                                                            className={styles.cRegionSelect}
+                                                            value={activeSubCode}
+                                                            aria-label={format(t.breakaway.changeCountryRegionAria, {
+                                                                country: countryLabel,
+                                                                region: activeSubLabel,
+                                                            })}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+                                                                if (!val) {
+                                                                    onClearCountrySubregion(cc);
+                                                                } else {
+                                                                    onSetCountrySubregion(cc, val);
+                                                                }
+                                                            }}
+                                                        >
+                                                            <option value="">{t.breakaway.allRegions}</option>
+                                                            {availableSubs.map((sub) => (
+                                                                <option key={sub.code} value={sub.code}>
+                                                                    {sub.name}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
                                     </div>

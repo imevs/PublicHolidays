@@ -23,6 +23,7 @@ jest.mock("../components/CalendarGrid/UsePrevious.tsx", () => ({
     usePrevious: () => null,
 }));
 
+import { SeoInfoPage } from "../components/Breakaway/SeoInfoPage.tsx";
 import { SeoLandingSection } from "../components/SeoLandingSection/SeoLandingSection.tsx";
 import { Holidays } from "../Holidays.tsx";
 import { Index } from "../main.tsx";
@@ -107,6 +108,7 @@ describe("SeoLandingSection and root Index routing", () => {
         const children = rootRoute.children ?? [];
         expect(children.find((c) => c.index)?.Component).toBe(Index);
         expect(children.find((c) => c.path === "Holidays")?.Component).toBe(Holidays);
+        expect(children.find((c) => c.path === "About")).toBeDefined();
         expect(children.find((c) => c.path === "EditEvents")).toBeDefined();
         expect(children.find((c) => c.path === "*")?.Component).toBe(Holidays);
     });
@@ -199,5 +201,27 @@ describe("SeoLandingSection and root Index routing", () => {
         expect(longWeekendsSwitch).toHaveAttribute("aria-checked", "true");
         expect(sessionStorage.getItem("enableLongHolidays")).toBeNull();
         await screen.findByRole("button", { name: /Remove Latvia/i });
+    });
+
+    it("SeoInfoPage renders top bar with Back to Calendar, theme toggle, and navigates on Highlight long holidays", () => {
+        window.location.hash = "#date=2026-05-01&countries=LV";
+        const { unmount } = render(<SeoInfoPage />);
+
+        expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+        fireEvent.click(screen.getByRole("button", { name: TRANSLATIONS.en.breakaway.toggleTheme }));
+        expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+
+        fireEvent.click(screen.getByRole("button", { name: TRANSLATIONS.en.countryFilter.highlightLongHolidays }));
+        expect(sessionStorage.getItem("enableLongHolidays")).toBe("1");
+        expect(mockNavigate).toHaveBeenCalledWith("/PublicHolidays/Holidays#date=2026-05-01&countries=LV");
+
+        fireEvent.click(screen.getByRole("button", { name: new RegExp(TRANSLATIONS.en.breakaway.backToCalendar) }));
+        expect(mockNavigate).toHaveBeenLastCalledWith("/PublicHolidays/Holidays#date=2026-05-01&countries=LV");
+        unmount();
+
+        const onBack = jest.fn();
+        render(<SeoInfoPage onBack={onBack} />);
+        fireEvent.click(screen.getByRole("button", { name: new RegExp(TRANSLATIONS.en.breakaway.backToCalendar) }));
+        expect(onBack).toHaveBeenCalledTimes(1);
     });
 });

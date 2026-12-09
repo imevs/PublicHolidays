@@ -123,6 +123,10 @@
   gap: 10px;
 }
 
+.layerRowDisabled {
+  opacity: 0.72;
+}
+
 .lrLeft {
   display: flex;
   align-items: center;
@@ -199,6 +203,12 @@
 .iosToggle.on {
   background: var(--toggle-on-bg);
   justify-content: flex-end;
+}
+
+.iosToggle.disabled,
+.iosToggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .knob {

@@ -1,7 +1,6 @@
 .container {
-  width: 95%;
-  margin: auto;
-  color: var(--text-inverse);
+  width: 100%;
+  color: var(--text-primary);
   position: relative;
 }
 
@@ -28,13 +27,22 @@
 .label {
   display: block;
   margin-bottom: 6px;
-  color: var(--text-main);
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.label code {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 11.5px;
 }
 
 .wrapper {
   position: relative;
-  margin-bottom: 25px;
+  margin-bottom: 0;
 }
 
 .icons {
@@ -87,13 +95,21 @@
 .textarea {
   width: 100%;
   height: 160px;
-  font-family: monospace;
-  padding: 15px 10px 5px 20px;
-  /* left padding to make room for icons */
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12.5px;
+  padding: 15px 40px 8px 14px;
   line-height: 26px;
   box-sizing: border-box;
   resize: vertical;
   border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.textarea:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -1px;
 }
 
 [data-tooltip] {

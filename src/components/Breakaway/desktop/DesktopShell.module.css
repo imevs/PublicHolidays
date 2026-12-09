@@ -61,6 +61,42 @@
   white-space: nowrap;
 }
 
+.datePicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 8px;
+  transition: background 0.15s ease;
+}
+
+.datePicker:hover {
+  background: var(--bg-hover);
+}
+
+.dateSwitcherLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.caret {
+  font-size: 0.72em;
+  opacity: 0.7;
+  line-height: 1;
+}
+
+.dateSelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 14px;
+  z-index: 2;
+}
+
 .navBtn {
   width: 28px;
   height: 28px;
@@ -239,6 +275,7 @@
   display: flex;
   min-height: 0;
   position: relative;
+  overflow-x: clip;
 }
 
 .leftSlot {
@@ -256,6 +293,45 @@
   flex-direction: column;
 }
 
+@keyframes calendarZoomIn {
+  from {
+    opacity: 0.25;
+    transform: scale(0.36);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes calendarZoomOut {
+  from {
+    opacity: 0.35;
+    transform: scale(1.22);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.calendarZoomIn {
+  animation: calendarZoomIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.calendarZoomOut {
+  animation: calendarZoomOut 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendarZoomIn,
+  .calendarZoomOut {
+    animation: none !important;
+  }
+}
+
 .rightSlot {
   position: sticky;
   top: 54px;
@@ -266,6 +342,52 @@
 
 .drawerScrim {
   display: none;
+}
+
+.bottomBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.bottomMeta {
+  font-weight: 600;
+}
+
+.aboutLinkBtn {
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.aboutLinkBtn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  text-decoration: none;
+}
+
+.aboutLinkBtn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* Responsive Breakpoint: Medium Desktop / Tablet (768px - 1279px) and below */
@@ -350,5 +472,29 @@
 
   .customLinkBtn span {
     display: none;
+  }
+}
+
+@media print {
+  .appShell {
+    min-height: 0;
+    background: #ffffff;
+  }
+
+  .appTopbar,
+  .leftSlot,
+  .rightSlot,
+  .drawerScrim,
+  .bottomBar {
+    display: none !important;
+  }
+
+  .appBody {
+    display: block !important;
+  }
+
+  .mainSlot {
+    width: 100% !important;
+    display: block !important;
   }
 }
