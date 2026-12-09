@@ -100,6 +100,62 @@ export const countryOffsets = europeOffsets.reduce((acc, { countryCode, offset }
     return acc;
 }, {} as Record<CountryCode, string>);
 
+function normalizeOffsetDigits(rawOffset: string): string {
+    if (!rawOffset) return "+0";
+    const match = rawOffset.match(/^([+-])0*(\d+)(?::(\d{2}))?$/);
+    if (match) {
+        const [, sign, hours, mins] = match;
+        return mins && mins !== "00" ? `${sign}${hours}:${mins}` : `${sign}${hours}`;
+    }
+    return rawOffset;
+}
+
+export function formatCountryUtcOffset(country: CountryCode, now: Date = new Date()): string {
+    const zones = [countryTimeZones[country], countryTimeZonesFallBack[country]].filter(
+        (tz): tz is string => Boolean(tz),
+    );
+    for (const timeZone of zones) {
+        try {
+            const formatter = new Intl.DateTimeFormat("en-US", {
+                timeZone,
+                timeZoneName: "shortOffset",
+            });
+            const parts = formatter.formatToParts(now);
+            const offsetPart = parts.find((p) => p.type === "timeZoneName")?.value ?? "";
+            const raw = offsetPart.replace(/^GMT|^UTC/i, "");
+            return `UTC${normalizeOffsetDigits(raw)}`;
+        } catch {
+            // Try fallback timezone
+        }
+    }
+    const cached = countryOffsets[country];
+    return cached ? `UTC${normalizeOffsetDigits(cached)}` : "";
+}
+
+export function formatCountryLocalClock(
+    country: CountryCode,
+    locale: string = dateLocale,
+    now: Date = new Date(),
+): string {
+    const zones = [countryTimeZones[country], countryTimeZonesFallBack[country]].filter(
+        (tz): tz is string => Boolean(tz),
+    );
+    for (const timeZone of zones) {
+        try {
+            const formatter = new Intl.DateTimeFormat(locale, {
+                timeZone,
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23",
+            });
+            return formatter.format(now);
+        } catch {
+            // Try fallback timezone
+        }
+    }
+    return "";
+}
+
 // Function to get the local time for a given timezone
 export const getLocalTime = (country: CountryCode): string => {
     const options = {

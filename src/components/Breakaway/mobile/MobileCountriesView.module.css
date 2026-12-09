@@ -55,6 +55,48 @@
   color: var(--text-muted);
 }
 
+.continentBar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 20px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.continentBar::-webkit-scrollbar {
+  display: none;
+}
+
+.continentChip {
+  font-size: 11.5px;
+  font-weight: 600;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+}
+
+.continentChip::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+.continentChip.active {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
 .s1Meta {
   padding: 0 20px 8px;
   display: flex;
@@ -194,11 +236,26 @@
   inset: -8px -4px;
 }
 
+.cMetaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.cTimeMeta {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .cRegionWrap {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 3px;
   font-size: 11px;
   font-weight: 600;
   color: var(--text-secondary);

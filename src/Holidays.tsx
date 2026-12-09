@@ -4,7 +4,7 @@ import { DesktopShell } from "./components/Breakaway/desktop/DesktopShell.tsx";
 import { SettingsModal } from "./components/Breakaway/desktop/SettingsModal.tsx";
 import type { DesktopViewMode } from "./components/Breakaway/desktop/types.ts";
 import { MobileShell, type MobileShellProps } from "./components/Breakaway/mobile/MobileShell.tsx";
-import { ALLOW_CUSTOMIZATION } from "./config/edition.ts";
+import { ALLOW_CUSTOMIZATION, IS_EXTENDED } from "./config/edition.ts";
 import { APP_BASE_NAME } from "./consts.ts";
 import {
     getContinentCacheKey,
@@ -29,20 +29,29 @@ function normalizeBreakawayMode(mode: CalendarMode): DesktopViewMode {
     if (mode === "breaks") {
         return "breaks";
     }
+    if (IS_EXTENDED && mode === "planner") {
+        return "planner";
+    }
     return "year";
 }
 
-const RouterMobileShell: React.FC<Omit<MobileShellProps, "onOpenCustomEvents">> = (props) => {
+const RouterMobileShell: React.FC<Omit<MobileShellProps, "onOpenCustomEvents" | "onOpenAbout">> = (props) => {
     const navigate = useNavigate();
     const handleOpenCustomEvents = useCallback(() => {
         sessionStorage.setItem("skipMonthScroll", "1");
         navigate(`/${APP_BASE_NAME}/EditEvents${window.location.hash}`);
     }, [navigate]);
 
+    const handleOpenAbout = useCallback(() => {
+        sessionStorage.setItem("skipMonthScroll", "1");
+        navigate(`/${APP_BASE_NAME}/About${window.location.hash}`);
+    }, [navigate]);
+
     return (
         <MobileShell
             {...props}
             onOpenCustomEvents={ALLOW_CUSTOMIZATION ? handleOpenCustomEvents : undefined}
+            onOpenAbout={handleOpenAbout}
         />
     );
 };

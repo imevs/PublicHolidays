@@ -1,9 +1,9 @@
 .shell {
-  height: 100dvh;
+  min-height: 100dvh;
   width: 100%;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   background: var(--bg-app);
   color: var(--text-primary);
   position: relative;
@@ -15,21 +15,32 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   position: relative;
   background: var(--bg-surface);
 }
 
+.calendarTransitionWrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 .tabBar {
-  padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  width: 100%;
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
   min-height: calc(58px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
   background: var(--bg-surface);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   flex-shrink: 0;
-  position: relative;
-  z-index: 20;
 }
 
 .tabItem {
@@ -236,6 +247,10 @@
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
+  .shell {
+    padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+
   .tabBar {
     min-height: 0;
     height: 48px;

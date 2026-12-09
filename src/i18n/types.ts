@@ -519,5 +519,21 @@ export interface TranslationDictionary {
         switchToLightTheme: string;
         switchToDarkTheme: string;
         closeSettings: string;
+        planner: string;
+        print: string;
+        exportIcs: string;
+        savePng: string;
+        customEventsEditor: string;
+        dateLabel: string;
+        iconLabel: string;
+        addEventBtn: string;
+        updateEventBtn: string;
+        bulkDslHeading: string;
+        noCustomEventsOnDate: string;
+        aboutFaq: string;
+        backToCalendar: string;
+        allContinents: string;
+        filterByContinentAria: string;
+        info: string;
     };
 }

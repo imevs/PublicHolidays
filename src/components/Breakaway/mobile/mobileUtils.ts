@@ -4,7 +4,7 @@ import type { WeekStart } from "../../../hooks/useBreakawaySettings.ts";
 import type { CalendarEvent, HolidayWithCountry, OtherEvent } from "../../../types/index.ts";
 import { getCountryAccent, type CountryAccent } from "../../../utils/countryAccents.ts";
 import { convertEvents } from "../../../utils/convertEvents.ts";
-import { formatDateString, generateYears } from "../../../utils/dateUtils.ts";
+import { formatDateString } from "../../../utils/dateUtils.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 
 export function isSchoolHolidayEvent(ev: CalendarEvent): boolean {
@@ -41,14 +41,32 @@ export function getOrderedWeekdays(
 }
 
 export function getYearOptions(currentYear: number): number[] {
-    const base = generateYears(currentYear);
-    const minYear = Math.min(2024, base[0] ?? currentYear);
-    const maxYear = Math.max(2028, base[base.length - 1] ?? currentYear);
     const years: number[] = [];
-    for (let y = minYear; y <= maxYear; y++) {
+    for (let y = currentYear - 4; y <= currentYear + 5; y++) {
         years.push(y);
     }
     return years;
+}
+
+export interface MonthYearOption {
+    year: number;
+    month: number;
+    value: string;
+}
+
+export function getMonthYearOptions(year: number, month: number): MonthYearOption[] {
+    const options: MonthYearOption[] = [];
+    for (let offset = -4; offset <= 5; offset++) {
+        const dt = new Date(Date.UTC(year, month + offset, 1, 12));
+        const y = dt.getUTCFullYear();
+        const m = dt.getUTCMonth();
+        options.push({
+            year: y,
+            month: m,
+            value: `${y}-${String(m + 1).padStart(2, "0")}`,
+        });
+    }
+    return options;
 }
 
 export function getUtcDaysInMonth(year: number, month: number): number {

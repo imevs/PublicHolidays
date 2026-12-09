@@ -210,6 +210,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
     if (!isOpen) return null;
 
+    const isMultiCountry = selectedCountries.length > 1;
     const atCountryLimit = MAX_COUNTRIES !== null && selectedCountries.length >= MAX_COUNTRIES;
 
     return (
@@ -423,13 +424,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 <div className={styles.layerList}>
                                     {layerItems.map((item) => {
                                         const isOn = settings.layers[item.key];
+                                        const isDisabled =
+                                            isMultiCountry &&
+                                            (item.key === "longWeekends" || item.key === "bridgeDays");
                                         return (
                                             <button
                                                 key={item.key}
                                                 type="button"
-                                                className={styles.layerRow}
+                                                className={`${styles.layerRow} ${isDisabled ? styles.layerRowDisabled : ""}`}
                                                 role="switch"
                                                 aria-checked={isOn}
+                                                disabled={isDisabled}
+                                                title={
+                                                    isDisabled
+                                                        ? t.actionButtons.plannerSingleCountryOnly
+                                                        : undefined
+                                                }
                                                 onClick={() => settings.toggleLayer(item.key)}
                                             >
                                                 <span className={styles.layerLeft}>

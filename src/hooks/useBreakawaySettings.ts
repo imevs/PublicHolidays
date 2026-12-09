@@ -153,6 +153,7 @@ export interface BreakawaySettingsResult {
     setDefaultView: (view: DefaultView) => void;
 
     layers: CalendarLayers;
+    storedLayers: CalendarLayers;
     setLayers: React.Dispatch<React.SetStateAction<CalendarLayers>>;
     toggleLayer: (layer: keyof CalendarLayers) => void;
     setLayer: (layer: keyof CalendarLayers, enabled: boolean) => void;
@@ -171,7 +172,15 @@ export function useBreakawaySettings(selectedCountries: readonly CountryCode[] =
     const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
     const [weekStart, setWeekStartState] = useState<WeekStart>(readInitialWeekStart);
     const [defaultView, setDefaultViewState] = useState<DefaultView>(readInitialDefaultView);
-    const [layers, setLayers] = useState<CalendarLayers>(readInitialLayers);
+    const [rawLayers, setRawLayers] = useState<CalendarLayers>(readInitialLayers);
+    const isMultiCountry = selectedCountries.length > 1;
+    const effectiveLayers: CalendarLayers = useMemo(
+        () =>
+            isMultiCountry
+                ? { ...rawLayers, longWeekends: false, bridgeDays: false }
+                : rawLayers,
+        [isMultiCountry, rawLayers],
+    );
     const [countrySubregions, setCountrySubregions] = useState<Record<string, string>>(readInitialSubregions);
     const [primaryCountryOverride, setPrimaryCountryOverride] = useState<CountryCode | null>(() => {
         const saved = safeReadStorage(BREAKAWAY_PRIMARY_COUNTRY_KEY);
@@ -221,16 +230,28 @@ export function useBreakawaySettings(selectedCountries: readonly CountryCode[] =
     }, []);
 
     useEffect(() => {
-        safeWriteStorage(BREAKAWAY_LAYERS_KEY, JSON.stringify(layers));
-    }, [layers]);
+        safeWriteStorage(BREAKAWAY_LAYERS_KEY, JSON.stringify(rawLayers));
+    }, [rawLayers]);
 
-    const toggleLayer = useCallback((layer: keyof CalendarLayers) => {
-        setLayers((prev) => ({ ...prev, [layer]: !prev[layer] }));
-    }, []);
+    const toggleLayer = useCallback(
+        (layer: keyof CalendarLayers) => {
+            if (isMultiCountry && (layer === "longWeekends" || layer === "bridgeDays")) {
+                return;
+            }
+            setRawLayers((prev) => ({ ...prev, [layer]: !prev[layer] }));
+        },
+        [isMultiCountry],
+    );
 
-    const setLayer = useCallback((layer: keyof CalendarLayers, enabled: boolean) => {
-        setLayers((prev) => (prev[layer] === enabled ? prev : { ...prev, [layer]: enabled }));
-    }, []);
+    const setLayer = useCallback(
+        (layer: keyof CalendarLayers, enabled: boolean) => {
+            if (isMultiCountry && (layer === "longWeekends" || layer === "bridgeDays")) {
+                return;
+            }
+            setRawLayers((prev) => (prev[layer] === enabled ? prev : { ...prev, [layer]: enabled }));
+        },
+        [isMultiCountry],
+    );
 
     const primaryCountry: CountryCode = useMemo(() => {
         if (selectedCountries.length > 0) {
@@ -280,8 +301,9 @@ export function useBreakawaySettings(selectedCountries: readonly CountryCode[] =
         setWeekStart,
         defaultView,
         setDefaultView,
-        layers,
-        setLayers,
+        layers: effectiveLayers,
+        storedLayers: rawLayers,
+        setLayers: setRawLayers,
         toggleLayer,
         setLayer,
         primaryCountry,

@@ -3,7 +3,70 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  touch-action: pan-y;
+  overflow-x: hidden;
+}
+
+.swipeViewport {
+  flex: 1;
+  min-height: 0;
+  position: relative;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.swipeTrack {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  width: 100%;
+  position: relative;
+  will-change: transform;
+}
+
+.swipePane {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.adjacentPane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.prevPane {
+  left: -100%;
+}
+
+.nextPane {
+  left: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipeTrack {
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .slideInFromRightA,
+  .slideInFromRightB,
+  .slideInFromLeftA,
+  .slideInFromLeftB {
+    animation: none !important;
+  }
 }
 
 .topNav {

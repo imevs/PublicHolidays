@@ -6,6 +6,7 @@
   flex-direction: column;
   gap: 10px;
   position: relative;
+  touch-action: pan-y;
 }
 
 .yearTopMeta {
@@ -292,6 +293,12 @@
   height: 5px;
   border-radius: 50%;
   background: var(--de);
+  display: inline-block;
+}
+
+.ydCustomIcon {
+  font-size: 9.5px;
+  line-height: 1;
   display: inline-block;
 }
 

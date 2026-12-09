@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInRouterContext, useNavigate } from "react-router";
-import { ALLOW_CUSTOMIZATION } from "../../../config/edition.ts";
+import { ALLOW_CUSTOMIZATION, IS_EXTENDED } from "../../../config/edition.ts";
 import { APP_BASE_NAME } from "../../../consts.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
+import { useHorizontalSwipe } from "../../../hooks/useHorizontalSwipe.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
 import type { CalendarEvent } from "../../../types/index.ts";
 import {
@@ -13,6 +14,8 @@ import {
 } from "../../../utils/breakPlanner.ts";
 import { formatDateString } from "../../../utils/dateUtils.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { TopBarLanguageSelector } from "../TopBarLanguageSelector.tsx";
+import { getMonthYearOptions, getYearOptions } from "../mobile/mobileUtils.ts";
 import { AddCountryModal } from "./AddCountryModal.tsx";
 import {
     BreaksAnalyticsPanel,
@@ -21,6 +24,7 @@ import {
 } from "./DesktopBreaksView.tsx";
 import { DesktopMonthView } from "./DesktopMonthView.tsx";
 import styles from "./DesktopShell.module.css";
+import { DesktopYearPlannerView } from "./DesktopYearPlannerView.tsx";
 import { DesktopYearView } from "./DesktopYearView.tsx";
 import { LeftSidebar } from "./LeftSidebar.tsx";
 import { RightDetailPanel } from "./RightDetailPanel.tsx";
@@ -70,6 +74,68 @@ const RouterCustomLink: React.FC<{ className: string; label: string }> = ({
             >
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+            <span>{label}</span>
+        </a>
+    );
+};
+
+const RouterAboutLink: React.FC<{ className: string; label: string }> = ({
+    className,
+    label,
+}) => {
+    const navigate = useNavigate();
+    const targetPath = `/${APP_BASE_NAME}/About`;
+    return (
+        <a
+            href={`${targetPath}${typeof window !== "undefined" ? window.location.hash : ""}`}
+            className={className}
+            title={label}
+            onClick={(e) => {
+                e.preventDefault();
+                sessionStorage.setItem("skipMonthScroll", "1");
+                navigate(`${targetPath}${window.location.hash}`);
+            }}
+        >
+            <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+            >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 16v-4M12 8h.01" strokeLinecap="round" />
+            </svg>
+            <span>{label}</span>
+        </a>
+    );
+};
+
+const AboutFooterLink: React.FC<{ className: string; label: string }> = ({
+    className,
+    label,
+}) => {
+    const inRouter = typeof useInRouterContext === "function" ? useInRouterContext() : false;
+    if (inRouter) {
+        return <RouterAboutLink className={className} label={label} />;
+    }
+    const targetPath = `/${APP_BASE_NAME}/About${typeof window !== "undefined" ? window.location.hash : ""}`;
+    return (
+        <a href={targetPath} className={className} title={label}>
+            <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden="true"
+            >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 16v-4M12 8h.01" strokeLinecap="round" />
             </svg>
             <span>{label}</span>
         </a>
@@ -130,6 +196,28 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     const [userSelectedDateStr, setUserSelectedDateStr] = useState<DateString | null>(null);
     const [breaksCountryFilter, setBreaksCountryFilter] = useState<CountryCode | "ALL">("ALL");
     const [breaksLengthFilter, setBreaksLengthFilter] = useState<BreaksLengthFilter>("all");
+    const prevViewModeRef = useRef<DesktopViewMode>(viewMode);
+    const [calendarTransition, setCalendarTransition] = useState<"zoomIn" | "zoomOut" | null>(null);
+
+    useEffect(() => {
+        const prev = prevViewModeRef.current;
+        if (prev !== viewMode) {
+            prevViewModeRef.current = viewMode;
+            if (prev === "year" && viewMode === "month") {
+                setCalendarTransition("zoomIn");
+            } else if (prev === "month" && viewMode === "year") {
+                setCalendarTransition("zoomOut");
+            } else {
+                setCalendarTransition(null);
+            }
+        }
+    }, [viewMode]);
+
+    useEffect(() => {
+        if (!calendarTransition) return;
+        const timer = setTimeout(() => setCalendarTransition(null), 300);
+        return () => clearTimeout(timer);
+    }, [calendarTransition]);
 
     useEffect(() => {
         setSidebarCountries((prev) => {
@@ -210,14 +298,14 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 effectiveBreaksCountryFilter,
                 settings.countrySubregions,
                 {
-                    includeBridges: settings.layers.bridgeDays,
+                    includeBridges: settings.storedLayers.bridgeDays,
                 },
             );
         }
         return aggregatedBreakPlan;
     }, [
         effectiveBreaksCountryFilter,
-        settings.layers.bridgeDays,
+        settings.storedLayers.bridgeDays,
         settings.countrySubregions,
         year,
         holidaysData,
@@ -363,6 +451,19 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     const isDark = settings.resolvedTheme === "dark";
     const dateSwitcherLabel =
         viewMode === "month" ? `${getMonthName(month)} ${year}` : `${year}`;
+    const yearOptions = useMemo(() => getYearOptions(year), [year]);
+    const monthOptions = useMemo(() => getMonthYearOptions(year, month), [year, month]);
+    const currentMonthValue = `${year}-${String(month + 1).padStart(2, "0")}`;
+
+    const swipeHandlers = useHorizontalSwipe({
+        onSwipeLeft: () => handleStepDate(1),
+        onSwipeRight: () => handleStepDate(-1),
+    });
+
+    const gridCol = month % 4;
+    const gridRow = Math.floor(month / 4);
+    const originX = ((gridCol + 0.5) / 4) * 100;
+    const originY = ((gridRow + 0.5) / 3) * 100;
 
     return (
         <div className={styles.appShell}>
@@ -404,7 +505,49 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                         >
                             ‹
                         </button>
-                        <span>{dateSwitcherLabel}</span>
+                        <div className={styles.datePicker}>
+                            <span className={styles.dateSwitcherLabel}>
+                                {dateSwitcherLabel} <span className={styles.caret} aria-hidden="true">▾</span>
+                            </span>
+                            {viewMode === "month" ? (
+                                <select
+                                    className={styles.dateSelect}
+                                    value={currentMonthValue}
+                                    aria-label={t.controls.selectMonth}
+                                    onChange={(e) => {
+                                        const [yStr, mStr] = e.target.value.split("-");
+                                        const targetYear = Number(yStr);
+                                        const targetMonth = Number(mStr) - 1;
+                                        onDateChange(
+                                            new UTCDate(`${targetYear}-${String(targetMonth + 1).padStart(2, "0")}-01`),
+                                        );
+                                    }}
+                                >
+                                    {monthOptions.map((opt) => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {`${getMonthName(opt.month)} ${opt.year}`}
+                                        </option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <select
+                                    className={styles.dateSelect}
+                                    value={year}
+                                    aria-label={t.controls.selectYear}
+                                    onChange={(e) => {
+                                        const next = new UTCDate(currentDate);
+                                        next.setFullYear(Number(e.target.value));
+                                        onDateChange(next);
+                                    }}
+                                >
+                                    {yearOptions.map((y) => (
+                                        <option key={y} value={y}>
+                                            {y}
+                                        </option>
+                                    ))}
+                                </select>
+                            )}
+                        </div>
                         <button
                             type="button"
                             className={styles.navBtn}
@@ -453,6 +596,16 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     >
                         {t.breakaway.breaks}
                     </button>
+                    {IS_EXTENDED && (
+                        <button
+                            type="button"
+                            className={`${styles.segItem} ${viewMode === "planner" ? styles.active : ""}`}
+                            aria-current={viewMode === "planner" ? "page" : undefined}
+                            onClick={() => onViewModeChange("planner", month)}
+                        >
+                            {t.breakaway.planner}
+                        </button>
+                    )}
                 </nav>
 
                 <div className={styles.tbRight}>
@@ -479,6 +632,8 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                         </span>
                         <span className={styles.kbdChip}>⌘K</span>
                     </button>
+
+                    <TopBarLanguageSelector variant="desktop" />
 
                     <button
                         type="button"
@@ -545,34 +700,36 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                         />
                     )}
 
-                    <button
-                        type="button"
-                        className={`${styles.drawerToggleBtn} ${isRightDrawerOpen ? styles.active : ""}`}
-                        onClick={() => {
-                            setIsLeftDrawerOpen(false);
-                            setIsRightDrawerOpen((prev) => !prev);
-                        }}
-                        aria-label={
-                            viewMode === "breaks"
-                                ? t.breakaway.toggleAnalyticsDrawerAria
-                                : t.breakaway.toggleDetailsDrawerAria
-                        }
-                        aria-expanded={isRightDrawerOpen}
-                        title={viewMode === "breaks" ? t.breakaway.analytics : t.breakaway.details}
-                    >
-                        <svg
-                            width="15"
-                            height="15"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            aria-hidden="true"
+                    {viewMode !== "planner" && (
+                        <button
+                            type="button"
+                            className={`${styles.drawerToggleBtn} ${isRightDrawerOpen ? styles.active : ""}`}
+                            onClick={() => {
+                                setIsLeftDrawerOpen(false);
+                                setIsRightDrawerOpen((prev) => !prev);
+                            }}
+                            aria-label={
+                                viewMode === "breaks"
+                                    ? t.breakaway.toggleAnalyticsDrawerAria
+                                    : t.breakaway.toggleDetailsDrawerAria
+                            }
+                            aria-expanded={isRightDrawerOpen}
+                            title={viewMode === "breaks" ? t.breakaway.analytics : t.breakaway.details}
                         >
-                            <rect x="3" y="4" width="18" height="16" rx="2" />
-                            <path d="M15 4v16" />
-                        </svg>
-                    </button>
+                            <svg
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                aria-hidden="true"
+                            >
+                                <rect x="3" y="4" width="18" height="16" rx="2" />
+                                <path d="M15 4v16" />
+                            </svg>
+                        </button>
+                    )}
                 </div>
             </header>
 
@@ -613,7 +770,22 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     />
                 </div>
 
-                <main className={styles.mainSlot}>
+                <main
+                    className={[
+                        styles.mainSlot,
+                        calendarTransition === "zoomIn" ? styles.calendarZoomIn : "",
+                        calendarTransition === "zoomOut" ? styles.calendarZoomOut : "",
+                    ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    style={
+                        calendarTransition
+                            ? { transformOrigin: `${originX}% ${originY}%` }
+                            : undefined
+                    }
+                    onAnimationEnd={() => setCalendarTransition(null)}
+                    {...swipeHandlers}
+                >
                     {viewMode === "month" && (
                         <DesktopMonthView
                             currentDate={currentDate}
@@ -651,33 +823,55 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                             onLengthFilterChange={setBreaksLengthFilter}
                         />
                     )}
-                </main>
-
-                <div
-                    className={`${styles.rightSlot} ${
-                        isRightDrawerOpen ? styles.drawerOpen : ""
-                    }`}
-                >
-                    {viewMode === "breaks" ? (
-                        <BreaksAnalyticsPanel
-                            year={year}
-                            breakPlan={analyticsBreakPlan}
-                            onCloseDrawer={() => setIsRightDrawerOpen(false)}
-                        />
-                    ) : (
-                        <RightDetailPanel
+                    {viewMode === "planner" && IS_EXTENDED && (
+                        <DesktopYearPlannerView
                             currentDate={currentDate}
-                            selectedDateStr={effectiveSelectedDateStr}
                             holidaysData={holidaysData}
                             selectedCountries={selectedCountries}
                             settings={settings}
                             breakPlan={breakPlan}
+                            selectedDateStr={effectiveSelectedDateStr}
                             onSelectDate={handleSelectDate}
-                            onCloseDrawer={() => setIsRightDrawerOpen(false)}
+                            onOpenMonth={handleOpenMonth}
                         />
                     )}
-                </div>
+                </main>
+
+                {viewMode !== "planner" && (
+                    <div
+                        className={`${styles.rightSlot} ${
+                            isRightDrawerOpen ? styles.drawerOpen : ""
+                        }`}
+                    >
+                        {viewMode === "breaks" ? (
+                            <BreaksAnalyticsPanel
+                                year={year}
+                                breakPlan={analyticsBreakPlan}
+                                onCloseDrawer={() => setIsRightDrawerOpen(false)}
+                            />
+                        ) : (
+                            <RightDetailPanel
+                                currentDate={currentDate}
+                                selectedDateStr={effectiveSelectedDateStr}
+                                holidaysData={holidaysData}
+                                selectedCountries={selectedCountries}
+                                settings={settings}
+                                breakPlan={breakPlan}
+                                onSelectDate={handleSelectDate}
+                                onCloseDrawer={() => setIsRightDrawerOpen(false)}
+                            />
+                        )}
+                    </div>
+                )}
             </div>
+
+            <footer className={styles.bottomBar}>
+                <span className={styles.bottomMeta}>{t.breakaway.brandVersion}</span>
+                <AboutFooterLink
+                    className={styles.aboutLinkBtn}
+                    label={t.breakaway.aboutFaq}
+                />
+            </footer>
 
             <AddCountryModal
                 isOpen={isAddCountryOpen}

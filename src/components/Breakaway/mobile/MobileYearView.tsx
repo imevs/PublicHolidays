@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import { getSubregionName } from "../../../data/subregionNames.ts";
 import type { CalendarLayers, WeekStart } from "../../../hooks/useBreakawaySettings.ts";
+import { useHorizontalSwipe } from "../../../hooks/useHorizontalSwipe.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
 import type { CalendarEvent } from "../../../types/index.ts";
 import {
@@ -12,6 +13,7 @@ import {
 import { formatDateString, isWeekend } from "../../../utils/dateUtils.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { CountryFlag } from "../CountryFlag.tsx";
+import { TopBarLanguageSelector } from "../TopBarLanguageSelector.tsx";
 import styles from "./MobileYearView.module.css";
 import {
     formatMonthShort,
@@ -32,6 +34,9 @@ export interface MobileYearViewProps {
     countrySubregions: Readonly<Record<string, string>>;
     weekStart: WeekStart;
     layers: CalendarLayers;
+    calendarTransition?: "zoomIn" | "zoomOut" | null;
+    transitionOrigin?: string;
+    onTransitionEnd?: () => void;
     onYearChange: (year: number) => void;
     onSelectMonth: (month: number) => void;
     onSwitchToMonth: () => void;
@@ -46,67 +51,38 @@ interface DayVisualMeta {
     schoolColors: string[];
 }
 
-export const MobileYearView: React.FC<MobileYearViewProps> = ({
-    currentDate,
+interface MobileYearPaneProps {
+    year: number;
+    today: UTCDate;
+    holidaysData: readonly CalendarEvent[];
+    filteredEvents: readonly CalendarEvent[];
+    selectedCountries: readonly CountryCode[];
+    primaryCountry: CountryCode;
+    countrySubregions: Readonly<Record<string, string>>;
+    weekStart: WeekStart;
+    layers: CalendarLayers;
+    orderedWeekdays: readonly string[];
+    onSelectMonth: (month: number) => void;
+    activeMonthRef?: React.Ref<HTMLButtonElement>;
+    paneClassName: string;
+}
+
+const MobileYearPane: React.FC<MobileYearPaneProps> = ({
+    year,
+    today,
     holidaysData,
+    filteredEvents,
     selectedCountries,
     primaryCountry,
     countrySubregions,
     weekStart,
     layers,
-    onYearChange,
+    orderedWeekdays,
     onSelectMonth,
-    onSwitchToMonth,
-    onToday,
-    onOpenSearch,
-    onOpenLayers,
-    onOpenCountries,
+    activeMonthRef,
+    paneClassName,
 }) => {
-    const { t, format, intlLocale, getCountryName } = useTranslation();
-    const year = currentDate.getFullYear();
-    const today = useMemo(() => new UTCDate(), []);
-    const activeMonthRef = useRef<HTMLButtonElement | null>(null);
-
-    const [isRegionBannerDismissed, setIsRegionBannerDismissed] = useState<boolean>(() => {
-        try {
-            const raw =
-                typeof window !== "undefined"
-                    ? window.localStorage.getItem(BREAKAWAY_REGION_BANNER_DISMISSED_KEY)
-                    : null;
-            return raw === "1" || raw === "true";
-        } catch {
-            return false;
-        }
-    });
-
-    const effectivePrimary = selectedCountries.includes(primaryCountry)
-        ? primaryCountry
-        : selectedCountries[0];
-    const primarySub = effectivePrimary
-        ? (countrySubregions[effectivePrimary] ?? countrySubregions[effectivePrimary.toUpperCase()])
-        : undefined;
-    const primarySubName = primarySub && primarySub !== "ALL" ? getSubregionName(primarySub) : undefined;
-    const addedCountriesCount = Math.max(0, selectedCountries.length - 1);
-
-    const handleDismissRegionBanner = () => {
-        setIsRegionBannerDismissed(true);
-        try {
-            window.localStorage.setItem(BREAKAWAY_REGION_BANNER_DISMISSED_KEY, "1");
-        } catch {
-            // ignore storage errors
-        }
-    };
-
-    const yearOptions = useMemo(() => getYearOptions(year), [year]);
-    const orderedWeekdays = useMemo(
-        () => getOrderedWeekdays(t.dates.weekdaysShort, weekStart),
-        [t.dates.weekdaysShort, weekStart],
-    );
-
-    const filteredEvents = useMemo(
-        () => filterHolidaysBySubregion(holidaysData, selectedCountries, countrySubregions),
-        [holidaysData, selectedCountries, countrySubregions],
-    );
+    const { t, format, intlLocale } = useTranslation();
 
     const breakPlan = useMemo(
         () =>
@@ -184,175 +160,8 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
         return { dayMetaByDate: metaMap, monthHolidayCounts: monthCounts };
     }, [filteredEvents, year, layers.publicHolidays, layers.schoolHolidays, selectedCountries]);
 
-    const handleTodayClick = () => {
-        onToday();
-        if (activeMonthRef.current && typeof activeMonthRef.current.scrollIntoView === "function") {
-            activeMonthRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        }
-    };
-
     return (
-        <div className={styles.root}>
-            <div className={styles.topNav}>
-                <div className={styles.yearBtn}>
-                    <span>{year} ▾</span>
-                    <select
-                        className={styles.yearSelect}
-                        value={year}
-                        aria-label={t.controls.selectYear}
-                        onChange={(e) => onYearChange(Number(e.target.value))}
-                    >
-                        {yearOptions.map((y) => (
-                            <option key={y} value={y}>
-                                {y}
-                            </option>
-                        ))}
-                    </select>
-                </div>
-
-                <div className={styles.topNavGroup}>
-                    <button
-                        type="button"
-                        className={styles.todayPill}
-                        aria-label={t.controls.todayAria}
-                        onClick={handleTodayClick}
-                    >
-                        {t.controls.today}
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label={t.breakaway.searchHolidaysAria}
-                        onClick={onOpenSearch}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-                            <circle cx="9" cy="9" r="6" />
-                            <path d="M14 14l4 4" strokeLinecap="round" />
-                        </svg>
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label={t.breakaway.layersAndFiltersAria}
-                        onClick={onOpenLayers}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-                            <path d="M3 5h14M6 10h8M8.5 15h3" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <div className={styles.controlsStrip}>
-                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
-                    <button
-                        type="button"
-                        className={`${styles.segItem} ${styles.active}`}
-                        role="tab"
-                        aria-selected="true"
-                    >
-                        {t.breakaway.year}
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.segItem}
-                        role="tab"
-                        aria-selected="false"
-                        onClick={onSwitchToMonth}
-                    >
-                        {t.breakaway.month}
-                    </button>
-                </div>
-
-                {selectedCountries.length > 0 && (
-                    <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
-                        {selectedCountries.map((cc) => {
-                            const accent = getSelectedCountryAccent(cc, selectedCountries);
-                            const sub = countrySubregions[cc] ?? countrySubregions[cc.toUpperCase()];
-                            const subName = sub && sub !== "ALL" ? getSubregionName(sub) : undefined;
-                            return (
-                                <button
-                                    key={cc}
-                                    type="button"
-                                    className={styles.countryChip}
-                                    style={{
-                                        background: accent.soft,
-                                        borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
-                                        color: accent.ink,
-                                    }}
-                                    onClick={onOpenCountries}
-                                >
-                                    <CountryFlag countryCode={cc} size={15} decorative />
-                                    <span>
-                                        {cc}
-                                        {subName ? ` · ${subName}` : ""}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
-
-            {!isRegionBannerDismissed && effectivePrimary && (
-                <div className={styles.regionBanner}>
-                    <span className={styles.regionBannerText}>
-                        <CountryFlag countryCode={effectivePrimary} size={14} decorative />
-                        <span>
-                            {getCountryName(effectivePrimary)}
-                            {primarySubName ? ` · ${primarySubName}` : ""} {t.breakaway.detected}
-                            {addedCountriesCount > 0
-                                ? ` (${format(t.breakaway.addedMore, { count: addedCountriesCount })})`
-                                : ""} ·{" "}
-                            <button
-                                type="button"
-                                className={styles.regionBannerLink}
-                                onClick={onOpenCountries}
-                            >
-                                {t.breakaway.manage} ›
-                            </button>
-                        </span>
-                    </span>
-                    <button
-                        type="button"
-                        className={styles.regionBannerClose}
-                        aria-label={t.breakaway.dismissRegionBanner}
-                        onClick={handleDismissRegionBanner}
-                    >
-                        ×
-                    </button>
-                </div>
-            )}
-
-            {(layers.publicHolidays || layers.schoolHolidays || layers.longWeekends || layers.bridgeDays) && (
-                <div className={styles.yearLegend} aria-label={t.breakaway.yearLegendAria}>
-                    {layers.publicHolidays && (
-                        <span className={styles.ylItem}>
-                            <i className={styles.ylDot} aria-hidden="true" />
-                            {t.breakaway.holidayShort}
-                        </span>
-                    )}
-                    {layers.schoolHolidays && (
-                        <span className={styles.ylItem}>
-                            <i className={styles.ylBar} aria-hidden="true" />
-                            {t.breakaway.schoolBarShort}
-                        </span>
-                    )}
-                    {layers.longWeekends && (
-                        <span className={styles.ylItem}>
-                            <i className={styles.ylLw} aria-hidden="true" />
-                            {t.breakaway.longWkndShort}
-                        </span>
-                    )}
-                    {layers.bridgeDays && (
-                        <span className={styles.ylItem}>
-                            <i className={styles.ylBr} aria-hidden="true" />
-                            {t.breakaway.bridgePlusOne}
-                        </span>
-                    )}
-                </div>
-            )}
-
+        <div className={paneClassName}>
             <div className={styles.yearGrid} role="region" aria-label={format(t.breakaway.yearOverviewMobileAria, { year })}>
                 {Array.from({ length: 12 }, (_, month) => {
                     const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
@@ -364,7 +173,7 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                     return (
                         <button
                             key={month}
-                            ref={isCurrentMonth ? activeMonthRef : undefined}
+                            ref={isCurrentMonth && activeMonthRef ? activeMonthRef : undefined}
                             type="button"
                             className={`${styles.mm} ${isCurrentMonth ? styles.mmActive : ""}`}
                             aria-label={`${t.dates.months[month] ?? shortLabel} ${year}`}
@@ -462,6 +271,388 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                         </button>
                     );
                 })}
+            </div>
+        </div>
+    );
+};
+
+export const MobileYearView: React.FC<MobileYearViewProps> = ({
+    currentDate,
+    holidaysData,
+    selectedCountries,
+    primaryCountry,
+    countrySubregions,
+    weekStart,
+    layers,
+    calendarTransition,
+    transitionOrigin,
+    onTransitionEnd,
+    onYearChange,
+    onSelectMonth,
+    onSwitchToMonth,
+    onToday,
+    onOpenSearch,
+    onOpenLayers,
+    onOpenCountries,
+}) => {
+    const { t, format, getCountryName } = useTranslation();
+    const year = currentDate.getFullYear();
+    const today = useMemo(() => new UTCDate(), []);
+    const activeMonthRef = useRef<HTMLButtonElement | null>(null);
+    const lastDragSideRef = useRef<"prev" | "next" | null>(null);
+
+    const [isRegionBannerDismissed, setIsRegionBannerDismissed] = useState<boolean>(() => {
+        try {
+            const raw =
+                typeof window !== "undefined"
+                    ? window.localStorage.getItem(BREAKAWAY_REGION_BANNER_DISMISSED_KEY)
+                    : null;
+            return raw === "1" || raw === "true";
+        } catch {
+            return false;
+        }
+    });
+
+    const effectivePrimary = selectedCountries.includes(primaryCountry)
+        ? primaryCountry
+        : selectedCountries[0];
+    const primarySub = effectivePrimary
+        ? (countrySubregions[effectivePrimary] ?? countrySubregions[effectivePrimary.toUpperCase()])
+        : undefined;
+    const primarySubName = primarySub && primarySub !== "ALL" ? getSubregionName(primarySub) : undefined;
+    const addedCountriesCount = Math.max(0, selectedCountries.length - 1);
+
+    const handleDismissRegionBanner = () => {
+        setIsRegionBannerDismissed(true);
+        try {
+            window.localStorage.setItem(BREAKAWAY_REGION_BANNER_DISMISSED_KEY, "1");
+        } catch {
+            // ignore storage errors
+        }
+    };
+
+    const yearOptions = useMemo(() => getYearOptions(year), [year]);
+    const orderedWeekdays = useMemo(
+        () => getOrderedWeekdays(t.dates.weekdaysShort, weekStart),
+        [t.dates.weekdaysShort, weekStart],
+    );
+
+    const filteredEvents = useMemo(
+        () => filterHolidaysBySubregion(holidaysData, selectedCountries, countrySubregions),
+        [holidaysData, selectedCountries, countrySubregions],
+    );
+
+    const handleTodayClick = () => {
+        onToday();
+        if (activeMonthRef.current && typeof activeMonthRef.current.scrollIntoView === "function") {
+            activeMonthRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+    };
+
+    const swipe = useHorizontalSwipe({
+        onSwipeLeft: () => onYearChange(year + 1),
+        onSwipeRight: () => onYearChange(year - 1),
+        animateTransition: true,
+    });
+
+    if (swipe.settlingDirection === "right" || swipe.dragOffset > 0) {
+        lastDragSideRef.current = "prev";
+    } else if (swipe.settlingDirection === "left" || swipe.dragOffset < 0) {
+        lastDragSideRef.current = "next";
+    } else if (!swipe.isDragging && !swipe.isTransitioning) {
+        lastDragSideRef.current = null;
+    }
+
+    const showAdjacent = swipe.isDragging || swipe.isTransitioning;
+    const showPrevYear =
+        showAdjacent &&
+        (swipe.settlingDirection === "right" ||
+            swipe.dragOffset > 0 ||
+            (swipe.dragOffset === 0 && lastDragSideRef.current === "prev"));
+    const showNextYear =
+        showAdjacent &&
+        (swipe.settlingDirection === "left" ||
+            swipe.dragOffset < 0 ||
+            (swipe.dragOffset === 0 && lastDragSideRef.current === "next"));
+
+    const trackTransform = swipe.isDragging
+        ? `translateX(${swipe.dragOffset}px)`
+        : swipe.settlingDirection === "left"
+            ? "translateX(-100%)"
+            : swipe.settlingDirection === "right"
+                ? "translateX(100%)"
+                : "translateX(0)";
+
+    const trackTransition = swipe.isDragging
+        ? "none"
+        : swipe.settlingDirection !== null
+            ? "transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)"
+            : swipe.isTransitioning
+                ? "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)"
+                : "none";
+
+    return (
+        <div
+            className={styles.root}
+            data-calendar-transition={calendarTransition ?? undefined}
+            {...swipe.handlers}
+        >
+            <div className={styles.topNav}>
+                <div className={styles.yearSwitcher}>
+                    <button
+                        type="button"
+                        className={styles.navArrow}
+                        aria-label={t.controls.previousYearAria}
+                        onClick={() => swipe.triggerSlide("right")}
+                    >
+                        ‹
+                    </button>
+                    <div className={styles.yearPicker}>
+                        <span className={styles.yearLabel}>
+                            {year} <span className={styles.caret} aria-hidden="true">▾</span>
+                        </span>
+                        <select
+                            className={styles.yearSelect}
+                            value={year}
+                            aria-label={t.controls.selectYear}
+                            onChange={(e) => onYearChange(Number(e.target.value))}
+                        >
+                            {yearOptions.map((y) => (
+                                <option key={y} value={y}>
+                                    {y}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                    <button
+                        type="button"
+                        className={styles.navArrow}
+                        aria-label={t.controls.nextYearAria}
+                        onClick={() => swipe.triggerSlide("left")}
+                    >
+                        ›
+                    </button>
+                </div>
+
+                <div className={styles.topNavGroup}>
+                    <button
+                        type="button"
+                        className={styles.todayPill}
+                        aria-label={t.controls.todayAria}
+                        onClick={handleTodayClick}
+                    >
+                        {t.controls.today}
+                    </button>
+                    <TopBarLanguageSelector variant="mobile" />
+                    <button
+                        type="button"
+                        className={styles.iconBtn}
+                        aria-label={t.breakaway.searchHolidaysAria}
+                        onClick={onOpenSearch}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                            <circle cx="9" cy="9" r="6" />
+                            <path d="M14 14l4 4" strokeLinecap="round" />
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.iconBtn}
+                        aria-label={t.breakaway.layersAndFiltersAria}
+                        onClick={onOpenLayers}
+                    >
+                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                            <path d="M3 5h14M6 10h8M8.5 15h3" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div className={styles.controlsStrip}>
+                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${styles.active}`}
+                        role="tab"
+                        aria-selected="true"
+                    >
+                        {t.breakaway.year}
+                    </button>
+                    <button
+                        type="button"
+                        className={styles.segItem}
+                        role="tab"
+                        aria-selected="false"
+                        onClick={onSwitchToMonth}
+                    >
+                        {t.breakaway.month}
+                    </button>
+                </div>
+
+                {selectedCountries.length > 0 && (
+                    <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
+                        {selectedCountries.map((cc) => {
+                            const accent = getSelectedCountryAccent(cc, selectedCountries);
+                            const sub = countrySubregions[cc] ?? countrySubregions[cc.toUpperCase()];
+                            const subName = sub && sub !== "ALL" ? getSubregionName(sub) : undefined;
+                            return (
+                                <button
+                                    key={cc}
+                                    type="button"
+                                    className={styles.countryChip}
+                                    style={{
+                                        background: accent.soft,
+                                        borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
+                                        color: accent.ink,
+                                    }}
+                                    onClick={onOpenCountries}
+                                >
+                                    <CountryFlag countryCode={cc} size={15} decorative />
+                                    <span>
+                                        {getCountryName(cc)}
+                                        {subName ? ` · ${subName}` : ""}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
+            {!isRegionBannerDismissed && effectivePrimary && (
+                <div className={styles.regionBanner}>
+                    <span className={styles.regionBannerText}>
+                        <CountryFlag countryCode={effectivePrimary} size={14} decorative />
+                        <span>
+                            {getCountryName(effectivePrimary)}
+                            {primarySubName ? ` · ${primarySubName}` : ""} {t.breakaway.detected}
+                            {addedCountriesCount > 0
+                                ? ` (${format(t.breakaway.addedMore, { count: addedCountriesCount })})`
+                                : ""} ·{" "}
+                            <button
+                                type="button"
+                                className={styles.regionBannerLink}
+                                onClick={onOpenCountries}
+                            >
+                                {t.breakaway.manage} ›
+                            </button>
+                        </span>
+                    </span>
+                    <button
+                        type="button"
+                        className={styles.regionBannerClose}
+                        aria-label={t.breakaway.dismissRegionBanner}
+                        onClick={handleDismissRegionBanner}
+                    >
+                        ×
+                    </button>
+                </div>
+            )}
+
+            {(layers.publicHolidays || layers.schoolHolidays || layers.longWeekends || layers.bridgeDays) && (
+                <div className={styles.yearLegend} aria-label={t.breakaway.yearLegendAria}>
+                    {layers.publicHolidays && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylDot} aria-hidden="true" />
+                            {t.breakaway.holidayShort}
+                        </span>
+                    )}
+                    {layers.schoolHolidays && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylBar} aria-hidden="true" />
+                            {t.breakaway.schoolBarShort}
+                        </span>
+                    )}
+                    {layers.longWeekends && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylLw} aria-hidden="true" />
+                            {t.breakaway.longWkndShort}
+                        </span>
+                    )}
+                    {layers.bridgeDays && (
+                        <span className={styles.ylItem}>
+                            <i className={styles.ylBr} aria-hidden="true" />
+                            {t.breakaway.bridgePlusOne}
+                        </span>
+                    )}
+                </div>
+            )}
+
+            <div
+                className={[
+                    styles.swipeViewport,
+                    calendarTransition === "zoomIn" ? styles.calendarZoomIn : "",
+                    calendarTransition === "zoomOut" ? styles.calendarZoomOut : "",
+                ]
+                    .filter(Boolean)
+                    .join(" ")}
+                style={
+                    calendarTransition && transitionOrigin
+                        ? { transformOrigin: transitionOrigin }
+                        : undefined
+                }
+                onAnimationEnd={(e) => {
+                    if (e.target === e.currentTarget) {
+                        onTransitionEnd?.();
+                    }
+                }}
+                data-calendar-transition={calendarTransition ?? undefined}
+            >
+                <div
+                    className={styles.swipeTrack}
+                    style={{
+                        transform: trackTransform,
+                        transition: trackTransition,
+                    }}
+                >
+                    {showPrevYear && (
+                        <MobileYearPane
+                            year={year - 1}
+                            today={today}
+                            holidaysData={holidaysData}
+                            filteredEvents={filteredEvents}
+                            selectedCountries={selectedCountries}
+                            primaryCountry={primaryCountry}
+                            countrySubregions={countrySubregions}
+                            weekStart={weekStart}
+                            layers={layers}
+                            orderedWeekdays={orderedWeekdays}
+                            onSelectMonth={onSelectMonth}
+                            paneClassName={`${styles.adjacentPane} ${styles.prevPane}`}
+                        />
+                    )}
+                    <MobileYearPane
+                        year={year}
+                        today={today}
+                        holidaysData={holidaysData}
+                        filteredEvents={filteredEvents}
+                        selectedCountries={selectedCountries}
+                        primaryCountry={primaryCountry}
+                        countrySubregions={countrySubregions}
+                        weekStart={weekStart}
+                        layers={layers}
+                        orderedWeekdays={orderedWeekdays}
+                        onSelectMonth={onSelectMonth}
+                        activeMonthRef={activeMonthRef}
+                        paneClassName={styles.swipePane}
+                    />
+                    {showNextYear && (
+                        <MobileYearPane
+                            year={year + 1}
+                            today={today}
+                            holidaysData={holidaysData}
+                            filteredEvents={filteredEvents}
+                            selectedCountries={selectedCountries}
+                            primaryCountry={primaryCountry}
+                            countrySubregions={countrySubregions}
+                            weekStart={weekStart}
+                            layers={layers}
+                            orderedWeekdays={orderedWeekdays}
+                            onSelectMonth={onSelectMonth}
+                            paneClassName={`${styles.adjacentPane} ${styles.nextPane}`}
+                        />
+                    )}
+                </div>
             </div>
 
             <div className={styles.zoomHint}>{t.breakaway.tapMonthToZoom}</div>

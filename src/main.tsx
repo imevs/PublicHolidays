@@ -45,6 +45,12 @@ const router = createBrowserRouter([
                 path: "Holidays",
                 Component: Holidays,
             },
+            {
+                path: "About",
+                async lazy() {
+                    return { Component: (await import("./components/Breakaway/SeoInfoPage.tsx")).SeoInfoPage };
+                },
+            },
             ...(ALLOW_CUSTOMIZATION
                 ? [
                     {

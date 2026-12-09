@@ -1,5 +1,5 @@
 import React from "react";
-import { useNavigate } from "react-router";
+import { useInRouterContext, useNavigate } from "react-router";
 import { APP_BASE_NAME } from "../../consts.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import { ALLOW_CUSTOMIZATION, EUROPE_ONLY, IS_FREE, MAX_COUNTRIES } from "../../config/edition.ts";
@@ -10,6 +10,7 @@ import styles from "./SeoLandingSection.module.css";
 interface SeoLandingSectionProps {
     activeRoute: "Holidays" | "EditEvents";
     onHighlightLongHolidays?: () => void;
+    onPresetClick?: (nextHash: string) => void;
 }
 
 interface PresetConfig {
@@ -27,12 +28,23 @@ const PRESETS: readonly PresetConfig[] = [
     { key: "asiaPacific", countries: "JP,KR,AU,NZ,IN" },
 ];
 
+function useOptionalNavigate(): ((to: string) => void) | null {
+    const inRouter = typeof useInRouterContext === "function" ? useInRouterContext() : false;
+    try {
+        const nav = useNavigate();
+        return nav;
+    } catch {
+        return inRouter ? null : null;
+    }
+}
+
 export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
     activeRoute,
     onHighlightLongHolidays,
+    onPresetClick,
 }) => {
     const { t } = useTranslation();
-    const navigate = useNavigate();
+    const navigate = useOptionalNavigate();
     const seo = t.seoLanding;
 
     const features = [
@@ -104,8 +116,17 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
         const nextHash = decodeURIComponent(params.toString());
 
         sessionStorage.setItem("skipMonthScroll", "1");
+        if (onPresetClick) {
+            onPresetClick(nextHash);
+            return;
+        }
         if (activeRoute === "EditEvents") {
-            navigate(`/${APP_BASE_NAME}/Holidays#${nextHash}`);
+            const target = `/${APP_BASE_NAME}/Holidays#${nextHash}`;
+            if (navigate) {
+                navigate(target);
+            } else {
+                window.location.assign(target);
+            }
         } else {
             window.location.hash = nextHash;
         }
@@ -118,7 +139,12 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
         }
         if (activeRoute === "EditEvents") {
             sessionStorage.setItem("enableLongHolidays", "1");
-            navigate(`/${APP_BASE_NAME}/Holidays${window.location.hash}`);
+            const target = `/${APP_BASE_NAME}/Holidays${window.location.hash}`;
+            if (navigate) {
+                navigate(target);
+            } else {
+                window.location.assign(target);
+            }
         }
     };
 

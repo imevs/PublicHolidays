@@ -18,7 +18,6 @@ import styles from "./RightDetailPanel.module.css";
 import {
     buildBreakICSEvents,
     buildFilteredEventsIndex,
-    formatCountryCodeLabel,
     formatDateRangeLabel,
     formatFullDateLabel,
     formatShortMonthDay,
@@ -183,15 +182,12 @@ export const RightDetailPanel: React.FC<RightDetailPanelProps> = ({
         return primaryHoliday.countryCodes.map((cc) => {
             const activeSub = settings.countrySubregions[cc];
             const evSub = byCountry.get(cc)?.[0]?.subregion;
-            const subLabel =
-                activeSub && activeSub !== "ALL"
-                    ? getSubregionName(activeSub)
-                    : evSub
-                        ? getSubregionName(evSub)
-                        : getCountryName(cc);
+            const subCode = activeSub && activeSub !== "ALL" ? activeSub : evSub;
+            const subName = subCode ? getSubregionName(subCode) : undefined;
+            const countryName = getCountryName(cc);
             return {
                 countryCode: cc,
-                label: `${formatCountryCodeLabel(cc)} · ${subLabel}`,
+                label: subName ? `${countryName} · ${subName}` : countryName,
                 accent: getSelectedCountryAccent(cc, selectedCountries),
             };
         });
@@ -514,7 +510,7 @@ export const RightDetailPanel: React.FC<RightDetailPanelProps> = ({
                                 typeText = t.breakaway.bridgePlusOne;
                             } else if (d.kind === "holiday") {
                                 typeText = isWknd
-                                    ? `${t.breakaway.wkndAbbr} · ${d.countryCodes.map(formatCountryCodeLabel).join(",")}`
+                                    ? `${t.breakaway.wkndAbbr} · ${d.countryCodes.map((cc) => getCountryName(cc)).join(", ")}`
                                     : t.breakaway.publicKind;
                             }
                             return (

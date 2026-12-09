@@ -359,7 +359,7 @@ export const HolidayDetailSheet: React.FC<HolidayDetailSheetProps> = ({
                                     : d.kind === "holiday"
                                         ? t.breakaway.publicKind
                                         : d.countryCodes.length > 0
-                                            ? `${t.breakaway.wkndAbbr} · ${d.countryCodes[0]}`
+                                            ? `${t.breakaway.wkndAbbr} · ${getCountryName(d.countryCodes[0])}`
                                             : t.breakaway.weekend;
                                 return (
                                     <div

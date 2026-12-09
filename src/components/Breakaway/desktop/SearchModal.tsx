@@ -106,7 +106,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     title: g.displayName,
                     subtitle:
                         localText && localText !== g.displayName
-                            ? `${localText} · ${g.countryCodes.map(formatCountryCodeLabel).join(", ")}`
+                            ? `${localText} · ${g.countryCodes.map((cc) => getCountryName(cc)).join(", ")}`
                             : g.countryCodes.map((cc) => getCountryName(cc)).join(", "),
                     dateLabel: formatShortMonthDay(dateStr, intlLocale),
                     kind: "public",
@@ -148,7 +148,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     dateStr: start,
                     endDateStr: end,
                     title: localized,
-                    subtitle: `${countryLabel} (${formatCountryCodeLabel(sample.countryCode)})`,
+                    subtitle: countryLabel,
                     dateLabel: formatDateRangeLabel(start, end, intlLocale),
                     kind: "school",
                     countries: [sample.countryCode],

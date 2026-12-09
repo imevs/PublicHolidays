@@ -344,6 +344,18 @@
   min-width: 0;
 }
 
+.sbCountryTime {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .sbCountryName {
   font-size: 12px;
   font-weight: 700;
@@ -483,9 +495,15 @@
   transition: background 0.15s ease, border-color 0.15s ease;
 }
 
-.sbLayerRow:hover {
+.sbLayerRow:hover:not(:disabled) {
   background: var(--bg-muted);
   border-color: var(--border-strong);
+}
+
+.sbLayerRowDisabled,
+.sbLayerRow:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .sbLayerLeft {

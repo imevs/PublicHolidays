@@ -149,7 +149,7 @@ describe("UI language selection and multi-language switching", () => {
     );
 
     it.each(TARGET_LANGUAGES)(
-        "switches all UI labels, validation tooltips, import modal, and EventPopup on AnyEvents to %s",
+        "switches all UI labels, validation tooltips, import modal, and editor form on Breakaway v2 AnyEvents to %s",
         async (lang) => {
             localStorage.setItem(
                 STORAGE_KEY,
@@ -158,10 +158,13 @@ describe("UI language selection and multi-language switching", () => {
             window.location.hash = "date=2025-09-01&mode=year";
             const dict = TRANSLATIONS[lang];
 
-            const { container } = render(<AnyEvents />);
+            const { container } = render(
+                <LanguageProvider>
+                    <AnyEvents />
+                </LanguageProvider>
+            );
 
-            const langSelect = screen.getByLabelText(TRANSLATIONS.en.languageSelector.ariaLabel) as HTMLSelectElement;
-            fireEvent.change(langSelect, { target: { value: lang } });
+            selectLanguageViaSettingsModal(lang);
 
             await waitFor(() => {
                 expect(document.documentElement.lang).toBe(lang);
@@ -174,7 +177,7 @@ describe("UI language selection and multi-language switching", () => {
             expect(document.querySelector("meta[name=\"keywords\"]")?.getAttribute("content")).toBe(
                 dict.app.eventsMetaKeywords.replace(/\{year\}/g, "2025")
             );
-            expect(screen.getAllByRole("heading", { level: 1 })[0]).toHaveTextContent(dict.app.eventsTitle);
+            expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(dict.breakaway.customEventsEditor);
             expect(screen.getByText(dict.app.eventsSubtitle)).toBeInTheDocument();
 
             // EventListInput label and validation tooltip
@@ -195,13 +198,10 @@ describe("UI language selection and multi-language switching", () => {
             expect(screen.getByRole("button", { name: dict.eventListInputButtons.loadIcsButton })).toBeInTheDocument();
             fireEvent.click(screen.getByRole("button", { name: dict.eventListInputButtons.cancelButton }));
 
-            // Day popup & EventPopup
-            const sept10Cell = screen.getAllByText("🎂")[0].closest("[data-month=\"9\"]")!;
-            fireEvent.click(sept10Cell);
+            // Selecting Sept 10 updates editor form and displays Events on Date
+            fireEvent.click(screen.getByRole("button", { name: "2025-09-10" }));
 
             expect(screen.getByText(dict.calendarGrid.eventsOnDate.replace("{date}", "2025-09-10"))).toBeInTheDocument();
-            fireEvent.click(screen.getByRole("button", { name: dict.calendarGrid.addEvent }));
-
             expect(
                 screen.getByText(dict.eventPopup.addEventForDate.replace("{date}", "2025-09-10"))
             ).toBeInTheDocument();
@@ -214,8 +214,7 @@ describe("UI language selection and multi-language switching", () => {
             expect(screen.getByText(dict.eventPopup.highlightColorLabel)).toBeInTheDocument();
             expect(screen.getByRole("button", { name: dict.eventPopup.colors.teal })).toBeInTheDocument();
             expect(screen.getByRole("button", { name: dict.eventPopup.colors.red })).toBeInTheDocument();
-            expect(screen.getByRole("button", { name: dict.eventPopup.saveButton })).toBeInTheDocument();
-            expect(screen.getByRole("button", { name: dict.eventPopup.cancelButton })).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: dict.breakaway.addEventBtn })).toBeInTheDocument();
 
             // Sample/user event content stays untranslated
             const eventsTextarea = container.querySelector("#events-data") as HTMLTextAreaElement;
