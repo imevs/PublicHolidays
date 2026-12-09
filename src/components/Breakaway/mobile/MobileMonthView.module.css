@@ -11,7 +11,8 @@
   flex: 1;
   min-height: 0;
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: visible;
   display: flex;
   flex-direction: column;
 }
@@ -30,7 +31,12 @@
   top: 0;
   bottom: 0;
   width: 100%;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.monthBody.adjacentPane {
+  overflow: hidden;
 }
 
 .prevPane {
@@ -315,7 +321,7 @@
   width: 100%;
   min-width: 100%;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .calendarCol {
@@ -539,15 +545,15 @@
 }
 
 .agendaWrap {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 0;
   background: var(--bg-subtle);
   border-top: 1px solid var(--border);
-  padding: 10px 14px 10px;
+  padding: 10px 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 7px;
-  overflow-y: auto;
+  overflow-y: visible;
 }
 
 .agendaTitle {
@@ -700,7 +706,7 @@
     grid-template-columns: minmax(0, 1.6fr) minmax(180px, 1fr);
     gap: 8px;
     padding: 0 10px 4px;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .calendarCol {
@@ -776,8 +782,8 @@
     margin-top: 0;
     border-top: 0;
     border-inline-start: 1px solid var(--border);
-    padding: 4px 8px 6px;
+    padding: 4px 8px 12px;
     height: 100%;
-    overflow-y: auto;
+    overflow-y: visible;
   }
 }

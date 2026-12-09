@@ -4,10 +4,11 @@ import { ALLOW_CUSTOMIZATION, IS_EXTENDED } from "../../../config/edition.ts";
 import { APP_BASE_NAME } from "../../../consts.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
-import { useHorizontalSwipe } from "../../../hooks/useHorizontalSwipe.ts";
+import { useHorizontalSwipe, useSwipeTrackState } from "../../../hooks/useHorizontalSwipe.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
 import type { CalendarEvent } from "../../../types/index.ts";
 import {
+    type BreakPlanResult,
     computeAggregatedBreaksForYear,
     computeAnalyticsFromBreaks,
     computeBreaksForYear,
@@ -168,6 +169,17 @@ const EditEventsTopBarLink: React.FC<{ className: string; label: string }> = ({
         </a>
     );
 };
+
+function stepDate(date: UTCDate, viewMode: DesktopViewMode, delta: number): UTCDate {
+    const next = new UTCDate(date);
+    if (viewMode === "month") {
+        next.setDate(1);
+        next.setMonth(date.getMonth() + delta);
+    } else {
+        next.setFullYear(date.getFullYear() + delta);
+    }
+    return next;
+}
 
 export const DesktopShell: React.FC<DesktopShellProps> = ({
     currentDate,
@@ -382,22 +394,13 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
 
     const handleStepDate = useCallback(
         (delta: number) => {
-            if (viewMode === "month") {
-                if (onNavigateMonth) {
-                    onNavigateMonth(delta);
-                } else {
-                    const next = new UTCDate(currentDate);
-                    next.setDate(1);
-                    next.setMonth(month + delta);
-                    onDateChange(next);
-                }
-            } else {
-                const next = new UTCDate(currentDate);
-                next.setFullYear(year + delta);
-                onDateChange(next);
+            if (viewMode === "month" && onNavigateMonth) {
+                onNavigateMonth(delta);
+                return;
             }
+            onDateChange(stepDate(currentDate, viewMode, delta));
         },
-        [viewMode, onNavigateMonth, currentDate, month, year, onDateChange],
+        [viewMode, onNavigateMonth, currentDate, onDateChange],
     );
 
     const handleTodayClick = () => {
@@ -458,7 +461,146 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     const swipeHandlers = useHorizontalSwipe({
         onSwipeLeft: () => handleStepDate(1),
         onSwipeRight: () => handleStepDate(-1),
+        enableWheel: true,
+        enableMouseDrag: true,
+        animateTransition: true,
     });
+    const { showPrev, showNext, trackTransform, trackTransition } = useSwipeTrackState(swipeHandlers);
+
+    const computeAdjacentBreakPlan = useCallback(
+        (targetYear: number): BreakPlanResult => {
+            if (targetYear === year) {
+                return viewMode === "breaks" ? breaksBasePlan : breakPlan;
+            }
+            if (viewMode === "breaks") {
+                if (effectiveBreaksCountryFilter !== "ALL") {
+                    return computeBreaksForYear(
+                        targetYear,
+                        holidaysData,
+                        [effectiveBreaksCountryFilter],
+                        effectiveBreaksCountryFilter,
+                        settings.countrySubregions,
+                        { includeBridges: settings.storedLayers.bridgeDays },
+                    );
+                }
+                return computeAggregatedBreaksForYear(
+                    targetYear,
+                    holidaysData,
+                    selectedCountries,
+                    settings.primaryCountry,
+                    settings.countrySubregions,
+                    { includeBridges: settings.layers.bridgeDays },
+                );
+            }
+            return computeBreaksForYear(
+                targetYear,
+                holidaysData,
+                selectedCountries,
+                settings.primaryCountry,
+                settings.countrySubregions,
+                { includeBridges: settings.layers.bridgeDays },
+            );
+        },
+        [
+            year,
+            viewMode,
+            breaksBasePlan,
+            breakPlan,
+            effectiveBreaksCountryFilter,
+            holidaysData,
+            settings.countrySubregions,
+            settings.storedLayers.bridgeDays,
+            settings.layers.bridgeDays,
+            settings.primaryCountry,
+            selectedCountries,
+        ],
+    );
+
+    const prevDate = useMemo(
+        () => (showPrev ? stepDate(currentDate, viewMode, -1) : null),
+        [showPrev, currentDate, viewMode],
+    );
+    const nextDate = useMemo(
+        () => (showNext ? stepDate(currentDate, viewMode, 1) : null),
+        [showNext, currentDate, viewMode],
+    );
+    const prevBreakPlan = useMemo(
+        () => (prevDate ? computeAdjacentBreakPlan(prevDate.getFullYear()) : null),
+        [prevDate, computeAdjacentBreakPlan],
+    );
+    const nextBreakPlan = useMemo(
+        () => (nextDate ? computeAdjacentBreakPlan(nextDate.getFullYear()) : null),
+        [nextDate, computeAdjacentBreakPlan],
+    );
+
+    const renderMainView = (
+        targetDate: UTCDate,
+        targetBreakPlan: BreakPlanResult,
+        isAdjacent: boolean,
+    ) => {
+        const selectedStr = isAdjacent ? ("" as DateString) : effectiveSelectedDateStr;
+        const onSelect = isAdjacent ? () => {} : handleSelectDate;
+        const onOpen = isAdjacent ? () => {} : handleOpenMonth;
+
+        if (viewMode === "month") {
+            return (
+                <DesktopMonthView
+                    currentDate={targetDate}
+                    holidaysData={holidaysData}
+                    selectedCountries={selectedCountries}
+                    settings={settings}
+                    breakPlan={targetBreakPlan}
+                    selectedDateStr={selectedStr}
+                    onSelectDate={onSelect}
+                />
+            );
+        }
+        if (viewMode === "year") {
+            return (
+                <DesktopYearView
+                    currentDate={targetDate}
+                    holidaysData={holidaysData}
+                    selectedCountries={selectedCountries}
+                    settings={settings}
+                    breakPlan={targetBreakPlan}
+                    selectedDateStr={selectedStr}
+                    onSelectDate={onSelect}
+                    onOpenMonth={onOpen}
+                />
+            );
+        }
+        if (viewMode === "breaks") {
+            return (
+                <DesktopBreaksView
+                    year={targetDate.getFullYear()}
+                    holidaysData={holidaysData}
+                    selectedCountries={selectedCountries}
+                    settings={settings}
+                    breakPlan={targetBreakPlan}
+                    onSelectBreakDate={isAdjacent ? () => {} : handleSelectBreakDate}
+                    countryFilter={effectiveBreaksCountryFilter}
+                    onCountryFilterChange={isAdjacent ? undefined : setBreaksCountryFilter}
+                    lengthFilter={breaksLengthFilter}
+                    onLengthFilterChange={isAdjacent ? undefined : setBreaksLengthFilter}
+                />
+            );
+        }
+        if (viewMode === "planner" && IS_EXTENDED) {
+            return (
+                <DesktopYearPlannerView
+                    currentDate={targetDate}
+                    holidaysData={holidaysData}
+                    selectedCountries={selectedCountries}
+                    settings={settings}
+                    breakPlan={targetBreakPlan}
+                    selectedDateStr={selectedStr}
+                    onSelectDate={onSelect}
+                    onOpenMonth={onOpen}
+                />
+            );
+        }
+        return null;
+    };
 
     const gridCol = month % 4;
     const gridRow = Math.floor(month / 4);
@@ -783,58 +925,45 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                             ? { transformOrigin: `${originX}% ${originY}%` }
                             : undefined
                     }
-                    onAnimationEnd={() => setCalendarTransition(null)}
-                    {...swipeHandlers}
+                    onAnimationEnd={(e) => {
+                        if (e.target === e.currentTarget) {
+                            setCalendarTransition(null);
+                        }
+                    }}
+                    {...swipeHandlers.handlers}
                 >
-                    {viewMode === "month" && (
-                        <DesktopMonthView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={selectedCountries}
-                            settings={settings}
-                            breakPlan={breakPlan}
-                            selectedDateStr={effectiveSelectedDateStr}
-                            onSelectDate={handleSelectDate}
-                        />
-                    )}
-                    {viewMode === "year" && (
-                        <DesktopYearView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={selectedCountries}
-                            settings={settings}
-                            breakPlan={breakPlan}
-                            selectedDateStr={effectiveSelectedDateStr}
-                            onSelectDate={handleSelectDate}
-                            onOpenMonth={handleOpenMonth}
-                        />
-                    )}
-                    {viewMode === "breaks" && (
-                        <DesktopBreaksView
-                            year={year}
-                            holidaysData={holidaysData}
-                            selectedCountries={selectedCountries}
-                            settings={settings}
-                            breakPlan={breaksBasePlan}
-                            onSelectBreakDate={handleSelectBreakDate}
-                            countryFilter={effectiveBreaksCountryFilter}
-                            onCountryFilterChange={setBreaksCountryFilter}
-                            lengthFilter={breaksLengthFilter}
-                            onLengthFilterChange={setBreaksLengthFilter}
-                        />
-                    )}
-                    {viewMode === "planner" && IS_EXTENDED && (
-                        <DesktopYearPlannerView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={selectedCountries}
-                            settings={settings}
-                            breakPlan={breakPlan}
-                            selectedDateStr={effectiveSelectedDateStr}
-                            onSelectDate={handleSelectDate}
-                            onOpenMonth={handleOpenMonth}
-                        />
-                    )}
+                    <div className={styles.swipeViewport}>
+                        <div
+                            className={[
+                                styles.swipeTrack,
+                                swipeHandlers.isDragging ? styles.swipeDragging : "",
+                            ]
+                                .filter(Boolean)
+                                .join(" ")}
+                            style={{
+                                transform: trackTransform,
+                                transition: trackTransition,
+                            }}
+                        >
+                            {showPrev && prevDate && prevBreakPlan && (
+                                <div className={`${styles.adjacentPane} ${styles.prevPane}`}>
+                                    {renderMainView(prevDate, prevBreakPlan, true)}
+                                </div>
+                            )}
+                            <div className={styles.swipePane}>
+                                {renderMainView(
+                                    currentDate,
+                                    viewMode === "breaks" ? breaksBasePlan : breakPlan,
+                                    false,
+                                )}
+                            </div>
+                            {showNext && nextDate && nextBreakPlan && (
+                                <div className={`${styles.adjacentPane} ${styles.nextPane}`}>
+                                    {renderMainView(nextDate, nextBreakPlan, true)}
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </main>
 
                 {viewMode !== "planner" && (

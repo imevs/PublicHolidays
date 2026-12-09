@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useInRouterContext, useNavigate } from "react-router";
 import { APP_BASE_NAME } from "../../consts.ts";
 import type { BreakawaySettingsResult } from "../../hooks/useBreakawaySettings.ts";
-import { useHorizontalSwipe } from "../../hooks/useHorizontalSwipe.ts";
+import { useHorizontalSwipe, useSwipeTrackState } from "../../hooks/useHorizontalSwipe.ts";
 import type { ColorKey } from "../../i18n/types.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
 import type { CalendarEvent, CalendarMode, OtherEvent } from "../../types/index.ts";
@@ -189,6 +189,17 @@ function normalizeCustomViewMode(mode: CalendarMode, isMobile: boolean): CustomE
     if (mode === "month" || mode === "monthCountries") return "month";
     if (!isMobile && mode === "planner") return "planner";
     return "year";
+}
+
+function stepCustomDate(date: UTCDate, viewMode: CustomEventsViewMode, delta: number): UTCDate {
+    const next = new UTCDate(date);
+    if (viewMode === "month") {
+        next.setDate(1);
+        next.setMonth(date.getMonth() + delta);
+    } else {
+        next.setFullYear(date.getFullYear() + delta);
+    }
+    return next;
 }
 
 function resolveFullDateForYear(dateToken: string, fallbackYear: number): DateString {
@@ -409,7 +420,67 @@ export const CustomEventsWorkspace: React.FC<CustomEventsWorkspaceProps> = ({
     const swipeHandlers = useHorizontalSwipe({
         onSwipeLeft: () => handleStepDate(1),
         onSwipeRight: () => handleStepDate(-1),
+        disabled: isMobile,
+        enableWheel: !isMobile,
+        enableMouseDrag: !isMobile,
+        animateTransition: true,
     });
+    const { showPrev, showNext, trackTransform, trackTransition } = useSwipeTrackState(swipeHandlers);
+
+    const prevDate = useMemo(
+        () => (!isMobile && showPrev ? stepCustomDate(currentDate, viewMode, -1) : null),
+        [isMobile, showPrev, currentDate, viewMode],
+    );
+    const nextDate = useMemo(
+        () => (!isMobile && showNext ? stepCustomDate(currentDate, viewMode, 1) : null),
+        [isMobile, showNext, currentDate, viewMode],
+    );
+
+    const renderDesktopView = (targetDate: UTCDate, isAdjacent: boolean) => {
+        const selectedStr = isAdjacent ? ("" as DateString) : effectiveSelectedDateStr;
+        const onSelect = isAdjacent ? () => {} : handleSelectDate;
+        const onOpen = isAdjacent ? () => {} : handleOpenMonth;
+
+        if (viewMode === "year") {
+            return (
+                <DesktopYearView
+                    currentDate={targetDate}
+                    holidaysData={holidaysData}
+                    selectedCountries={[]}
+                    settings={customSettings}
+                    breakPlan={EMPTY_BREAK_PLAN}
+                    selectedDateStr={selectedStr}
+                    onSelectDate={onSelect}
+                    onOpenMonth={onOpen}
+                />
+            );
+        }
+        if (viewMode === "month") {
+            return (
+                <DesktopMonthView
+                    currentDate={targetDate}
+                    holidaysData={holidaysData}
+                    selectedCountries={[]}
+                    settings={customSettings}
+                    breakPlan={EMPTY_BREAK_PLAN}
+                    selectedDateStr={selectedStr}
+                    onSelectDate={onSelect}
+                />
+            );
+        }
+        return (
+            <DesktopYearPlannerView
+                currentDate={targetDate}
+                holidaysData={holidaysData}
+                selectedCountries={[]}
+                settings={customSettings}
+                breakPlan={EMPTY_BREAK_PLAN}
+                selectedDateStr={selectedStr}
+                onSelectDate={onSelect}
+                onOpenMonth={onOpen}
+            />
+        );
+    };
 
     const isDark = settings.resolvedTheme === "dark";
     const dateSwitcherLabel =
@@ -546,83 +617,76 @@ export const CustomEventsWorkspace: React.FC<CustomEventsWorkspaceProps> = ({
                     ref={calendarContainerRef}
                     id="calendar-grid-print-container"
                     className={styles.calendarPane}
-                    {...swipeHandlers}
+                    {...swipeHandlers.handlers}
                 >
-                    {!isMobile && viewMode === "year" && (
-                        <DesktopYearView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={[]}
-                            settings={customSettings}
-                            breakPlan={EMPTY_BREAK_PLAN}
-                            selectedDateStr={effectiveSelectedDateStr}
-                            onSelectDate={handleSelectDate}
-                            onOpenMonth={handleOpenMonth}
-                        />
-                    )}
-                    {!isMobile && viewMode === "month" && (
-                        <DesktopMonthView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={[]}
-                            settings={customSettings}
-                            breakPlan={EMPTY_BREAK_PLAN}
-                            selectedDateStr={effectiveSelectedDateStr}
-                            onSelectDate={handleSelectDate}
-                        />
-                    )}
-                    {!isMobile && viewMode === "planner" && (
-                        <DesktopYearPlannerView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={[]}
-                            settings={customSettings}
-                            breakPlan={EMPTY_BREAK_PLAN}
-                            selectedDateStr={effectiveSelectedDateStr}
-                            onSelectDate={handleSelectDate}
-                            onOpenMonth={handleOpenMonth}
-                        />
-                    )}
-                    {isMobile && viewMode === "year" && (
-                        <MobileYearView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={[]}
-                            primaryCountry="LV"
-                            countrySubregions={{}}
-                            weekStart={settings.weekStart}
-                            layers={customSettings.layers}
-                            onYearChange={(nextYear) => {
-                                const next = new UTCDate(currentDate);
-                                next.setFullYear(nextYear);
-                                onDateChange(next);
+                    <div className={styles.swipeViewport}>
+                        <div
+                            className={[
+                                styles.swipeTrack,
+                                swipeHandlers.isDragging ? styles.swipeDragging : "",
+                            ]
+                                .filter(Boolean)
+                                .join(" ")}
+                            style={{
+                                transform: trackTransform,
+                                transition: trackTransition,
                             }}
-                            onSelectMonth={(m) => onModeChange("month", m)}
-                            onSwitchToMonth={() => onModeChange("month", month)}
-                            onToday={handleTodayClick}
-                            onOpenSearch={() => {}}
-                            onOpenLayers={() => {}}
-                            onOpenCountries={() => {}}
-                        />
-                    )}
-                    {isMobile && viewMode === "month" && (
-                        <MobileMonthView
-                            currentDate={currentDate}
-                            holidaysData={holidaysData}
-                            selectedCountries={[]}
-                            primaryCountry="LV"
-                            countrySubregions={{}}
-                            weekStart={settings.weekStart}
-                            layers={customSettings.layers}
-                            onBackToYear={() => onModeChange("year", month)}
-                            onNavigateMonth={onNavigateMonth}
-                            onToday={handleTodayClick}
-                            onOpenSearch={() => {}}
-                            onOpenLayers={() => {}}
-                            onOpenCountries={() => {}}
-                            onSelectDate={(d) => handleSelectDate(d)}
-                        />
-                    )}
+                        >
+                            {!isMobile && showPrev && prevDate && (
+                                <div className={`${styles.adjacentPane} ${styles.prevPane}`}>
+                                    {renderDesktopView(prevDate, true)}
+                                </div>
+                            )}
+                            <div className={styles.swipePane}>
+                                {!isMobile && renderDesktopView(currentDate, false)}
+                                {isMobile && viewMode === "year" && (
+                                    <MobileYearView
+                                        currentDate={currentDate}
+                                        holidaysData={holidaysData}
+                                        selectedCountries={[]}
+                                        primaryCountry="LV"
+                                        countrySubregions={{}}
+                                        weekStart={settings.weekStart}
+                                        layers={customSettings.layers}
+                                        onYearChange={(nextYear) => {
+                                            const next = new UTCDate(currentDate);
+                                            next.setFullYear(nextYear);
+                                            onDateChange(next);
+                                        }}
+                                        onSelectMonth={(m) => onModeChange("month", m)}
+                                        onSwitchToMonth={() => onModeChange("month", month)}
+                                        onToday={handleTodayClick}
+                                        onOpenSearch={() => {}}
+                                        onOpenLayers={() => {}}
+                                        onOpenCountries={() => {}}
+                                    />
+                                )}
+                                {isMobile && viewMode === "month" && (
+                                    <MobileMonthView
+                                        currentDate={currentDate}
+                                        holidaysData={holidaysData}
+                                        selectedCountries={[]}
+                                        primaryCountry="LV"
+                                        countrySubregions={{}}
+                                        weekStart={settings.weekStart}
+                                        layers={customSettings.layers}
+                                        onBackToYear={() => onModeChange("year", month)}
+                                        onNavigateMonth={onNavigateMonth}
+                                        onToday={handleTodayClick}
+                                        onOpenSearch={() => {}}
+                                        onOpenLayers={() => {}}
+                                        onOpenCountries={() => {}}
+                                        onSelectDate={(d) => handleSelectDate(d)}
+                                    />
+                                )}
+                            </div>
+                            {!isMobile && showNext && nextDate && (
+                                <div className={`${styles.adjacentPane} ${styles.nextPane}`}>
+                                    {renderDesktopView(nextDate, true)}
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </main>
 
                 <aside className={styles.editorPanel} aria-label={t.breakaway.customEventsEditor}>
