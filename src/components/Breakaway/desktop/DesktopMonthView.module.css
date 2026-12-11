@@ -1,3 +1,7 @@
+.printTitle {
+  display: none;
+}
+
 .mainCalendarPane {
   flex: 1;
   min-width: 0;
@@ -55,6 +59,46 @@
   border-radius: 99px;
   background: var(--sch-de-bg);
   display: inline-block;
+}
+
+.toolbarMetaRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.viewActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.actionBtn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.actionBtn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.actionBtn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .eventCountMeta {
@@ -367,7 +411,11 @@
 }
 
 @media (max-width: 900px) {
-  .mainCalendarPane {
+  .printTitle {
+  display: none;
+}
+
+.mainCalendarPane {
     padding: 10px 12px 12px;
   }
 
@@ -382,5 +430,31 @@
 
   .holidayEventPill span {
     font-size: 9.5px;
+  }
+}
+
+@media print {
+  .printTitle {
+    display: block;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+  }
+
+  .viewActions,
+  .actionBtn {
+    display: none !important;
+  }
+
+  .mainCalendarPane {
+    padding: 0;
+    gap: 6px;
+  }
+
+  .monthGridCard {
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }

@@ -29,6 +29,7 @@ export interface MobileCountriesViewProps {
     onSetPrimaryCountry: (countryCode: CountryCode) => void;
     onSetCountrySubregion: (countryCode: CountryCode, subregion: string) => void;
     onClearCountrySubregion: (countryCode: CountryCode) => void;
+    onDone?: () => void;
 }
 
 type FilterContinentId = Exclude<ContinentId, "oceania">;
@@ -54,6 +55,7 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
     onSetPrimaryCountry,
     onSetCountrySubregion,
     onClearCountrySubregion,
+    onDone,
 }) => {
     const { t, format, intlLocale, getCountryName, getContinentName } = useTranslation();
     const now = useLiveClock();
@@ -313,6 +315,18 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
                     })
                 )}
             </div>
+
+            {onDone && (
+                <div className={styles.footerBar}>
+                    <button
+                        type="button"
+                        className={styles.doneBtn}
+                        onClick={onDone}
+                    >
+                        {t.breakaway.done}
+                    </button>
+                </div>
+            )}
         </div>
     );
 };

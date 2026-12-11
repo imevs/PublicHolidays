@@ -14,6 +14,7 @@ import {
     computeBreaksForYear,
 } from "../../../utils/breakPlanner.ts";
 import { formatDateString } from "../../../utils/dateUtils.ts";
+import { captureElementAsPng } from "../../../utils/saveCalendarImage.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { TopBarLanguageSelector } from "../TopBarLanguageSelector.tsx";
 import { getMonthYearOptions, getYearOptions } from "../mobile/mobileUtils.ts";
@@ -210,6 +211,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     const [breaksLengthFilter, setBreaksLengthFilter] = useState<BreaksLengthFilter>("all");
     const prevViewModeRef = useRef<DesktopViewMode>(viewMode);
     const [calendarTransition, setCalendarTransition] = useState<"zoomIn" | "zoomOut" | null>(null);
+    const calendarCaptureRef = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
         const prev = prevViewModeRef.current;
@@ -451,6 +453,19 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         settings.setThemeMode(settings.resolvedTheme === "dark" ? "light" : "dark");
     };
 
+    const handleExportPng = useCallback(async () => {
+        if (!calendarCaptureRef.current) return;
+        const fileName =
+            viewMode === "month"
+                ? `breakaway-calendar-${year}-${String(month + 1).padStart(2, "0")}.png`
+                : `breakaway-calendar-${year}.png`;
+        try {
+            await captureElementAsPng(calendarCaptureRef.current, fileName);
+        } catch {
+            window.alert(t.actionButtons.saveImageFailedAlert);
+        }
+    }, [viewMode, year, month, t.actionButtons.saveImageFailedAlert]);
+
     const isDark = settings.resolvedTheme === "dark";
     const dateSwitcherLabel =
         viewMode === "month" ? `${getMonthName(month)} ${year}` : `${year}`;
@@ -552,6 +567,8 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     breakPlan={targetBreakPlan}
                     selectedDateStr={selectedStr}
                     onSelectDate={onSelect}
+                    onExportPng={isAdjacent ? undefined : handleExportPng}
+                    onPrint={isAdjacent ? undefined : () => window.print()}
                 />
             );
         }
@@ -566,6 +583,8 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     selectedDateStr={selectedStr}
                     onSelectDate={onSelect}
                     onOpenMonth={onOpen}
+                    onExportPng={isAdjacent ? undefined : handleExportPng}
+                    onPrint={isAdjacent ? undefined : () => window.print()}
                 />
             );
         }
@@ -950,7 +969,11 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                                     {renderMainView(prevDate, prevBreakPlan, true)}
                                 </div>
                             )}
-                            <div className={styles.swipePane}>
+                            <div
+                                ref={calendarCaptureRef}
+                                id="desktop-calendar-export-container"
+                                className={styles.swipePane}
+                            >
                                 {renderMainView(
                                     currentDate,
                                     viewMode === "breaks" ? breaksBasePlan : breakPlan,

@@ -9,12 +9,6 @@ import { CalendarEvent, type OtherEvent } from "./types/index.ts";
 import { doesLineMatchEvent, formatEventLine } from "./utils/customEventDSL.ts";
 import { updatePageMetadata } from "./utils/seo.ts";
 
-const defaultData = `
-2025-09-10 🎂 Birthday of Joe
-2025-09-19 🎂 Birthday of Chuck
-2025-09-27 🎂 Birthday of Dima
-`;
-
 export const AnyEvents: React.FC = () => {
     const { language, t, format } = useTranslation();
     const isMobile = useIsMobileViewport();
@@ -30,7 +24,7 @@ export const AnyEvents: React.FC = () => {
     } = useCalendar(holidaysData);
 
     const [dataText, setDataText] = useState<string>(() => {
-        return localStorage.getItem(STORAGE_KEY) ?? defaultData.trim();
+        return localStorage.getItem(STORAGE_KEY) ?? "";
     });
 
     const year = currentDate.getFullYear();

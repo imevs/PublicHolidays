@@ -44,6 +44,7 @@ export interface MobileYearViewProps {
     onOpenSearch: () => void;
     onOpenLayers: () => void;
     onOpenCountries: () => void;
+    onExportPng?: () => void;
 }
 
 interface DayVisualMeta {
@@ -294,6 +295,7 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
     onOpenSearch,
     onOpenLayers,
     onOpenCountries,
+    onExportPng,
 }) => {
     const { t, format, getCountryName } = useTranslation();
     const year = currentDate.getFullYear();
@@ -465,6 +467,32 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                             <path d="M3 5h14M6 10h8M8.5 15h3" />
                         </svg>
                     </button>
+                    {onExportPng && (
+                        <button
+                            type="button"
+                            className={styles.iconBtn}
+                            aria-label={t.breakaway.savePng}
+                            title={t.breakaway.savePng}
+                            data-html2canvas-ignore="true"
+                            onClick={onExportPng}
+                        >
+                            <svg
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                        </button>
+                    )}
                 </div>
             </div>
 
