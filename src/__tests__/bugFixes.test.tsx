@@ -315,7 +315,7 @@ describe("EventsListActionButtons and AnyEvents", () => {
             disconnect: jest.fn(),
         }));
 
-        localStorage.setItem("calendar_data", "2025-09-10 🎂 Birthday of Joe");
+        localStorage.setItem("holidaysData", "2025-09-10 🎂 Birthday of Joe");
         window.location.hash = "date=2025-09-01&mode=year";
 
         try {
@@ -352,7 +352,7 @@ describe("EventsListActionButtons and AnyEvents", () => {
             expect((screen.getByLabelText(/Calendar events/i) as HTMLTextAreaElement).value).not.toContain("Birthday of Jane");
         } finally {
             window.location.hash = "";
-            localStorage.removeItem("calendar_data");
+            localStorage.removeItem("holidaysData");
             HTMLElement.prototype.scrollIntoView = origScrollIntoView;
             globalThis.ResizeObserver = OriginalResizeObserver;
         }

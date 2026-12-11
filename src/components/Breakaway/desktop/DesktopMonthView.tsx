@@ -29,6 +29,8 @@ export interface DesktopMonthViewProps {
     breakPlan: BreakPlanResult;
     selectedDateStr: DateString;
     onSelectDate: (dateStr: DateString) => void;
+    onExportPng?: () => void;
+    onPrint?: () => void;
 }
 
 interface WeekCapsuleSegment {
@@ -49,6 +51,8 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
     breakPlan,
     selectedDateStr,
     onSelectDate,
+    onExportPng,
+    onPrint,
 }) => {
     const { t, format, language, getCountryName, getMonthName } = useTranslation();
     const year = currentDate.getFullYear();
@@ -118,6 +122,7 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
 
     return (
         <section className={styles.mainCalendarPane} aria-label={format(t.breakaway.monthViewAria, { month: monthLabel })}>
+            <h1 className={styles.printTitle}>{monthLabel}</h1>
             <div className={styles.calToolbarMeta}>
                 <div className={styles.legendRow}>
                     {settings.layers.publicHolidays && (
@@ -150,12 +155,64 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                         </span>
                     )}
                 </div>
-                <span className={styles.eventCountMeta}>
-                    {format(
-                        monthEventCount === 1 ? t.breakaway.eventInMonth : t.breakaway.eventsInMonth,
-                        { count: monthEventCount, month: monthLabel },
+                <div className={styles.toolbarMetaRight}>
+                    <span className={styles.eventCountMeta}>
+                        {format(
+                            monthEventCount === 1 ? t.breakaway.eventInMonth : t.breakaway.eventsInMonth,
+                            { count: monthEventCount, month: monthLabel },
+                        )}
+                    </span>
+                    {(onExportPng || onPrint) && (
+                        <div className={styles.viewActions} data-html2canvas-ignore="true">
+                            {onExportPng && (
+                                <button
+                                    type="button"
+                                    className={styles.actionBtn}
+                                    onClick={onExportPng}
+                                >
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="7 10 12 15 17 10" />
+                                        <line x1="12" y1="15" x2="12" y2="3" />
+                                    </svg>
+                                    <span>{t.breakaway.savePng}</span>
+                                </button>
+                            )}
+                            {onPrint && (
+                                <button
+                                    type="button"
+                                    className={styles.actionBtn}
+                                    onClick={onPrint}
+                                >
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M6 9V2h12v7" />
+                                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                        <rect x="6" y="14" width="12" height="8" />
+                                    </svg>
+                                    <span>{t.breakaway.print}</span>
+                                </button>
+                            )}
+                        </div>
                     )}
-                </span>
+                </div>
             </div>
 
             <div className={styles.monthGridCard} role="grid" aria-label={format(t.breakaway.monthCalendarAria, { month: monthLabel })}>

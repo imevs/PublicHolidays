@@ -13,6 +13,7 @@ import {
     filterHolidaysBySubregion,
     type BreakOpportunity,
 } from "../../../utils/breakPlanner.ts";
+import { captureElementAsPng } from "../../../utils/saveCalendarImage.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { SeoInfoPage } from "../SeoInfoPage.tsx";
 import { FlagStack } from "../CountryFlag.tsx";
@@ -90,6 +91,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     const [searchQuery, setSearchQuery] = useState("");
     const searchTitleId = useId();
     const searchInputRef = useRef<HTMLInputElement | null>(null);
+    const calendarCaptureRef = useRef<HTMLDivElement | null>(null);
     const prevModeRef = useRef<CalendarMode>(mode);
     const [calendarTransition, setCalendarTransition] = useState<"zoomIn" | "zoomOut" | null>(null);
 
@@ -293,6 +295,19 @@ export const MobileShell: React.FC<MobileShellProps> = ({
         onDateChange(new UTCDate());
     };
 
+    const handleExportPng = async () => {
+        if (!calendarCaptureRef.current) return;
+        const fileName =
+            effectiveCalendarMode === "month"
+                ? `breakaway-calendar-${year}-${String(currentDate.getMonth() + 1).padStart(2, "0")}.png`
+                : `breakaway-calendar-${year}.png`;
+        try {
+            await captureElementAsPng(calendarCaptureRef.current, fileName);
+        } catch {
+            window.alert(t.actionButtons.saveImageFailedAlert);
+        }
+    };
+
     const handleSelectDate = (date: DateString, explicitBreak?: BreakOpportunity | null) => {
         let resolvedBreak = explicitBreak ?? null;
         if (!resolvedBreak) {
@@ -339,6 +354,8 @@ export const MobileShell: React.FC<MobileShellProps> = ({
             <div className={styles.screenBody}>
                 {activeTab === "calendar" && (
                     <div
+                        ref={calendarCaptureRef}
+                        id="mobile-calendar-export-container"
                         className={styles.calendarTransitionWrap}
                         data-calendar-transition={calendarTransition ?? undefined}
                     >
@@ -361,6 +378,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                                 onOpenSearch={() => setSearchOpen(true)}
                                 onOpenLayers={() => setLayersOpen(true)}
                                 onOpenCountries={() => setActiveTab("countries")}
+                                onExportPng={handleExportPng}
                             />
                         ) : (
                             <MobileMonthView
@@ -381,6 +399,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                                 onOpenLayers={() => setLayersOpen(true)}
                                 onOpenCountries={() => setActiveTab("countries")}
                                 onSelectDate={handleSelectDate}
+                                onExportPng={handleExportPng}
                             />
                         )}
                     </div>
@@ -410,6 +429,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                         onSetPrimaryCountry={settings.setPrimaryCountry}
                         onSetCountrySubregion={settings.setCountrySubregion}
                         onClearCountrySubregion={settings.clearCountrySubregion}
+                        onDone={() => handleTabSelect("calendar")}
                     />
                 )}
 
@@ -592,7 +612,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                                                             density="compact"
                                                         />
                                                     )}
-                                                    <span>{item.subtitle}</span>
+                                                    <span className={styles.srSubText}>{item.subtitle}</span>
                                                 </span>
                                             </span>
                                         </span>

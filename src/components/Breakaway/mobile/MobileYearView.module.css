@@ -689,3 +689,30 @@
     padding: 3px 12px 4px;
   }
 }
+
+@media print {
+  .topNavGroup,
+  .controlsStrip,
+  .navArrow,
+  .caret,
+  .regionBanner,
+  .zoomHint,
+  .yearSelect,
+  .adjacentPane {
+    display: none !important;
+  }
+
+  .swipeViewport {
+    overflow: visible !important;
+  }
+
+  .swipeTrack {
+    transform: none !important;
+  }
+
+  .mm {
+    break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

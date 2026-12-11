@@ -31,6 +31,8 @@ export interface DesktopYearViewProps {
     selectedDateStr: DateString;
     onSelectDate: (dateStr: DateString) => void;
     onOpenMonth: (monthIndex: number) => void;
+    onExportPng?: () => void;
+    onPrint?: () => void;
 }
 
 interface TooltipState {
@@ -48,6 +50,8 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
     selectedDateStr,
     onSelectDate,
     onOpenMonth,
+    onExportPng,
+    onPrint,
 }) => {
     const { t, format, language, intlLocale, getCountryName, getMonthName } = useTranslation();
     const year = currentDate.getFullYear();
@@ -124,6 +128,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
             className={styles.yearMain}
             aria-label={format(t.breakaway.yearOverviewAria, { year })}
         >
+            <h1 className={styles.printTitle}>{year}</h1>
             <div className={styles.yearTopMeta}>
                 <div className={styles.legendRow}>
                     {settings.layers.publicHolidays && (
@@ -159,20 +164,72 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                         </span>
                     )}
                 </div>
-                <span className={styles.yearHintPill}>
-                    <svg
-                        width="13"
-                        height="13"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        aria-hidden="true"
-                    >
-                        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-                    </svg>
-                    {t.breakaway.clickMonthToOpen}
-                </span>
+                <div className={styles.yearMetaRight}>
+                    <span className={styles.yearHintPill} data-html2canvas-ignore="true">
+                        <svg
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            aria-hidden="true"
+                        >
+                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                        </svg>
+                        {t.breakaway.clickMonthToOpen}
+                    </span>
+                    {(onExportPng || onPrint) && (
+                        <div className={styles.viewActions} data-html2canvas-ignore="true">
+                            {onExportPng && (
+                                <button
+                                    type="button"
+                                    className={styles.actionBtn}
+                                    onClick={onExportPng}
+                                >
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="7 10 12 15 17 10" />
+                                        <line x1="12" y1="15" x2="12" y2="3" />
+                                    </svg>
+                                    <span>{t.breakaway.savePng}</span>
+                                </button>
+                            )}
+                            {onPrint && (
+                                <button
+                                    type="button"
+                                    className={styles.actionBtn}
+                                    onClick={onPrint}
+                                >
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M6 9V2h12v7" />
+                                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                        <rect x="6" y="14" width="12" height="8" />
+                                    </svg>
+                                    <span>{t.breakaway.print}</span>
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
 
             <div className={styles.yearGrid} role="grid" aria-label={format(t.breakaway.yearGridAria, { year })}>

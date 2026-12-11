@@ -336,3 +336,31 @@
   font-size: 13px;
   color: var(--text-muted);
 }
+
+.footerBar {
+  flex-shrink: 0;
+  padding: 10px 20px 12px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-surface);
+}
+
+.doneBtn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.doneBtn:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}

@@ -233,6 +233,16 @@ export const LayersFilterSheet: React.FC<LayersFilterSheetProps> = ({
                         </div>
                     </div>
                 )}
+
+                <div className={styles.fsFooter}>
+                    <button
+                        type="button"
+                        className={styles.doneBtn}
+                        onClick={onClose}
+                    >
+                        {t.breakaway.done}
+                    </button>
+                </div>
             </div>
         </>
     );

@@ -123,7 +123,7 @@
 
 .plannerTable {
   --planner-label-size: 9px;
-  --planner-row-height: 23px;
+  --planner-row-height: 30px;
   width: 100%;
   min-width: 1040px;
   border-collapse: separate;
@@ -273,7 +273,7 @@
   width: 100%;
   max-height: calc(var(--planner-row-height) - 2px);
   overflow: hidden;
-  line-height: 1.08;
+  line-height: 1.15;
   text-align: left;
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -314,7 +314,7 @@
 .plannerEventLabel {
   display: inline;
   font-size: var(--planner-label-size);
-  line-height: 1.06;
+  line-height: 1.12;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -418,15 +418,15 @@
 
   .plannerTable {
     --planner-label-size: 6.5px;
-    --planner-row-height: 12.5px;
+    --planner-row-height: 18.5px;
     min-width: 0 !important;
     width: 100% !important;
-    font-size: 7.5px;
+    font-size: 7px;
   }
 
   .plannerTable[data-align-by-top="true"] {
     --planner-label-size: 6.5px;
-    --planner-row-height: 14.5px;
+    --planner-row-height: 22px;
   }
 
   .plannerMonthBtn,
@@ -443,12 +443,22 @@
     -webkit-print-color-adjust: exact;
   }
 
+  .plannerCellInner,
+  .plannerCellCenter {
+    min-height: var(--planner-row-height);
+  }
+
+  .plannerCellWithLabel {
+    max-height: var(--planner-row-height);
+    line-height: 1.05;
+  }
+
   .plannerWeekGapCell {
-    height: 3px;
+    height: 2px;
   }
 
   .plannerDayNum {
-    font-size: 7.5px;
+    font-size: 7px;
   }
 
   .plannerWeekday,
@@ -458,6 +468,6 @@
 
   .plannerEventLabel {
     font-size: var(--planner-label-size);
-    line-height: 1.02;
+    line-height: 1.05;
   }
 }

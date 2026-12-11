@@ -787,3 +787,30 @@
     overflow-y: visible;
   }
 }
+
+@media print {
+  .topNavGroup,
+  .controlsStrip,
+  .navArrow,
+  .caret,
+  .monthSelect,
+  .adjacentPane {
+    display: none !important;
+  }
+
+  .swipeViewport {
+    overflow: visible !important;
+  }
+
+  .swipeTrack {
+    transform: none !important;
+  }
+
+  .dayCell,
+  .lwCapsule,
+  .schBar,
+  .schBar2 {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

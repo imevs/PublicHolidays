@@ -1440,7 +1440,9 @@ describe("Breakaway v2 Requested Features", () => {
             await waitFor(() => {
                 expect(document.documentElement.lang).toBe("fr");
             });
-            expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(TRANSLATIONS.fr.breakaway.customEventsEditor);
+            expect(
+                screen.getByRole("heading", { level: 1, name: TRANSLATIONS.fr.breakaway.customEventsEditor }),
+            ).toBeInTheDocument();
             unmountEvents();
 
             // SeoInfoPage top bar

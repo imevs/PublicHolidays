@@ -177,7 +177,9 @@ describe("UI language selection and multi-language switching", () => {
             expect(document.querySelector("meta[name=\"keywords\"]")?.getAttribute("content")).toBe(
                 dict.app.eventsMetaKeywords.replace(/\{year\}/g, "2025")
             );
-            expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(dict.breakaway.customEventsEditor);
+            expect(
+                screen.getByRole("heading", { level: 1, name: dict.breakaway.customEventsEditor })
+            ).toBeInTheDocument();
             expect(screen.getByText(dict.app.eventsSubtitle)).toBeInTheDocument();
 
             // EventListInput label and validation tooltip
