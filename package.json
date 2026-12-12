@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "dev:free": "APP_EDITION=free vite",
-    "dev:extended": "APP_EDITION=extended vite",
+    "dev:premium": "APP_EDITION=premium vite",
     "test": "jest --watchAll=false",
     "build:free": "vite build",
-    "build:extended": "APP_EDITION=extended vite build",
-    "build": "tsc && npm run build:free && npm run build:extended",
+    "build:premium": "APP_EDITION=premium vite build",
+    "build": "tsc && npm run build:free && npm run build:premium",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },

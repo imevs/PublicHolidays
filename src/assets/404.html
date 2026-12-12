@@ -11,15 +11,15 @@
 <body>
 Redirecting...
 <script>
-    const extendedBase = "/APP_EXTENDED_BASE_PLACEHOLDER";
+    const premiumBase = "/APP_PREMIUM_BASE_PLACEHOLDER";
     const freeBase = "/APP_BASE_NAME_PLACEHOLDER";
     setTimeout(() => {
-        if (location.pathname === extendedBase || location.pathname === extendedBase + "/") {
-            location.href = extendedBase + "/Holidays";
+        if (location.pathname === premiumBase || location.pathname === premiumBase + "/") {
+            location.href = premiumBase + "/Holidays";
             return;
         }
-        if (location.pathname.startsWith(extendedBase + "/")) {
-            location.href = extendedBase + "/?path=" + encodeURIComponent(location.pathname) + location.hash;
+        if (location.pathname.startsWith(premiumBase + "/")) {
+            location.href = premiumBase + "/?path=" + encodeURIComponent(location.pathname) + location.hash;
             return;
         }
         if (location.pathname === freeBase || location.pathname === freeBase + "/") {

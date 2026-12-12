@@ -4,7 +4,7 @@ import { DesktopShell } from "./components/Breakaway/desktop/DesktopShell.tsx";
 import { SettingsModal } from "./components/Breakaway/desktop/SettingsModal.tsx";
 import type { DesktopViewMode } from "./components/Breakaway/desktop/types.ts";
 import { MobileShell, type MobileShellProps } from "./components/Breakaway/mobile/MobileShell.tsx";
-import { ALLOW_CUSTOMIZATION, IS_EXTENDED } from "./config/edition.ts";
+import { ALLOW_CUSTOMIZATION, IS_PREMIUM } from "./config/edition.ts";
 import { APP_BASE_NAME } from "./consts.ts";
 import {
     getContinentCacheKey,
@@ -29,7 +29,7 @@ function normalizeBreakawayMode(mode: CalendarMode): DesktopViewMode {
     if (mode === "breaks") {
         return "breaks";
     }
-    if (IS_EXTENDED && mode === "planner") {
+    if (IS_PREMIUM && mode === "planner") {
         return "planner";
     }
     return "year";

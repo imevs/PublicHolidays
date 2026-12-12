@@ -684,8 +684,8 @@ describe("Breakaway v2 Requested Features", () => {
         });
     });
 
-    describe("Desktop Year Planner mode (extended) & print", () => {
-        it("renders DesktopYearPlannerView in Holidays extended edition, supports Align by top and Print", async () => {
+    describe("Desktop Year Planner mode (premium) & print", () => {
+        it("renders DesktopYearPlannerView in Holidays premium edition, supports Align by top and Print", async () => {
             installViewportMock(1280);
             window.location.hash = "date=2026-05-01&countries=LV";
             const printSpy = jest.spyOn(window, "print").mockImplementation(() => {});

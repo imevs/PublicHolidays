@@ -1,5 +1,5 @@
 /* global require, process, window, global */
-process.env.APP_EDITION = process.env.APP_EDITION || "extended";
+process.env.APP_EDITION = process.env.APP_EDITION || "premium";
 require("@testing-library/jest-dom");
 
 if (typeof window !== "undefined" && typeof window.PointerEvent === "undefined") {

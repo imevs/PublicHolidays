@@ -220,7 +220,7 @@ describe("free edition enforcement", () => {
         expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute("aria-current", "page");
     });
 
-    it("disables ALLOW_PNG_EXPORT in free edition, enables it in extended edition, and hides Save PNG in DesktopShell and MobileShell", async () => {
+    it("disables ALLOW_PNG_EXPORT in free edition, enables it in premium edition, and hides Save PNG in DesktopShell and MobileShell", async () => {
         const { ALLOW_PNG_EXPORT: freeAllowPng } = await import("../config/edition.ts");
         expect(freeAllowPng).toBe(false);
 
@@ -292,8 +292,8 @@ describe("free edition enforcement", () => {
         expect(screen.queryByRole("button", { name: "Save PNG" })).not.toBeInTheDocument();
 
         jest.resetModules();
-        process.env.APP_EDITION = "extended";
-        const { ALLOW_PNG_EXPORT: extendedAllowPng } = await import("../config/edition.ts");
-        expect(extendedAllowPng).toBe(true);
+        process.env.APP_EDITION = "premium";
+        const { ALLOW_PNG_EXPORT: premiumAllowPng } = await import("../config/edition.ts");
+        expect(premiumAllowPng).toBe(true);
     });
 });
