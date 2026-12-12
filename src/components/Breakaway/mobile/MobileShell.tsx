@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { ALLOW_PNG_EXPORT } from "../../../config/edition.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import {
     DEFAULT_CALENDAR_LAYERS,
@@ -296,6 +297,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     };
 
     const handleExportPng = async () => {
+        if (!ALLOW_PNG_EXPORT) return;
         if (!calendarCaptureRef.current) return;
         const fileName =
             effectiveCalendarMode === "month"
@@ -378,7 +380,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                                 onOpenSearch={() => setSearchOpen(true)}
                                 onOpenLayers={() => setLayersOpen(true)}
                                 onOpenCountries={() => setActiveTab("countries")}
-                                onExportPng={handleExportPng}
+                                onExportPng={ALLOW_PNG_EXPORT ? handleExportPng : undefined}
                             />
                         ) : (
                             <MobileMonthView
@@ -399,7 +401,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                                 onOpenLayers={() => setLayersOpen(true)}
                                 onOpenCountries={() => setActiveTab("countries")}
                                 onSelectDate={handleSelectDate}
-                                onExportPng={handleExportPng}
+                                onExportPng={ALLOW_PNG_EXPORT ? handleExportPng : undefined}
                             />
                         )}
                     </div>

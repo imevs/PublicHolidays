@@ -69,7 +69,7 @@ describe("free edition enforcement", () => {
 
         expect(screen.getByRole("button", { name: en.actionButtons.yearView })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: en.actionButtons.monthView })).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: en.actionButtons.saveAsImage })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: en.actionButtons.saveAsImage })).not.toBeInTheDocument();
     });
 
     it("shows only Europe in CountryFilter, allows up to 4 countries, disables unselected chips at 4, and blocks selecting a 5th", async () => {
@@ -214,5 +214,82 @@ describe("free edition enforcement", () => {
         await screen.findByRole("button", { name: /Remove Latvia/i });
         expect(screen.queryByRole("button", { name: "Planner" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Year" })).toHaveAttribute("aria-current", "page");
+    });
+
+    it("disables ALLOW_PNG_EXPORT in free edition, enables it in extended edition, and hides Save PNG in DesktopShell and MobileShell", async () => {
+        const { ALLOW_PNG_EXPORT: freeAllowPng } = await import("../config/edition.ts");
+        expect(freeAllowPng).toBe(false);
+
+        const { render, screen, fireEvent } = await import("@testing-library/react/pure");
+        const { DesktopShell } = await import("../components/Breakaway/desktop/DesktopShell.tsx");
+        const { MobileShell } = await import("../components/Breakaway/mobile/MobileShell.tsx");
+        const { useBreakawaySettings } = await import("../hooks/useBreakawaySettings.ts");
+        const { LanguageProvider } = await import("../i18n/LanguageContext.tsx");
+        const { UTCDate } = await import("../utils/UTCDate.ts");
+        const React = await import("react");
+
+        const DesktopFreeHarness = () => {
+            const [mode, setMode] = React.useState<"year" | "month">("year");
+            const settings = useBreakawaySettings(["LV"]);
+            return (
+                <LanguageProvider>
+                    <DesktopShell
+                        currentDate={new UTCDate("2026-05-01")}
+                        viewMode={mode}
+                        onViewModeChange={(nextMode) => {
+                            if (nextMode === "year" || nextMode === "month") {
+                                setMode(nextMode);
+                            }
+                        }}
+                        onDateChange={jest.fn()}
+                        holidaysData={[]}
+                        selectedCountries={["LV"]}
+                        onToggleCountry={jest.fn()}
+                        settings={settings}
+                    />
+                </LanguageProvider>
+            );
+        };
+
+        const { unmount: unmountDesktop } = render(<DesktopFreeHarness />);
+        expect(screen.queryByRole("button", { name: "Save PNG" })).not.toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Month" }));
+        expect(screen.queryByRole("button", { name: "Save PNG" })).not.toBeInTheDocument();
+        unmountDesktop();
+
+        const MobileFreeHarness = () => {
+            const [mode, setMode] = React.useState<"year" | "month">("year");
+            const settings = useBreakawaySettings(["LV"]);
+            return (
+                <LanguageProvider>
+                    <MobileShell
+                        currentDate={new UTCDate("2026-05-01")}
+                        holidaysData={[]}
+                        selectedCountries={["LV"]}
+                        mode={mode}
+                        settings={settings}
+                        onDateChange={jest.fn()}
+                        onNavigateMonth={jest.fn()}
+                        onModeChange={(nextMode) => {
+                            if (nextMode === "year" || nextMode === "month") {
+                                setMode(nextMode);
+                            }
+                        }}
+                        onToggleCountry={jest.fn()}
+                    />
+                </LanguageProvider>
+            );
+        };
+
+        render(<MobileFreeHarness />);
+        expect(screen.queryByRole("button", { name: "Save PNG" })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole("tab", { name: "Month" }));
+        expect(screen.queryByRole("button", { name: "Save PNG" })).not.toBeInTheDocument();
+
+        jest.resetModules();
+        process.env.APP_EDITION = "extended";
+        const { ALLOW_PNG_EXPORT: extendedAllowPng } = await import("../config/edition.ts");
+        expect(extendedAllowPng).toBe(true);
     });
 });

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInRouterContext, useNavigate } from "react-router";
-import { ALLOW_CUSTOMIZATION, IS_EXTENDED } from "../../../config/edition.ts";
+import { ALLOW_CUSTOMIZATION, ALLOW_PNG_EXPORT, IS_EXTENDED } from "../../../config/edition.ts";
 import { APP_BASE_NAME } from "../../../consts.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
@@ -454,6 +454,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     };
 
     const handleExportPng = useCallback(async () => {
+        if (!ALLOW_PNG_EXPORT) return;
         if (!calendarCaptureRef.current) return;
         const fileName =
             viewMode === "month"
@@ -567,7 +568,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     breakPlan={targetBreakPlan}
                     selectedDateStr={selectedStr}
                     onSelectDate={onSelect}
-                    onExportPng={isAdjacent ? undefined : handleExportPng}
+                    onExportPng={!ALLOW_PNG_EXPORT || isAdjacent ? undefined : handleExportPng}
                     onPrint={isAdjacent ? undefined : () => window.print()}
                 />
             );
@@ -583,7 +584,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     selectedDateStr={selectedStr}
                     onSelectDate={onSelect}
                     onOpenMonth={onOpen}
-                    onExportPng={isAdjacent ? undefined : handleExportPng}
+                    onExportPng={!ALLOW_PNG_EXPORT || isAdjacent ? undefined : handleExportPng}
                     onPrint={isAdjacent ? undefined : () => window.print()}
                 />
             );

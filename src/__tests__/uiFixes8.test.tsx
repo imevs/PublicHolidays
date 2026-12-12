@@ -493,4 +493,81 @@ describe("8 UI/UX fixes verification", () => {
         expect(screen.queryByText(/Birthday of Chuck/i)).not.toBeInTheDocument();
         expect(screen.queryByText(/Birthday of Dima/i)).not.toBeInTheDocument();
     });
+
+    it("9. Free edition disables ALLOW_PNG_EXPORT and omits Save PNG button in DesktopShell and MobileShell", async () => {
+        const originalEdition = process.env.APP_EDITION;
+        let cleanupPure: (() => void) | undefined;
+        try {
+            jest.resetModules();
+            process.env.APP_EDITION = "free";
+
+            const { ALLOW_PNG_EXPORT } = await import("../config/edition.ts");
+            expect(ALLOW_PNG_EXPORT).toBe(false);
+
+            const { render, screen, cleanup: pureCleanup } = await import("@testing-library/react/pure");
+            cleanupPure = pureCleanup;
+            const { DesktopShell: FreeDesktopShell } = await import("../components/Breakaway/desktop/DesktopShell.tsx");
+            const { MobileShell: FreeMobileShell } = await import("../components/Breakaway/mobile/MobileShell.tsx");
+            const { useBreakawaySettings: useFreeSettings } = await import("../hooks/useBreakawaySettings.ts");
+            const { LanguageProvider: FreeLanguageProvider } = await import("../i18n/LanguageContext.tsx");
+            const { UTCDate: FreeUTCDate } = await import("../utils/UTCDate.ts");
+
+            const DesktopFree: FC = () => {
+                const settings = useFreeSettings(["LV"]);
+                return (
+                    <FreeLanguageProvider>
+                        <FreeDesktopShell
+                            currentDate={new FreeUTCDate("2026-05-01")}
+                            viewMode="year"
+                            onViewModeChange={jest.fn()}
+                            onDateChange={jest.fn()}
+                            holidaysData={[]}
+                            selectedCountries={["LV"]}
+                            onToggleCountry={jest.fn()}
+                            settings={settings}
+                        />
+                    </FreeLanguageProvider>
+                );
+            };
+
+            const { unmount } = render(<DesktopFree />);
+            expect(screen.queryByRole("button", { name: "Save PNG" })).not.toBeInTheDocument();
+            unmount();
+
+            Object.defineProperty(window, "innerWidth", {
+                configurable: true,
+                writable: true,
+                value: 390,
+            });
+            const MobileFree: FC = () => {
+                const settings = useFreeSettings(["LV"]);
+                return (
+                    <FreeLanguageProvider>
+                        <FreeMobileShell
+                            currentDate={new FreeUTCDate("2026-05-01")}
+                            holidaysData={[]}
+                            selectedCountries={["LV"]}
+                            mode="year"
+                            settings={settings}
+                            onDateChange={jest.fn()}
+                            onNavigateMonth={jest.fn()}
+                            onModeChange={jest.fn()}
+                            onToggleCountry={jest.fn()}
+                        />
+                    </FreeLanguageProvider>
+                );
+            };
+
+            render(<MobileFree />);
+            expect(screen.queryByRole("button", { name: "Save PNG" })).not.toBeInTheDocument();
+        } finally {
+            cleanupPure?.();
+            jest.resetModules();
+            if (originalEdition === undefined) {
+                delete process.env.APP_EDITION;
+            } else {
+                process.env.APP_EDITION = originalEdition;
+            }
+        }
+    });
 });

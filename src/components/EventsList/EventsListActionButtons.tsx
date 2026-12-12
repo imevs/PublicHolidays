@@ -18,6 +18,7 @@ import {
     ALLOW_COUNTRY_VIEW,
     ALLOW_CUSTOMIZATION,
     ALLOW_ICS_DOWNLOAD,
+    ALLOW_PNG_EXPORT,
     ALLOW_SUBSCRIBE,
 } from "../../config/edition.ts";
 
@@ -252,6 +253,7 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
     }, [selectedYearDays, t.actionButtons.separateIcsDownloaded]);
 
     const saveAsImage = async () => {
+        if (!ALLOW_PNG_EXPORT) return;
         const element = document.getElementById("calendar-grid-capture-container");
         if (!element) return;
 
@@ -390,16 +392,18 @@ export const ActionButtons: React.FC<ActionButtonsProps> = ({
                             </button>
                         )}
 
-                        <button
-                            type="button"
-                            className={styles.actionButton}
-                            aria-label={t.actionButtons.saveAsImage}
-                            onClick={saveAsImage}
-                        >
-                            <span className={styles.buttonIcon} aria-hidden="true">📷</span>
-                            <span className={styles.mobileLabel}>{t.actionButtons.saveShort}</span>
-                            <span className={styles.desktopLabel}>{t.actionButtons.saveAsImage}</span>
-                        </button>
+                        {ALLOW_PNG_EXPORT && (
+                            <button
+                                type="button"
+                                className={styles.actionButton}
+                                aria-label={t.actionButtons.saveAsImage}
+                                onClick={saveAsImage}
+                            >
+                                <span className={styles.buttonIcon} aria-hidden="true">📷</span>
+                                <span className={styles.mobileLabel}>{t.actionButtons.saveShort}</span>
+                                <span className={styles.desktopLabel}>{t.actionButtons.saveAsImage}</span>
+                            </button>
+                        )}
 
                         {ALLOW_CUSTOMIZATION && isCustomEditor && setDataText && setHolidaysData && (
                             <EventListInputButtons
