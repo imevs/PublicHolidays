@@ -130,16 +130,16 @@ export default ({ mode }: { mode: string }) => {
     const env = loadEnv(mode, process.cwd());
 
     const APP_EDITION =
-        (process.env.APP_EDITION || env.APP_EDITION || env.VITE_APP_EDITION) === "extended"
-            ? "extended"
+        (process.env.APP_EDITION || env.APP_EDITION || env.VITE_APP_EDITION) === "premium"
+            ? "premium"
             : "free";
     const ROOT_BASE_NAME =
         process.env.APP_BASE_NAME || env.APP_BASE_NAME || env.VITE_APP_BASE_NAME || "PublicHolidays";
-    const EXTENDED_SUBPATH =
-        process.env.APP_EXTENDED_SUBPATH || env.APP_EXTENDED_SUBPATH || "extended";
+    const PREMIUM_SUBPATH =
+        process.env.APP_PREMIUM_SUBPATH || env.APP_PREMIUM_SUBPATH || env.VITE_APP_PREMIUM_SUBPATH || "premium";
     const EFFECTIVE_BASE_NAME =
-        APP_EDITION === "extended" ? `${ROOT_BASE_NAME}/${EXTENDED_SUBPATH}` : ROOT_BASE_NAME;
-    const EXTENDED_BASE_NAME = `${ROOT_BASE_NAME}/${EXTENDED_SUBPATH}`;
+        APP_EDITION === "premium" ? `${ROOT_BASE_NAME}/${PREMIUM_SUBPATH}` : ROOT_BASE_NAME;
+    const PREMIUM_BASE_NAME = `${ROOT_BASE_NAME}/${PREMIUM_SUBPATH}`;
 
     const plugins: Plugin[] = [
         filterNationalHolidaysPlugin(),
@@ -170,7 +170,7 @@ export default ({ mode }: { mode: string }) => {
                         if (fs.existsSync(filePath)) {
                             let content = fs.readFileSync(filePath, "utf-8");
                             content = content.replace(/APP_BASE_NAME_PLACEHOLDER/g, ROOT_BASE_NAME);
-                            content = content.replace(/APP_EXTENDED_BASE_PLACEHOLDER/g, EXTENDED_BASE_NAME);
+                            content = content.replace(/APP_PREMIUM_BASE_PLACEHOLDER/g, PREMIUM_BASE_NAME);
                             fs.writeFileSync(filePath, content, "utf-8");
                         }
                     }

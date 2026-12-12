@@ -1379,7 +1379,7 @@ describe("CountryFilter Reset button & Year planner-only school holidays", () =>
         expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
     });
 
-    it("Holidays preserves planner mode in extended edition and toggles the School holidays layer switch across views", async () => {
+    it("Holidays preserves planner mode in premium edition and toggles the School holidays layer switch across views", async () => {
         const origScrollIntoView = HTMLElement.prototype.scrollIntoView;
         HTMLElement.prototype.scrollIntoView = jest.fn();
         const origResizeObserver = globalThis.ResizeObserver;

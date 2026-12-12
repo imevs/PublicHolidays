@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useInRouterContext, useNavigate } from "react-router";
-import { ALLOW_CUSTOMIZATION, ALLOW_PNG_EXPORT, IS_EXTENDED } from "../../../config/edition.ts";
+import { ALLOW_CUSTOMIZATION, ALLOW_PNG_EXPORT, IS_PREMIUM } from "../../../config/edition.ts";
 import { APP_BASE_NAME } from "../../../consts.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
@@ -605,7 +605,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 />
             );
         }
-        if (viewMode === "planner" && IS_EXTENDED) {
+        if (viewMode === "planner" && IS_PREMIUM) {
             return (
                 <DesktopYearPlannerView
                     currentDate={targetDate}
@@ -758,7 +758,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     >
                         {t.breakaway.breaks}
                     </button>
-                    {IS_EXTENDED && (
+                    {IS_PREMIUM && (
                         <button
                             type="button"
                             className={`${styles.segItem} ${viewMode === "planner" ? styles.active : ""}`}
