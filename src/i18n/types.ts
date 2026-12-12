@@ -210,6 +210,7 @@ export interface TranslationDictionary {
             longWeekendsTitle: string;
             longWeekendsDesc: string;
             printableExportTitle: string;
+            printableExportTitleFree: string;
             printableExportDesc: string;
             printableExportDescFree: string;
             customBuilderTitle: string;
