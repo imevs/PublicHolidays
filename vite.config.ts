@@ -25,7 +25,7 @@ export function filterNationalHolidaysPlugin(): Plugin {
 
 function freeEditionHtmlPlugin(): Plugin {
     const freeDesc =
-        "Free interactive European Public Holidays Calendar for 2026 and 2027. Compare bank holidays and national public holidays across up to 4 European countries, find long weekends, and print or export PNG calendars.";
+        "Free interactive European Public Holidays Calendar for 2026 and 2027. Compare bank holidays and national public holidays across up to 4 European countries, find long weekends, and print clean A4 calendars.";
     const freeKeywords =
         "public holidays, holiday calendar, european holiday calendar, 2026 public holidays, public holidays 2027, holiday calendar 2026, 2027 holiday calendar, bank holidays calendar, compare public holidays, printable holiday calendar, free printable calendar, long weekends";
     const freeWebAppJsonLd = `<script type="application/ld+json">
@@ -68,10 +68,10 @@ function freeEditionHtmlPlugin(): Plugin {
         },
         {
           "@type": "Question",
-          "name": "Can I print the calendar or save it as an image?",
+          "name": "Can I print the calendar?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Use your browser's print dialog for print-optimized A4 layouts or click Save as Image to export a PNG."
+            "text": "Yes. Use the Print button or your browser's print dialog for print-optimized A4 year and month layouts."
           }
         }
       ]
@@ -84,7 +84,7 @@ function freeEditionHtmlPlugin(): Plugin {
         <ul>
           <li><strong>Multi-Country Public Holiday Comparison:</strong> Compare holidays across up to 4 European countries side-by-side in year and month views.</li>
           <li><strong>Long Weekend &amp; Bridge Day Finder:</strong> Automatically highlight 3+ day long holiday streaks and extended weekends.</li>
-          <li><strong>Printable &amp; Exportable Calendars:</strong> Print clean A4 layouts or export high-resolution PNG images.</li>
+          <li><strong>Printable Calendars:</strong> Print clean A4 year and month layouts directly from your browser.</li>
         </ul>
       </main>
     </div>`;

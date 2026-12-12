@@ -60,7 +60,7 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
         },
         {
             key: "printableExport",
-            title: seo.features.printableExportTitle,
+            title: IS_FREE ? seo.features.printableExportTitleFree : seo.features.printableExportTitle,
             desc: IS_FREE ? seo.features.printableExportDescFree : seo.features.printableExportDesc,
         },
         ...(ALLOW_CUSTOMIZATION

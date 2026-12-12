@@ -173,12 +173,16 @@ describe("free edition enforcement", () => {
         expect(screen.queryByText(seo.faqs.customCalendarQuestion)).not.toBeInTheDocument();
 
         expect(screen.getByText(seo.features.multiCountryDescFree)).toBeInTheDocument();
+        expect(screen.getByRole("heading", { level: 3, name: seo.features.printableExportTitleFree })).toBeInTheDocument();
+        expect(screen.queryByRole("heading", { level: 3, name: seo.features.printableExportTitle })).not.toBeInTheDocument();
         expect(screen.getByText(seo.features.printableExportDescFree)).toBeInTheDocument();
         expect(screen.getByText(seo.faqs.compareAnswerFree)).toBeInTheDocument();
         expect(screen.getByText(seo.faqs.exportPrintQuestionFree)).toBeInTheDocument();
         expect(screen.getByText(seo.faqs.exportPrintAnswerFree)).toBeInTheDocument();
 
         const fullText = container.textContent ?? "";
+        expect(fullText).not.toContain("PNG");
+        expect(fullText).not.toContain("Save as Image");
         expect(fullText).not.toContain(".ics");
         expect(fullText).not.toContain("Google");
         expect(fullText).not.toContain("Apple");
