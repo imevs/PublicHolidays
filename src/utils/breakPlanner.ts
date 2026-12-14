@@ -66,6 +66,30 @@ export interface SchoolHolidayWeekBar {
     continuesNext?: boolean;
 }
 
+export interface SchoolHolidayBreakItem {
+    id: string;
+    startDate: DateString;
+    endDate: DateString;
+    totalDays: number;
+    title: string;
+    countryCode: CountryCode;
+    subregions: string[];
+    coversAllRegions: boolean;
+}
+
+export interface IndividualHolidayItem {
+    id: string;
+    startDate: DateString;
+    endDate: DateString;
+    totalDays: number;
+    name: string;
+    localName: string;
+    countryCode: CountryCode;
+    subregion?: string;
+    isNonWorking: boolean;
+    types: string[];
+}
+
 function getUtcDaysInMonth(year: number, month: number): number {
     return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
@@ -897,4 +921,280 @@ export function computeSchoolHolidayBarsForWeek(
             continuesNext: span.continuesNext,
         };
     });
+}
+
+/**
+ * Computes deduplicated, chronologically sorted school holiday ranges for `countryCode` overlapping `year`.
+ */
+export function computeSchoolHolidayBreaksForYear(
+    year: number,
+    holidaysData: readonly CalendarEvent[],
+    countryCode: CountryCode,
+    countrySubregions: Readonly<Record<string, string>>,
+): SchoolHolidayBreakItem[] {
+    const yearStart = `${year}-01-01` as DateString;
+    const yearEnd = `${year}-12-31` as DateString;
+
+    const allSchoolSubregionsSet = new Set<string>();
+    for (const ev of holidaysData) {
+        if (
+            ev.kind !== "publicHoliday" ||
+            ev.countryCode !== countryCode ||
+            ev.type?.includes("School Holiday") !== true
+        ) {
+            continue;
+        }
+        const startDate = (ev.rangeStart ?? ev.date) as DateString;
+        const rawEnd = (ev.endDate ?? ev.date) as DateString;
+        const endDate = rawEnd >= startDate ? rawEnd : startDate;
+        if (startDate <= yearEnd && endDate >= yearStart && ev.subregion) {
+            allSchoolSubregionsSet.add(ev.subregion);
+        }
+    }
+    const allSchoolSubregions = Array.from(allSchoolSubregionsSet);
+
+    const filtered = filterHolidaysBySubregion(holidaysData, [countryCode], countrySubregions);
+    const groups = new Map<
+        string,
+        {
+            startDate: DateString;
+            endDate: DateString;
+            title: string;
+            subregions: Set<string>;
+        }
+    >();
+
+    for (const ev of filtered) {
+        if (ev.kind !== "publicHoliday" || ev.type?.includes("School Holiday") !== true) {
+            continue;
+        }
+        const startDate = (ev.rangeStart ?? ev.date) as DateString;
+        const rawEnd = (ev.endDate ?? ev.date) as DateString;
+        const endDate = rawEnd >= startDate ? rawEnd : startDate;
+        if (startDate > yearEnd || endDate < yearStart) {
+            continue;
+        }
+
+        const key = `${startDate}|${endDate}|${ev.name.trim().toLowerCase()}`;
+        let group = groups.get(key);
+        if (!group) {
+            group = {
+                startDate,
+                endDate,
+                title: ev.name.trim(),
+                subregions: new Set<string>(),
+            };
+            groups.set(key, group);
+        }
+        if (ev.subregion) {
+            group.subregions.add(ev.subregion);
+        }
+    }
+
+    const items: SchoolHolidayBreakItem[] = [];
+    for (const group of groups.values()) {
+        const subregions = Array.from(group.subregions).sort((a, b) => a.localeCompare(b));
+        const totalDays =
+            Math.round(
+                (new UTCDate(group.endDate).valueOf() - new UTCDate(group.startDate).valueOf()) /
+                    86400000,
+            ) + 1;
+        const coversAllRegions =
+            allSchoolSubregions.length > 1 && subregions.length === allSchoolSubregions.length;
+        const id = `school-${countryCode}-${group.startDate}-${group.endDate}-${group.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
+        items.push({
+            id,
+            startDate: group.startDate,
+            endDate: group.endDate,
+            totalDays,
+            title: group.title,
+            countryCode,
+            subregions,
+            coversAllRegions,
+        });
+    }
+
+    items.sort(
+        (a, b) =>
+            a.startDate.localeCompare(b.startDate) ||
+            a.endDate.localeCompare(b.endDate) ||
+            a.title.localeCompare(b.title),
+    );
+
+    return items;
+}
+
+/**
+ * Computes standalone public holidays in `year` for `countryCode` not already covered by `coveredDates`,
+ * grouping any consecutive uncovered public holiday dates into a single `BreakOpportunity`.
+ */
+export function computeStandalonePublicHolidaysForYear(
+    year: number,
+    holidaysData: readonly CalendarEvent[],
+    countryCode: CountryCode,
+    countrySubregions: Readonly<Record<string, string>>,
+    coveredDates: ReadonlySet<DateString>,
+): BreakOpportunity[] {
+    const yearPrefix = `${year}-`;
+    const filtered = filterHolidaysBySubregion(holidaysData, [countryCode], countrySubregions);
+
+    const byDate = new Map<DateString, { names: string[]; events: HolidayWithCountry[] }>();
+    for (const ev of filtered) {
+        if (ev.kind !== "publicHoliday") continue;
+        if (ev.type?.includes("School Holiday") === true) continue;
+        if (!ev.date.startsWith(yearPrefix)) continue;
+        if (coveredDates.has(ev.date)) continue;
+
+        let entry = byDate.get(ev.date);
+        if (!entry) {
+            entry = { names: [], events: [] };
+            byDate.set(ev.date, entry);
+        }
+        entry.events.push(ev);
+        if (!entry.names.includes(ev.name)) {
+            entry.names.push(ev.name);
+        }
+    }
+
+    if (byDate.size === 0) {
+        return [];
+    }
+
+    const sortedDates = Array.from(byDate.keys()).sort();
+    const groups: DateString[][] = [];
+    for (const dateStr of sortedDates) {
+        const lastGroup = groups[groups.length - 1];
+        if (lastGroup) {
+            const prevDateStr = lastGroup[lastGroup.length - 1];
+            const nextExpected = formatDateString(addDaysUtc(new UTCDate(prevDateStr), 1));
+            if (nextExpected === dateStr) {
+                lastGroup.push(dateStr);
+                continue;
+            }
+        }
+        groups.push([dateStr]);
+    }
+
+    return groups.map((dateGroup) => {
+        const startDate = dateGroup[0];
+        const endDate = dateGroup[dateGroup.length - 1];
+        const windowHolidays: HolidayWithCountry[] = [];
+        const days: BreakDayInfo[] = dateGroup.map((date) => {
+            const entry = byDate.get(date)!;
+            windowHolidays.push(...entry.events);
+            return {
+                date,
+                kind: "holiday",
+                holidayNames: entry.names,
+                countryCodes: [countryCode],
+            };
+        });
+
+        return {
+            id: `holiday-${countryCode}-${startDate}${endDate !== startDate ? `_${endDate}` : ""}`,
+            startDate,
+            endDate,
+            days,
+            totalDays: days.length,
+            bridgeDaysCount: 0,
+            bridgeDates: [],
+            title: buildBreakTitle(windowHolidays),
+            countryCodes: [countryCode],
+            isBridge: false,
+        };
+    });
+}
+
+function hasWeekdayInRange(startDate: DateString, endDate: DateString): boolean {
+    const curr = new UTCDate(startDate);
+    const endMs = new UTCDate(endDate).valueOf();
+    while (curr.valueOf() <= endMs) {
+        if (!isWeekend(curr.getDay())) {
+            return true;
+        }
+        curr.setDate(curr.getDate() + 1);
+    }
+    return false;
+}
+
+/**
+ * Computes deduplicated, chronologically sorted individual holiday items for `countryCode` overlapping `year`.
+ */
+export function computeIndividualHolidaysForYear(
+    year: number,
+    holidaysData: readonly CalendarEvent[],
+    countryCode: CountryCode,
+    countrySubregions: Readonly<Record<string, string>>,
+    options: { nonWorkingOnly: boolean },
+): IndividualHolidayItem[] {
+    const yearStart = `${year}-01-01` as DateString;
+    const yearEnd = `${year}-12-31` as DateString;
+    const selectedSub = resolveSelectedSubregion(countryCode, countrySubregions);
+    const hasSpecificSub = Boolean(selectedSub && selectedSub !== "ALL");
+    const seen = new Set<string>();
+    const items: IndividualHolidayItem[] = [];
+
+    for (const ev of holidaysData) {
+        if (ev.kind !== "publicHoliday" || ev.countryCode !== countryCode) {
+            continue;
+        }
+        if (ev.type?.includes("School Holiday") === true) {
+            continue;
+        }
+        if (hasSpecificSub && ev.subregion && ev.subregion !== selectedSub) {
+            continue;
+        }
+
+        const isNonWorking =
+            ev.type?.includes("National holiday") === true || isRegionalHolidayType(ev.type);
+        if (options.nonWorkingOnly && !isNonWorking) {
+            continue;
+        }
+
+        const startDate = (ev.rangeStart ?? ev.date) as DateString;
+        const rawEnd = (ev.endDate ?? ev.date) as DateString;
+        const endDate = rawEnd >= startDate ? rawEnd : startDate;
+        if (startDate > yearEnd || endDate < yearStart) {
+            continue;
+        }
+
+        if (options.nonWorkingOnly && !hasWeekdayInRange(startDate, endDate)) {
+            continue;
+        }
+
+        const dedupKey = `${startDate}|${endDate}|${ev.name.trim().toLowerCase()}|${ev.subregion ?? ""}`;
+        if (seen.has(dedupKey)) {
+            continue;
+        }
+        seen.add(dedupKey);
+
+        const totalDays =
+            Math.round(
+                (new UTCDate(endDate).valueOf() - new UTCDate(startDate).valueOf()) / 86400000,
+            ) + 1;
+        const id = `ind-${countryCode}-${startDate}-${endDate}-${ev.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}${ev.subregion ? `-${ev.subregion}` : ""}`;
+
+        items.push({
+            id,
+            startDate,
+            endDate,
+            totalDays,
+            name: ev.name,
+            localName: ev.localName,
+            countryCode: ev.countryCode,
+            ...(ev.subregion ? { subregion: ev.subregion } : {}),
+            isNonWorking,
+            types: ev.type ? [...ev.type] : [],
+        });
+    }
+
+    items.sort(
+        (a, b) =>
+            a.startDate.localeCompare(b.startDate) ||
+            a.endDate.localeCompare(b.endDate) ||
+            a.name.localeCompare(b.name),
+    );
+
+    return items;
 }

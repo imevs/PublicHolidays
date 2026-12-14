@@ -29,6 +29,9 @@ function normalizeBreakawayMode(mode: CalendarMode): DesktopViewMode {
     if (mode === "breaks") {
         return "breaks";
     }
+    if (mode === "countries") {
+        return "countries";
+    }
     if (IS_PREMIUM && mode === "planner") {
         return "planner";
     }
@@ -70,10 +73,13 @@ export const Holidays: React.FC = () => {
         currentDate,
         selectedCountries,
         mode,
+        breaksCountryFilter,
         navigateMonth,
         toggleCountry,
         handleDateChange,
         handleModeChange,
+        handleBreaksCountryFilterChange,
+        openCountryBreaks,
     } = useCalendar(holidaysData, initialDefaultView);
 
     const settings = useBreakawaySettings(selectedCountries);
@@ -103,7 +109,11 @@ export const Holidays: React.FC = () => {
 
     useEffect(() => {
         let isMounted = true;
-        const missing = getMissingContinents(selectedCountries, loadedContinentsRef.current, year);
+        const countriesToLoad =
+            breaksCountryFilter !== "ALL" && !selectedCountries.includes(breaksCountryFilter)
+                ? [...selectedCountries, breaksCountryFilter]
+                : selectedCountries;
+        const missing = getMissingContinents(countriesToLoad, loadedContinentsRef.current, year);
         if (missing.length > 0) {
             Promise.all(missing.map((c) => loadContinentHolidays(c, year))).then((results) => {
                 if (!isMounted) return;
@@ -124,7 +134,7 @@ export const Holidays: React.FC = () => {
         return () => {
             isMounted = false;
         };
-    }, [selectedCountries, year]);
+    }, [selectedCountries, breaksCountryFilter, year]);
 
     const normalizedMode = normalizeBreakawayMode(mode);
 
@@ -151,6 +161,9 @@ export const Holidays: React.FC = () => {
                     selectedCountries={selectedCountries}
                     mode={normalizedMode}
                     settings={settings}
+                    breaksCountryFilter={breaksCountryFilter}
+                    onBreaksCountryFilterChange={handleBreaksCountryFilterChange}
+                    onOpenCountryBreaks={openCountryBreaks}
                     onDateChange={handleDateChange}
                     onNavigateMonth={handleNavigateMonthDelta}
                     onModeChange={handleViewModeChange}
@@ -166,6 +179,9 @@ export const Holidays: React.FC = () => {
                 selectedCountries={selectedCountries}
                 mode={normalizedMode}
                 settings={settings}
+                breaksCountryFilter={breaksCountryFilter}
+                onBreaksCountryFilterChange={handleBreaksCountryFilterChange}
+                onOpenCountryBreaks={openCountryBreaks}
                 onDateChange={handleDateChange}
                 onNavigateMonth={handleNavigateMonthDelta}
                 onModeChange={handleViewModeChange}
@@ -186,6 +202,9 @@ export const Holidays: React.FC = () => {
                 selectedCountries={selectedCountries}
                 onToggleCountry={toggleCountry}
                 settings={settings}
+                breaksCountryFilter={breaksCountryFilter}
+                onBreaksCountryFilterChange={handleBreaksCountryFilterChange}
+                onOpenCountryBreaks={openCountryBreaks}
                 isSettingsOpen={isSettingsOpen}
                 onOpenSettings={() => setIsSettingsOpen(true)}
             />

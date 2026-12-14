@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ALLOW_PNG_EXPORT } from "../../../config/edition.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
+import { isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
 import {
     DEFAULT_CALENDAR_LAYERS,
     useBreakawaySettings,
@@ -40,6 +41,9 @@ export interface MobileShellProps {
     selectedCountries: readonly CountryCode[];
     mode: CalendarMode;
     settings?: BreakawaySettingsResult;
+    breaksCountryFilter?: CountryCode | "ALL";
+    onBreaksCountryFilterChange?: (country: CountryCode | "ALL") => void;
+    onOpenCountryBreaks?: (countryCode: CountryCode) => void;
     onDateChange: (date: UTCDate) => void;
     onNavigateMonth: (delta: number) => void;
     onModeChange: (mode: CalendarMode, month?: number) => void;
@@ -69,6 +73,9 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     selectedCountries,
     mode,
     settings: externalSettings,
+    breaksCountryFilter: controlledBreaksCountryFilter,
+    onBreaksCountryFilterChange,
+    onOpenCountryBreaks,
     onDateChange,
     onNavigateMonth,
     onModeChange,
@@ -80,9 +87,15 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     const settings = externalSettings ?? internalSettings;
     const { t, format, language, intlLocale, getCountryName } = useTranslation();
 
-    const [activeTab, setActiveTab] = useState<MobileTab>(() =>
-        mode === "breaks" ? "breaks" : "calendar",
-    );
+    const [activeTab, setActiveTab] = useState<MobileTab>(() => {
+        if (mode === "countries") {
+            return "countries";
+        }
+        return mode === "breaks" ? "breaks" : "calendar";
+    });
+    const [internalBreaksCountryFilter, setInternalBreaksCountryFilter] = useState<CountryCode | "ALL">("ALL");
+    const breaksCountryFilter = controlledBreaksCountryFilter ?? internalBreaksCountryFilter;
+    const setBreaksCountryFilter = onBreaksCountryFilterChange ?? setInternalBreaksCountryFilter;
     const [lastCalendarMode, setLastCalendarMode] = useState<"year" | "month">(() =>
         mode === "month" ? "month" : "year",
     );
@@ -108,6 +121,8 @@ export const MobileShell: React.FC<MobileShellProps> = ({
             prevModeRef.current = mode;
             if (mode === "breaks") {
                 setActiveTab("breaks");
+            } else if (mode === "countries") {
+                setActiveTab("countries");
             } else if (mode === "year" || mode === "month") {
                 setActiveTab("calendar");
             }
@@ -155,6 +170,11 @@ export const MobileShell: React.FC<MobileShellProps> = ({
             setSearchQuery("");
         }
     }, [searchOpen]);
+
+    const effectiveBreaksCountry: CountryCode =
+        breaksCountryFilter !== "ALL" && isAllowedCountry(breaksCountryFilter)
+            ? breaksCountryFilter
+            : settings.primaryCountry || selectedCountries[0] || "LV";
 
     const year = currentDate.getFullYear();
 
@@ -268,6 +288,17 @@ export const MobileShell: React.FC<MobileShellProps> = ({
         items.sort((a, b) => a.date.localeCompare(b.date));
         return items.slice(0, 80);
     }, [searchOpen, searchQuery, holidaysData, selectedCountries, settings.countrySubregions, year, language, getCountryName, intlLocale, t.breakaway]);
+
+    const handleOpenCountryBreaks = (cc: CountryCode) => {
+        if (onOpenCountryBreaks) {
+            onOpenCountryBreaks(cc);
+            setActiveTab("breaks");
+        } else {
+            setBreaksCountryFilter(cc);
+            setActiveTab("breaks");
+            onModeChange("breaks", currentDate.getMonth());
+        }
+    };
 
     const handleTabSelect = (tab: MobileTab) => {
         if (tab === "about" && onOpenAbout) {
@@ -415,6 +446,8 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                         primaryCountry={settings.primaryCountry}
                         countrySubregions={settings.countrySubregions}
                         layers={settings.layers}
+                        countryFilter={effectiveBreaksCountry}
+                        onCountryFilterChange={setBreaksCountryFilter}
                         onYearChange={handleYearChange}
                         onOpenLayers={() => setLayersOpen(true)}
                         onSelectBreak={(date, breakOpp) => handleSelectDate(date, breakOpp)}
@@ -427,10 +460,12 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                         selectedCountries={selectedCountries}
                         primaryCountry={settings.primaryCountry}
                         countrySubregions={settings.countrySubregions}
+                        year={year}
                         onToggleCountry={onToggleCountry}
                         onSetPrimaryCountry={settings.setPrimaryCountry}
                         onSetCountrySubregion={settings.setCountrySubregion}
                         onClearCountrySubregion={settings.clearCountrySubregion}
+                        onOpenCountryBreaks={handleOpenCountryBreaks}
                         onDone={() => handleTabSelect("calendar")}
                     />
                 )}

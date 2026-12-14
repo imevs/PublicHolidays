@@ -158,6 +158,7 @@ export const ru = {
         schoolHolidaysCount: "Школьные каникулы: {days}д",
         extraDaysOffCount: "Доп. выходные: {days}д",
         alignByTop: "Выровнять по верху",
+        viewCountryHolidays: "Открыть праздники страны: {country}",
     },
     actionButtons: {
         plannerShort: "Планер",
@@ -436,7 +437,9 @@ export const ru = {
         breakLengthFiltersAria: "Фильтры длительности",
         countryFiltersAria: "Фильтры по странам",
         filterBreaksAria: "Фильтровать выходные",
-        allLengths: "Любая длина",
+        allHolidays: "Все праздники",
+        allNonWorking: "Все нерабочие",
+        threePlusDays: "≥3 дней",
         fourPlusDays: "≥4 дней",
         needsBridgeDay: "С днём-мостом",
         all: "Все",

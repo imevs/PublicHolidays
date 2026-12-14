@@ -21,6 +21,7 @@ import {
 import { useLiveClock } from "../../../hooks/useLiveClock.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
+import { CountryDetailsLink } from "../CountryDetailsLink.tsx";
 import styles from "./LeftSidebar.module.css";
 import type { DesktopViewMode } from "./types.ts";
 import {
@@ -43,6 +44,7 @@ export interface LeftSidebarProps {
     onDateChange: (date: UTCDate) => void;
     onToggleCountry: (countryCode: CountryCode) => void;
     onOpenAddCountry: () => void;
+    onOpenCountryBreaks?: (countryCode: CountryCode) => void;
     onCloseDrawer?: () => void;
 }
 
@@ -59,6 +61,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
     onDateChange,
     onToggleCountry,
     onOpenAddCountry,
+    onOpenCountryBreaks,
     onCloseDrawer,
 }) => {
     const { t, format, intlLocale, getCountryName, getMonthName } = useTranslation();
@@ -357,9 +360,14 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                                     <CountryFlag countryCode={code} size={18} decorative />
                                     <div className={styles.sbCountryInfo}>
                                         <div className={styles.sbCountryTitleRow}>
-                                            <span className={styles.sbCountryName} title={countryLabel}>
-                                                {countryLabel}
-                                            </span>
+                                            <CountryDetailsLink
+                                                countryCode={code}
+                                                countryName={countryLabel}
+                                                ariaLabel={format(t.calendarGrid.viewCountryHolidays, { country: countryLabel })}
+                                                className={styles.sbCountryName}
+                                                year={year}
+                                                onSelectCountry={onOpenCountryBreaks}
+                                            />
                                             {isActive &&
                                                 (isPrimary ? (
                                                     <span className={styles.primaryBadge}>{t.breakaway.primary}</span>

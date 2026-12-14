@@ -1,6 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom";
 
+jest.mock("react-router", () => ({
+    useNavigate: () => jest.fn(),
+}));
+
 jest.mock("../components/CalendarGrid/CalendarGrid.module.css", () => ({
     __esModule: true,
     default: new Proxy({}, { get: (_target, prop) => String(prop) }),

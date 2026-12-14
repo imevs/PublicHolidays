@@ -8,7 +8,7 @@ import {
     isSameDate,
     isWeekend
 } from "../utils/dateUtils.ts";
-import type { CountryCode } from "../data/countryNames.ts";
+import { countryNames, type CountryCode } from "../data/countryNames.ts";
 import { type DateString, type DateThreeParts, UTCDate } from "../utils/UTCDate.ts";
 import { dateLocale } from "../consts.ts";
 import { LONG_HOLIDAY_PALETTE } from "../utils/longHolidayColors.ts";
@@ -56,6 +56,16 @@ export function buildHolidaysIndex(holidaysData: CalendarEvent[], showSchoolHoli
 
 function getParams() {
     return new URLSearchParams(window.location.hash.replace("#", ""));
+}
+
+function parseValidCountryCode(raw: string | null | undefined): CountryCode | null {
+    if (!raw) return null;
+    const code = raw.trim().toUpperCase();
+    if (!Object.prototype.hasOwnProperty.call(countryNames, code)) {
+        return null;
+    }
+    const typed = code as CountryCode;
+    return isAllowedCountry(typed) ? typed : null;
 }
 
 function markLongHolidays(days: CalendarDay[], hasTargetEvent: (d: CalendarDay) => boolean): CalendarDay[] {
@@ -273,6 +283,7 @@ export const useCalendar = (holidaysData: CalendarEvent[], defaultMode: Calendar
     };
     const [selectedCountries, setSelectedCountries] = useState<CountryCode[]>(["LV"]);
     const [mode, setMode] = useState<CalendarMode>(defaultMode);
+    const [breaksCountryFilter, setBreaksCountryFilter] = useState<CountryCode | "ALL">("ALL");
     const [showAllCountries, setShowAllCountries] = useState(false);
     const [showSchoolHolidays, setShowSchoolHolidays] = useState(false);
 
@@ -308,6 +319,7 @@ export const useCalendar = (holidaysData: CalendarEvent[], defaultMode: Calendar
             urlMode === "year" ||
             urlMode === "breaks" ||
             urlMode === "planner" ||
+            urlMode === "countries" ||
             urlMode === "compactYear" ||
             (ALLOW_COUNTRY_VIEW && urlMode === "monthCountries")
         ) {
@@ -317,6 +329,8 @@ export const useCalendar = (holidaysData: CalendarEvent[], defaultMode: Calendar
         setShowAllCountries(showAll === "1");
         const schoolHolidays = urlSearchParams.get("school");
         setShowSchoolHolidays(schoolHolidays === "1");
+        const countryParam = parseValidCountryCode(urlSearchParams.get("country"));
+        setBreaksCountryFilter(countryParam ?? "ALL");
     }, []);
 
     useEffect(() => {
@@ -428,9 +442,45 @@ export const useCalendar = (holidaysData: CalendarEvent[], defaultMode: Calendar
             params.set("date", dateFormatter.format(newDate.valueOf()));
             setCurrentDate(newDate);
         }
+        if (newMode !== "breaks") {
+            params.delete("country");
+            setBreaksCountryFilter("ALL");
+        }
         setShouldScrollToMonth(Boolean(options?.scrollToMonth));
         window.location.hash = decodeURIComponent(params.toString());
         setMode(newMode);
+    }, [currentDate]);
+
+    const handleBreaksCountryFilterChange = useCallback((country: CountryCode | "ALL"): void => {
+        hasInteractedRef.current = true;
+        setShouldScrollToMonth(false);
+        const valid = country === "ALL" ? "ALL" : (parseValidCountryCode(country) ?? "ALL");
+        setBreaksCountryFilter(valid);
+        const params = getParams();
+        if (valid !== "ALL") {
+            params.set("country", valid);
+        } else {
+            params.delete("country");
+        }
+        window.location.hash = decodeURIComponent(params.toString());
+    }, []);
+
+    const openCountryBreaks = useCallback((countryCode: CountryCode, year?: number): void => {
+        const valid = parseValidCountryCode(countryCode);
+        if (!valid) return;
+        hasInteractedRef.current = true;
+        setShouldScrollToMonth(false);
+        setMode("breaks");
+        setBreaksCountryFilter(valid);
+        const params = getParams();
+        params.set("mode", "breaks");
+        params.set("country", valid);
+        if (typeof year === "number" && Number.isInteger(year) && year !== currentDate.getFullYear()) {
+            const nextDate = new UTCDate(`${year}-01-01`);
+            params.set("date", `${year}-01-01`);
+            setCurrentDate(nextDate);
+        }
+        window.location.hash = decodeURIComponent(params.toString());
     }, [currentDate]);
 
     const onShowAllCountries = useCallback((state: boolean) => {
@@ -448,11 +498,14 @@ export const useCalendar = (holidaysData: CalendarEvent[], defaultMode: Calendar
         selectedMonthDays,
         selectedYearDays,
         mode,
+        breaksCountryFilter,
         navigateMonth,
         toggleCountry,
         resetCountries,
         handleDateChange,
         handleModeChange,
+        handleBreaksCountryFilterChange,
+        openCountryBreaks,
         showAllCountries,
         setShowAllCountries: onShowAllCountries,
         showSchoolHolidays,

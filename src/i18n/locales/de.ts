@@ -158,6 +158,7 @@ export const de = {
         schoolHolidaysCount: "Schulferien: {days}T",
         extraDaysOffCount: "Zusätzliche freie Tage: {days}T",
         alignByTop: "Oben ausrichten",
+        viewCountryHolidays: "Feiertage für {country} anzeigen",
     },
     actionButtons: {
         plannerShort: "Planer",
@@ -436,7 +437,9 @@ export const de = {
         breakLengthFiltersAria: "Filter nach Auszeitdauer",
         countryFiltersAria: "Länderfilter",
         filterBreaksAria: "Auszeiten filtern",
-        allLengths: "Alle Längen",
+        allHolidays: "Alle Feiertage",
+        allNonWorking: "Alle arbeitsfreien",
+        threePlusDays: "≥3 Tage",
         fourPlusDays: "≥4 Tage",
         needsBridgeDay: "Mit Brückentag",
         all: "Alle",

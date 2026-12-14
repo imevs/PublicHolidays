@@ -164,6 +164,35 @@
   margin: 2px 0 0;
 }
 
+.bannerContent {
+  min-width: 0;
+  flex: 1;
+}
+
+.jumpNextBtn {
+  margin-top: 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--mint-border);
+  color: var(--mint-ink);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jumpNextBtn:active {
+  background: var(--mint-bg);
+}
+
 .breaksNum {
   width: 40px;
   height: 40px;
@@ -221,6 +250,152 @@
   color: var(--btn-primary-ink);
 }
 
+.filterToggles {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.filterToggles::-webkit-scrollbar {
+  display: none;
+}
+
+.togglePill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 4px 10px 4px 6px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.togglePill.publicActive {
+  border-color: var(--mint-border);
+  color: var(--text-primary);
+}
+
+.togglePill.schoolActive {
+  border-color: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 50%, transparent);
+  color: var(--text-primary);
+}
+
+.toggleInput {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.toggleTrack {
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--toggle-off-bg);
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transition: background 0.18s ease;
+}
+
+.toggleKnob {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+}
+
+.toggleInput:checked + .toggleTrack {
+  background: var(--mint-text);
+}
+
+.toggleSchool .toggleInput:checked + .toggleTrack {
+  background: var(--accent-4-main, var(--sch-de-bg));
+}
+
+.toggleInput:checked + .toggleTrack .toggleKnob {
+  transform: translateX(14px);
+}
+
+:global([data-theme="dark"]) .toggleInput:checked + .toggleTrack .toggleKnob {
+  background: #0b0d12;
+}
+
+.toggleInput:focus-visible + .toggleTrack {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.breaksScroll {
+  flex: 1;
+  min-height: 0;
+  padding: 2px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.monthSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.monthHeader {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 2px 0;
+}
+
+.monthHeading {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.monthDivider {
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+.monthCountPill {
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
 .breaksList {
   flex: 1;
   min-height: 0;
@@ -231,21 +406,279 @@
   overflow-y: auto;
 }
 
+.monthSection .breaksList {
+  flex: none;
+  min-height: auto;
+  padding: 0;
+  overflow-y: visible;
+}
+
 .breakCard {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 10px 12px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+  min-width: 0;
+  transition: opacity 0.16s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.breakCard.breakCardTile {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 11px;
+  padding: 10px 12px;
+}
+
+.breakCard.pastCard {
+  opacity: 0.62;
+}
+
+.breakCard.pastCard:hover {
+  opacity: 1;
+}
+
+.breakCard.upcomingCard {
+  border-top-color: var(--mint-border);
+  border-right-color: var(--mint-border);
+  border-bottom-color: var(--mint-border);
+  box-shadow: 0 0 0 1px var(--mint-border), 0 6px 16px -4px color-mix(in srgb, var(--mint-text) 20%, transparent);
+}
+
+.dateTile {
+  width: 50px;
+  min-height: 58px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  align-self: flex-start;
+}
+
+.dateTileRange {
+  width: auto;
+  min-width: 56px;
+}
+
+.dateTilePublic {
+  background: var(--mint-bg);
+  color: var(--mint-text);
+  border-color: var(--mint-border);
+}
+
+.dateTileOther {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+.dateTileSchool {
+  background: var(--accent-4-soft);
+  color: var(--accent-4-ink);
+  border-color: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 38%, transparent);
+}
+
+.dateTileMonth {
+  width: 100%;
+  padding: 2.5px 3px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.dateTilePublic .dateTileMonth {
+  background: var(--mint-text);
+  color: var(--badge-solid-ink, #ffffff);
+}
+
+.dateTileOther .dateTileMonth {
+  background: color-mix(in srgb, var(--text-muted) 18%, var(--bg-muted));
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.dateTileSchool .dateTileMonth {
+  background: var(--accent-4-sch-bg, var(--accent-4-main));
+  color: var(--accent-4-sch-ink, #ffffff);
+}
+
+.dateTileDay {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 2px 0;
+}
+
+.dateTileDay.dateTileDayRange {
+  font-size: 12.5px;
+  padding: 2px 4px 0;
+  white-space: nowrap;
+}
+
+.dateTileDow {
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 0 2px 3.5px;
+  opacity: 0.88;
+}
+
+.dateTileRange .dateTileDow {
+  padding: 0 4px 3.5px;
+  white-space: nowrap;
+}
+
+.dateTileEnd {
+  width: 100%;
+  padding: 2px 3px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--border);
+}
+
+.dateTilePublic .dateTileEnd {
+  border-top-color: var(--mint-border);
+  background: color-mix(in srgb, var(--mint-text) 10%, var(--mint-bg));
+  color: var(--mint-text);
+}
+
+.dateTileOther .dateTileEnd {
+  border-top-color: var(--border);
+  background: color-mix(in srgb, var(--text-muted) 12%, var(--bg-muted));
+  color: var(--text-secondary);
+}
+
+.dateTileSchool .dateTileEnd {
+  border-top-color: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 28%, transparent);
+  background: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 12%, var(--accent-4-soft));
+  color: var(--accent-4-ink);
+}
+
+.cardBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.holidayTitleBtn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+}
+
+.holidayName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.holidaySub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.holidayLocalName {
+  color: var(--text-muted);
+}
+
+.cardMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+  margin-top: auto;
+  min-width: 0;
+}
+
+.cardPills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+}
+
+.countdownPill {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--mint-ink);
+  background: var(--mint-bg);
+  border: 1px solid var(--mint-border);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.typePill {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-muted);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 .breakCard.highlighted {
-  border-color: var(--mint-border);
+  border-top-color: var(--mint-border);
+  border-right-color: var(--mint-border);
+  border-bottom-color: var(--mint-border);
   background: var(--card-highlight-bg);
+}
+
+.breakCard.breakCardPublic {
+  border-left: 4px solid var(--mint-text);
+}
+
+.breakCard.breakCardSchool {
+  border-color: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 38%, var(--border));
+  border-left: 4px solid var(--accent-4-main, var(--sch-de-bg));
+  background: color-mix(in srgb, var(--accent-4-soft) 28%, var(--bg-surface));
+}
+
+.breakCard.breakCardOther {
+  border-left: 4px solid var(--border-strong);
 }
 
 .cardMainBtn {
@@ -284,6 +717,13 @@
   margin-top: 1px;
 }
 
+.bcBadges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
 .lenBadge {
   font-size: 10.5px;
   font-weight: 700;
@@ -291,6 +731,22 @@
   background: var(--mint-bg);
   padding: 3px 8px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lenBadge.lenBadgeSchool {
+  color: var(--accent-4-ink);
+  background: var(--accent-4-soft);
+}
+
+.schoolKindBadge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: var(--accent-4-sch-bg, var(--sch-de-bg));
+  color: var(--accent-4-sch-ink, #ffffff);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -307,6 +763,8 @@
   display: flex;
   gap: 4px;
   flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
 }
 
 .miniCPill {
@@ -317,6 +775,19 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.miniCPill.miniCPillSchool {
+  background: var(--accent-4-soft);
+  color: var(--accent-4-ink);
+}
+
+.miniCPillText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dayStrip {
@@ -363,6 +834,18 @@
   border: 1.5px dashed var(--mint-text);
 }
 
+.dsBox.school {
+  background: var(--accent-4-soft);
+  color: var(--accent-4-ink);
+  border: 1px solid color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 30%, transparent);
+}
+
+.dsBox.schoolOverflow {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
 .bcFoot {
   display: flex;
   align-items: center;
@@ -393,6 +876,7 @@
   position: relative;
   white-space: nowrap;
   cursor: pointer;
+  margin-left: auto;
 }
 
 .addCalBtn::after {
@@ -406,4 +890,8 @@
   text-align: center;
   font-size: 13px;
   color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }

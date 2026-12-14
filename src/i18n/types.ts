@@ -122,6 +122,7 @@ export interface TranslationDictionary {
         schoolHolidaysCount: string;
         extraDaysOffCount: string;
         alignByTop: string;
+        viewCountryHolidays: string;
     };
     actionButtons: {
         plannerShort: string;
@@ -382,7 +383,9 @@ export interface TranslationDictionary {
         breakLengthFiltersAria: string;
         countryFiltersAria: string;
         filterBreaksAria: string;
-        allLengths: string;
+        allHolidays: string;
+        allNonWorking: string;
+        threePlusDays: string;
         fourPlusDays: string;
         needsBridgeDay: string;
         all: string;
