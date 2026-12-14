@@ -163,12 +163,28 @@
     height: var(--row-height, 36px);
 }
 
-.countryHeaderMain {
+.countryHeaderMain,
+.countryHeaderLink {
     display: flex;
     align-items: center;
     gap: 4px;
     width: 100%;
     min-width: 0;
+}
+
+.countryHeaderLink {
+    color: inherit;
+    text-decoration: none;
+}
+
+.countryHeaderLink:hover .countryName {
+    text-decoration: underline;
+}
+
+.countryHeaderLink:focus-visible {
+    outline: 2px solid var(--input-focus-border);
+    outline-offset: 1px;
+    border-radius: 3px;
 }
 
 .countrySummaryHint {

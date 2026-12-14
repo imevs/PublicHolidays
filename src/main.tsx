@@ -8,6 +8,7 @@ import { ALLOW_CUSTOMIZATION } from "./config/edition.ts";
 import React, { useEffect } from "react";
 import { LanguageProvider } from "./i18n/LanguageContext.tsx";
 import { Holidays } from "./Holidays.tsx";
+import { CountryRedirect } from "./components/Breakaway/CountryRedirect.tsx";
 
 export const Index: React.FC = () => {
     const [searchParams] = useSearchParams();
@@ -44,6 +45,10 @@ const router = createBrowserRouter([
             {
                 path: "Holidays",
                 Component: Holidays,
+            },
+            {
+                path: "Country/:countryCode",
+                Component: CountryRedirect,
             },
             {
                 path: "About",

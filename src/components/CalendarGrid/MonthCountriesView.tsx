@@ -1,5 +1,7 @@
 import React, { Fragment, useState, useRef, useEffect } from "react";
+import { useNavigate } from "react-router";
 import { CalendarDay as CalendarDayType, CalendarMode, HolidayWithCountry, OtherEvent } from "../../types/index.ts";
+import { buildCountryBreaksHref } from "../Breakaway/CountryDetailsLink.tsx";
 import { type DateString, UTCDate } from "../../utils/UTCDate.ts";
 import { convertDayToEUFormat, formatDateString, getDaysInMonth } from "../../utils/dateUtils.ts";
 import { Description } from "../../data/holidays_descriptions/all.ts";
@@ -76,6 +78,7 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
     showSchoolHolidays = false,
 }) => {
     const { t, getCountryName, getMonthName, language, format } = useTranslation();
+    const navigate = useNavigate();
     const isBookTheme = useIsBookTheme();
     const [isFlipped, setIsFlipped] = useState(false);
     const [showSingleDayDescriptions, setShowSingleDayDescriptions] = useState(false);
@@ -497,15 +500,35 @@ export const MonthCountriesView: React.FC<MonthCountriesViewProps> = ({
                             const rowHeaderTitle = rowSummary
                                 ? `${countryDisplayName} — ${summaryWithDetail}`
                                 : countryDisplayName;
+                            const countryHref = buildCountryBreaksHref(countryCode, year, window.location.hash);
+                            const countryLinkLabel = format(t.calendarGrid.viewCountryHolidays, { country: countryDisplayName });
 
                             return (
                                 <Fragment key={countryCode}>
                                     <tr data-country={countryCode} className={styles.countryRow}>
                                         <th scope="row" className={styles.countryRowHeader} title={rowHeaderTitle}>
-                                            <div className={styles.countryHeaderMain}>
+                                            <a
+                                                href={countryHref}
+                                                className={styles.countryHeaderLink}
+                                                aria-label={countryLinkLabel}
+                                                title={countryLinkLabel}
+                                                onClick={(e) => {
+                                                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                                                        return;
+                                                    }
+                                                    e.preventDefault();
+                                                    sessionStorage.setItem("skipMonthScroll", "1");
+                                                    const nextHref = buildCountryBreaksHref(countryCode, year, window.location.hash);
+                                                    const hashIdx = nextHref.indexOf("#");
+                                                    if (hashIdx >= 0) {
+                                                        window.location.hash = nextHref.slice(hashIdx);
+                                                    }
+                                                    navigate(nextHref);
+                                                }}
+                                            >
                                                 <span className={styles.countryFlag}>{getFlagEmoji(countryCode)}</span>{" "}
                                                 <span className={styles.countryName}>{countryDisplayName}</span>
-                                            </div>
+                                            </a>
                                             {rowSummary && (
                                                 <div className={styles.countrySummaryHint}>{rowSummary}</div>
                                             )}

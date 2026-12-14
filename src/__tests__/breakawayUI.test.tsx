@@ -379,8 +379,8 @@ describe("Breakaway v2 UI interactions", () => {
         });
     });
 
-    describe("Multi-country Breaks & Month bridge pills", () => {
-        it("Desktop Breaks aggregates multi-country breaks, filters by non-primary country, and keeps banner consistent", async () => {
+    describe("Single-country Breaks & Month bridge pills", () => {
+        it("Desktop Breaks shows no All countries pill, defaults to primaryCountry, and switches country cleanly", async () => {
             installViewportMock(1280);
             window.location.hash = "date=2027-05-01&countries=DE,FR&mode=breaks";
 
@@ -392,9 +392,29 @@ describe("Breakaway v2 UI interactions", () => {
 
             const breaksRegion = await screen.findByRole("region", { name: "2027 long weekend breaks" });
             const countryGroup = within(breaksRegion).getByRole("group", { name: "Filter by country" });
-            const frPill = within(countryGroup).getByRole("button", { name: /France/i });
+            expect(within(countryGroup).queryByRole("button", { name: "All countries" })).not.toBeInTheDocument();
+            expect(within(countryGroup).getByRole("button", { name: /Germany/i })).toHaveAttribute("aria-pressed", "true");
 
+            let deCardTexts: string[] = [];
+            await waitFor(() => {
+                const heading = within(breaksRegion).getByRole("heading", { level: 3 });
+                expect(heading.textContent).toMatch(/for Germany in 2027/i);
+                const match = heading.textContent?.match(/^(\d+)\s+long/);
+                expect(match).not.toBeNull();
+                expect(Number(match?.[1])).toBeGreaterThan(0);
+                // Only Germany breaks should be shown, and cards should not repeat country names
+                const cards = within(breaksRegion).getAllByRole("article");
+                expect(cards).toHaveLength(Number(match?.[1]));
+                for (const card of cards) {
+                    expect(within(card).queryByText(/France/)).not.toBeInTheDocument();
+                    expect(within(card).queryByText(/Germany/)).not.toBeInTheDocument();
+                }
+                deCardTexts = cards.map((card) => card.textContent ?? "");
+            });
+
+            const frPill = within(countryGroup).getByRole("button", { name: /France/i });
             fireEvent.click(frPill);
+            expect(window.location.hash).toContain("country=FR");
 
             await waitFor(() => {
                 const heading = within(breaksRegion).getByRole("heading", { level: 3 });
@@ -404,10 +424,18 @@ describe("Breakaway v2 UI interactions", () => {
                 const bigNum = heading.parentElement?.nextElementSibling;
                 expect(bigNum?.textContent).toBe(match?.[1]);
                 expect(Number(match?.[1])).toBeGreaterThan(0);
+                const cards = within(breaksRegion).getAllByRole("article");
+                expect(cards).toHaveLength(Number(match?.[1]));
+                for (const card of cards) {
+                    expect(within(card).queryByText(/Germany/)).not.toBeInTheDocument();
+                    expect(within(card).queryByText(/France/)).not.toBeInTheDocument();
+                }
+                const frCardTexts = cards.map((card) => card.textContent ?? "");
+                expect(frCardTexts).not.toEqual(deCardTexts);
             });
         });
 
-        it("Desktop Breaks updates BreaksAnalyticsPanel KPIs and monthly chart when filtering by country or length", async () => {
+        it("Desktop Breaks updates BreaksAnalyticsPanel KPIs and monthly chart when switching country or length", async () => {
             installViewportMock(1280);
             window.location.hash = "date=2027-05-01&countries=DE,FR&mode=breaks";
 
@@ -430,13 +458,13 @@ describe("Breakaway v2 UI interactions", () => {
                     },
                 );
 
-            let combinedTotalDays = 0;
+            let deTotalDays = 0;
             await waitFor(() => {
-                combinedTotalDays = readKpiValue("Total break days");
-                expect(combinedTotalDays).toBeGreaterThan(0);
+                deTotalDays = readKpiValue("Total break days");
+                expect(deTotalDays).toBeGreaterThan(0);
             });
-            const combinedMonthly = readMonthBarValues();
-            expect(combinedMonthly.reduce((sum, n) => sum + n, 0)).toBe(combinedTotalDays);
+            const deMonthly = readMonthBarValues();
+            expect(deMonthly.reduce((sum, n) => sum + n, 0)).toBe(deTotalDays);
 
             // Click France country filter pill
             const countryGroup = within(breaksRegion).getByRole("group", { name: "Filter by country" });
@@ -446,11 +474,11 @@ describe("Breakaway v2 UI interactions", () => {
             await waitFor(() => {
                 frTotalDays = readKpiValue("Total break days");
                 expect(frTotalDays).toBeGreaterThan(0);
-                expect(frTotalDays).not.toBe(combinedTotalDays);
+                expect(frTotalDays).not.toBe(deTotalDays);
             });
             const frMonthly = readMonthBarValues();
             expect(frMonthly.reduce((sum, n) => sum + n, 0)).toBe(frTotalDays);
-            expect(frMonthly).not.toEqual(combinedMonthly);
+            expect(frMonthly).not.toEqual(deMonthly);
 
             // Click "Needs bridge day" length filter pill while FR is selected
             const lengthGroup = within(breaksRegion).getByRole("group", { name: "Filter by break length" });
@@ -461,6 +489,55 @@ describe("Breakaway v2 UI interactions", () => {
                 const frBridgePtoDays = readKpiValue("Bridge PTO days");
                 expect(frBridgeTotalDays).toBeLessThan(frTotalDays);
                 expect(frBridgePtoDays).toBeGreaterThan(0);
+            });
+        });
+
+        it("Mobile Breaks shows no All countries pill, defaults to primaryCountry, and switches country cleanly", async () => {
+            installViewportMock(390);
+            window.location.hash = "date=2027-05-01&countries=DE,FR&mode=breaks";
+
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            const countryGroup = await screen.findByRole("group", { name: "Country filters" });
+            expect(within(countryGroup).queryByRole("button", { name: "All countries" })).not.toBeInTheDocument();
+            expect(within(countryGroup).getByRole("button", { name: /Germany/i })).toHaveAttribute("aria-pressed", "true");
+
+            let deCardTexts: string[] = [];
+            await waitFor(() => {
+                const heading = screen.getByRole("heading", { level: 3 });
+                expect(heading.textContent).toMatch(/for Germany in 2027/i);
+                const match = heading.textContent?.match(/^(\d+)\s+long/);
+                expect(match).not.toBeNull();
+                expect(Number(match?.[1])).toBeGreaterThan(0);
+                const cards = screen.getAllByRole("article");
+                expect(cards).toHaveLength(Number(match?.[1]));
+                for (const card of cards) {
+                    expect(within(card).queryByText(/France/)).not.toBeInTheDocument();
+                    expect(within(card).queryByText(/Germany/)).not.toBeInTheDocument();
+                }
+                deCardTexts = cards.map((card) => card.textContent ?? "");
+            });
+
+            fireEvent.click(within(countryGroup).getByRole("button", { name: /France/i }));
+            expect(window.location.hash).toContain("country=FR");
+
+            await waitFor(() => {
+                const heading = screen.getByRole("heading", { level: 3 });
+                expect(heading.textContent).toMatch(/for France in 2027/i);
+                const match = heading.textContent?.match(/^(\d+)\s+long/);
+                expect(match).not.toBeNull();
+                const cards = screen.getAllByRole("article");
+                expect(cards).toHaveLength(Number(match?.[1]));
+                for (const card of cards) {
+                    expect(within(card).queryByText(/Germany/)).not.toBeInTheDocument();
+                    expect(within(card).queryByText(/France/)).not.toBeInTheDocument();
+                }
+                const frCardTexts = cards.map((card) => card.textContent ?? "");
+                expect(frCardTexts).not.toEqual(deCardTexts);
             });
         });
 

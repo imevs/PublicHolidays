@@ -15,7 +15,7 @@ export interface AppLayoutProps {
     documentTitle: string;
     description: string;
     keywords: string;
-    activeRoute: "Holidays" | "EditEvents";
+    activeRoute: "Holidays" | "EditEvents" | "Country";
     onHighlightLongHolidays?: () => void;
     children: React.ReactNode;
 }
@@ -45,12 +45,21 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         });
     }, [documentTitle, description, keywords]);
 
+    const homeHref = `/${APP_BASE_NAME}/Holidays${typeof window !== "undefined" ? window.location.hash : ""}`;
+
     return (
         <div className={styles.app}>
             <header className={styles.header}>
                 <div className={styles.headerBrand}>
                     <h1>
-                        <a href="./">
+                        <a
+                            href={homeHref}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                sessionStorage.setItem("skipMonthScroll", "1");
+                                navigate(`/${APP_BASE_NAME}/Holidays${window.location.hash}`);
+                            }}
+                        >
                             🌍 {title}
                         </a>
                     </h1>
@@ -92,10 +101,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
             <div className={styles.container}>
                 {children}
-                <SeoLandingSection
-                    activeRoute={activeRoute}
-                    onHighlightLongHolidays={onHighlightLongHolidays}
-                />
+                {activeRoute !== "Country" && (
+                    <SeoLandingSection
+                        activeRoute={activeRoute}
+                        onHighlightLongHolidays={onHighlightLongHolidays}
+                    />
+                )}
             </div>
         </div>
     );

@@ -158,6 +158,7 @@ export const fr = {
         schoolHolidaysCount: "Vacances scolaires : {days}j",
         extraDaysOffCount: "Jours fériés ouvrés : {days}j",
         alignByTop: "Aligner en haut",
+        viewCountryHolidays: "Voir les jours fériés pour {country}",
     },
     actionButtons: {
         plannerShort: "Planning",
@@ -436,7 +437,9 @@ export const fr = {
         breakLengthFiltersAria: "Filtres de durée",
         countryFiltersAria: "Filtres par pays",
         filterBreaksAria: "Filtrer les ponts",
-        allLengths: "Toutes durées",
+        allHolidays: "Tous les jours fériés",
+        allNonWorking: "Tous chômés",
+        threePlusDays: "≥3 jours",
         fourPlusDays: "≥4 jours",
         needsBridgeDay: "Avec jour de pont",
         all: "Tous",

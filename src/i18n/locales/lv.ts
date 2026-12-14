@@ -158,6 +158,7 @@ export const lv = {
         schoolHolidaysCount: "Skolēnu brīvlaiks: {days}d",
         extraDaysOffCount: "Papildu brīvdienas: {days}d",
         alignByTop: "Līdzināt augšpusē",
+        viewCountryHolidays: "Skatīt valsts {country} svētku dienas",
     },
     actionButtons: {
         plannerShort: "Plānotājs",
@@ -436,7 +437,9 @@ export const lv = {
         breakLengthFiltersAria: "Brīvdienu ilguma filtri",
         countryFiltersAria: "Valstu filtri",
         filterBreaksAria: "Filtrēt brīvdienas",
-        allLengths: "Visi garumi",
+        allHolidays: "Visas svētku dienas",
+        allNonWorking: "Visas brīvdienas",
+        threePlusDays: "≥3 dienas",
         fourPlusDays: "≥4 dienas",
         needsBridgeDay: "Ar tilta dienu",
         all: "Visas",

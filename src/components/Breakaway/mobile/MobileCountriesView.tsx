@@ -17,6 +17,7 @@ import {
 } from "../../../utils/timeZones.ts";
 import type { CalendarEvent } from "../../../types/index.ts";
 import { CountryFlag } from "../CountryFlag.tsx";
+import { CountryDetailsLink } from "../CountryDetailsLink.tsx";
 import styles from "./MobileCountriesView.module.css";
 import { getSelectedCountryAccent } from "./mobileUtils.ts";
 
@@ -25,10 +26,12 @@ export interface MobileCountriesViewProps {
     selectedCountries: readonly CountryCode[];
     primaryCountry: CountryCode;
     countrySubregions: Readonly<Record<string, string>>;
+    year?: number;
     onToggleCountry: (countryCode: CountryCode) => void;
     onSetPrimaryCountry: (countryCode: CountryCode) => void;
     onSetCountrySubregion: (countryCode: CountryCode, subregion: string) => void;
     onClearCountrySubregion: (countryCode: CountryCode) => void;
+    onOpenCountryBreaks?: (countryCode: CountryCode) => void;
     onDone?: () => void;
 }
 
@@ -51,10 +54,12 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
     selectedCountries,
     primaryCountry,
     countrySubregions,
+    year,
     onToggleCountry,
     onSetPrimaryCountry,
     onSetCountrySubregion,
     onClearCountrySubregion,
+    onOpenCountryBreaks,
     onDone,
 }) => {
     const { t, format, intlLocale, getCountryName, getContinentName } = useTranslation();
@@ -227,7 +232,14 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
                                     <CountryFlag countryCode={cc} size={28} decorative />
                                     <div className={styles.cInfo}>
                                         <div className={styles.cName}>
-                                            <span>{countryLabel}</span>
+                                            <CountryDetailsLink
+                                                countryCode={cc}
+                                                countryName={countryLabel}
+                                                ariaLabel={format(t.calendarGrid.viewCountryHolidays, { country: countryLabel })}
+                                                className={styles.cNameLink}
+                                                year={year}
+                                                onSelectCountry={onOpenCountryBreaks}
+                                            />
                                             {accent && (
                                                 <i
                                                     className={styles.cChip}

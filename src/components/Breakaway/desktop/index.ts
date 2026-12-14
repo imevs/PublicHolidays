@@ -5,6 +5,10 @@ export {
     DesktopBreaksView,
     type DesktopBreaksViewProps,
 } from "./DesktopBreaksView.tsx";
+export {
+    DesktopCountriesView,
+    type DesktopCountriesViewProps,
+} from "./DesktopCountriesView.tsx";
 export { DesktopMonthView, type DesktopMonthViewProps } from "./DesktopMonthView.tsx";
 export { DesktopShell, type DesktopShellProps } from "./DesktopShell.tsx";
 export { DesktopYearView, type DesktopYearViewProps } from "./DesktopYearView.tsx";

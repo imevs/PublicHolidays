@@ -1,3 +1,9 @@
+const mockNavigate = jest.fn();
+
+jest.mock("react-router", () => ({
+    useNavigate: () => mockNavigate,
+}));
+
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import CalendarGrid from "../components/CalendarGrid/CalendarGrid.tsx";
 import { MonthCountriesView } from "../components/CalendarGrid/MonthCountriesView.tsx";

@@ -13,6 +13,7 @@ import {
     computeAggregatedBreaksForYear,
     computeAnalyticsFromBreaks,
     computeBreaksForYear,
+    computeIndividualHolidaysForYear,
     computeSchoolHolidayBarsForWeek,
     filterHolidaysBySubregion,
 } from "../utils/breakPlanner.ts";
@@ -353,6 +354,197 @@ describe("Breakaway Phase 1 foundations", () => {
             const mayYearSun = buildYearMonthDates(2027, 4, "sun");
             expect(mayYearSun.slice(0, 6)).toEqual([null, null, null, null, null, null]);
             expect(formatDateString(mayYearSun[6]!)).toBe("2027-05-01");
+        });
+
+        it("computeIndividualHolidaysForYear separates all holidays vs non-working, filters subregions, excludes school holidays, and deduplicates ranges", () => {
+            const events: CalendarEvent[] = [
+                {
+                    date: "2026-03-20",
+                    name: "March Equinox",
+                    localName: "Frühlingsanfang",
+                    kind: "publicHoliday",
+                    type: ["Season"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                {
+                    date: "2026-05-01",
+                    name: "Labour Day",
+                    localName: "Tag der Arbeit",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                // Expanded daily range event appearing twice for the same span
+                {
+                    date: "2026-06-01",
+                    rangeStart: "2026-06-01",
+                    endDate: "2026-06-03",
+                    isRange: true,
+                    name: "Festival Days",
+                    localName: "Festtage",
+                    kind: "publicHoliday",
+                    type: ["Common local holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                {
+                    date: "2026-06-02",
+                    rangeStart: "2026-06-01",
+                    endDate: "2026-06-03",
+                    isRange: true,
+                    name: "Festival Days",
+                    localName: "Festtage",
+                    kind: "publicHoliday",
+                    type: ["Common local holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                {
+                    date: "2026-08-15",
+                    name: "Assumption Day",
+                    localName: "Mariä Himmelfahrt",
+                    kind: "publicHoliday",
+                    type: ["Regional holiday"],
+                    subregion: "DE-BY",
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                {
+                    date: "2026-10-31",
+                    name: "Reformation Day",
+                    localName: "Reformationstag",
+                    kind: "publicHoliday",
+                    type: ["Local holiday"],
+                    subregion: "DE-BE",
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                {
+                    date: "2026-07-10",
+                    name: "Summer Break",
+                    localName: "Sommerferien",
+                    kind: "publicHoliday",
+                    type: ["School Holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                {
+                    date: "2026-05-01",
+                    name: "French Labour Day",
+                    localName: "Fête du Travail",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "France",
+                    countryCode: "FR",
+                },
+            ];
+
+            const allItems = computeIndividualHolidaysForYear(2026, events, "DE", {}, { nonWorkingOnly: false });
+            expect(allItems.map((i) => i.name)).toEqual([
+                "March Equinox",
+                "Labour Day",
+                "Festival Days",
+                "Assumption Day",
+                "Reformation Day",
+            ]);
+            expect(allItems[0].isNonWorking).toBe(false);
+            expect(allItems[2]).toMatchObject({
+                startDate: "2026-06-01",
+                endDate: "2026-06-03",
+                totalDays: 3,
+                isNonWorking: true,
+            });
+
+            const nonWorkingBy = computeIndividualHolidaysForYear(
+                2026,
+                events,
+                "DE",
+                { DE: "DE-BY" },
+                { nonWorkingOnly: true },
+            );
+            // Assumption Day (2026-08-15) is a Saturday, so nonWorkingOnly excludes it
+            expect(nonWorkingBy.map((i) => i.name)).toEqual([
+                "Labour Day",
+                "Festival Days",
+            ]);
+        });
+
+        it("computeIndividualHolidaysForYear excludes Saturday/Sunday-only holidays when nonWorkingOnly is true while keeping them when false", () => {
+            const events: CalendarEvent[] = [
+                // 2026-01-01 (Thursday) - Mon-Fri non-working
+                {
+                    date: "2026-01-01",
+                    name: "New Year's Day",
+                    localName: "Neujahr",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                // 2026-08-15 (Saturday) - Saturday non-working
+                {
+                    date: "2026-08-15",
+                    name: "Saturday Holiday",
+                    localName: "Samstagsfest",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                // 2026-08-16 (Sunday) - Sunday non-working
+                {
+                    date: "2026-08-16",
+                    name: "Sunday Holiday",
+                    localName: "Sonntagsfest",
+                    kind: "publicHoliday",
+                    type: ["Regional holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                // 2026-08-22..2026-08-23 (Sat-Sun) - weekend-only range
+                {
+                    date: "2026-08-22",
+                    rangeStart: "2026-08-22",
+                    endDate: "2026-08-23",
+                    isRange: true,
+                    name: "Weekend Range",
+                    localName: "Wochenendspanne",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+                // 2026-09-05..2026-09-07 (Sat-Mon) - includes a weekday (Monday)
+                {
+                    date: "2026-09-05",
+                    rangeStart: "2026-09-05",
+                    endDate: "2026-09-07",
+                    isRange: true,
+                    name: "Long Festival",
+                    localName: "Langes Fest",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+            ];
+
+            const allItems = computeIndividualHolidaysForYear(2026, events, "DE", {}, { nonWorkingOnly: false });
+            expect(allItems.map((i) => i.name)).toEqual([
+                "New Year's Day",
+                "Saturday Holiday",
+                "Sunday Holiday",
+                "Weekend Range",
+                "Long Festival",
+            ]);
+
+            const nonWorkingItems = computeIndividualHolidaysForYear(2026, events, "DE", {}, { nonWorkingOnly: true });
+            expect(nonWorkingItems.map((i) => i.name)).toEqual([
+                "New Year's Day",
+                "Long Festival",
+            ]);
         });
     });
 });

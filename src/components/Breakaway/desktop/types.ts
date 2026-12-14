@@ -4,7 +4,7 @@ import type { CalendarEvent, HolidayWithCountry, OtherEvent } from "../../../typ
 import type { BreakOpportunity, BreakPlanResult } from "../../../utils/breakPlanner.ts";
 import type { DateString, UTCDate } from "../../../utils/UTCDate.ts";
 
-export type DesktopViewMode = "year" | "month" | "breaks" | "planner";
+export type DesktopViewMode = "year" | "month" | "breaks" | "planner" | "countries";
 
 export interface GroupedDayHoliday {
     key: string;
