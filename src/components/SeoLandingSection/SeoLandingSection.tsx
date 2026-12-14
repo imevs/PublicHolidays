@@ -8,7 +8,7 @@ import type { CountryCode } from "../../data/countryNames.ts";
 import styles from "./SeoLandingSection.module.css";
 
 interface SeoLandingSectionProps {
-    activeRoute: "Holidays" | "EditEvents";
+    activeRoute: "Holidays" | "EditEvents" | "Country";
     onHighlightLongHolidays?: () => void;
     onPresetClick?: (nextHash: string) => void;
 }
@@ -120,7 +120,7 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
             onPresetClick(nextHash);
             return;
         }
-        if (activeRoute === "EditEvents") {
+        if (activeRoute !== "Holidays") {
             const target = `/${APP_BASE_NAME}/Holidays#${nextHash}`;
             if (navigate) {
                 navigate(target);
@@ -137,7 +137,7 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
             onHighlightLongHolidays();
             return;
         }
-        if (activeRoute === "EditEvents") {
+        if (activeRoute !== "Holidays") {
             sessionStorage.setItem("enableLongHolidays", "1");
             const target = `/${APP_BASE_NAME}/Holidays${window.location.hash}`;
             if (navigate) {
@@ -147,6 +147,10 @@ export const SeoLandingSection: React.FC<SeoLandingSectionProps> = ({
             }
         }
     };
+
+    if (activeRoute === "Country") {
+        return null;
+    }
 
     return (
         <section className={styles.seoSection} aria-label={seo.sectionAriaLabel}>

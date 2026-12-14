@@ -3,13 +3,13 @@ import { useInRouterContext, useNavigate } from "react-router";
 import { ALLOW_CUSTOMIZATION, ALLOW_PNG_EXPORT, IS_PREMIUM } from "../../../config/edition.ts";
 import { APP_BASE_NAME } from "../../../consts.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
+import { isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
 import { useHorizontalSwipe, useSwipeTrackState } from "../../../hooks/useHorizontalSwipe.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
 import type { CalendarEvent } from "../../../types/index.ts";
 import {
     type BreakPlanResult,
-    computeAggregatedBreaksForYear,
     computeAnalyticsFromBreaks,
     computeBreaksForYear,
 } from "../../../utils/breakPlanner.ts";
@@ -24,6 +24,7 @@ import {
     type BreaksLengthFilter,
     DesktopBreaksView,
 } from "./DesktopBreaksView.tsx";
+import { DesktopCountriesView } from "./DesktopCountriesView.tsx";
 import { DesktopMonthView } from "./DesktopMonthView.tsx";
 import styles from "./DesktopShell.module.css";
 import { DesktopYearPlannerView } from "./DesktopYearPlannerView.tsx";
@@ -44,6 +45,9 @@ export interface DesktopShellProps {
     selectedCountries: readonly CountryCode[];
     onToggleCountry: (countryCode: CountryCode) => void;
     settings: BreakawaySettingsResult;
+    breaksCountryFilter?: CountryCode | "ALL";
+    onBreaksCountryFilterChange?: (country: CountryCode | "ALL") => void;
+    onOpenCountryBreaks?: (countryCode: CountryCode) => void;
     isSettingsOpen?: boolean;
     onOpenSettings?: () => void;
 }
@@ -192,6 +196,9 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     selectedCountries,
     onToggleCountry,
     settings,
+    breaksCountryFilter: controlledBreaksCountryFilter,
+    onBreaksCountryFilterChange,
+    onOpenCountryBreaks,
     isSettingsOpen,
     onOpenSettings,
 }) => {
@@ -207,8 +214,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         ...selectedCountries,
     ]);
     const [userSelectedDateStr, setUserSelectedDateStr] = useState<DateString | null>(null);
-    const [breaksCountryFilter, setBreaksCountryFilter] = useState<CountryCode | "ALL">("ALL");
+    const [internalBreaksCountryFilter, setInternalBreaksCountryFilter] = useState<CountryCode | "ALL">("ALL");
+    const breaksCountryFilter = controlledBreaksCountryFilter ?? internalBreaksCountryFilter;
+    const setBreaksCountryFilter = onBreaksCountryFilterChange ?? setInternalBreaksCountryFilter;
     const [breaksLengthFilter, setBreaksLengthFilter] = useState<BreaksLengthFilter>("all");
+    const [showPublicHolidays, setShowPublicHolidays] = useState(true);
+    const [showSchoolHolidays, setShowSchoolHolidays] = useState(false);
     const prevViewModeRef = useRef<DesktopViewMode>(viewMode);
     const [calendarTransition, setCalendarTransition] = useState<"zoomIn" | "zoomOut" | null>(null);
     const calendarCaptureRef = useRef<HTMLDivElement | null>(null);
@@ -276,68 +287,61 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         ],
     );
 
-    const aggregatedBreakPlan = useMemo(
+    const effectiveBreaksCountry: CountryCode =
+        breaksCountryFilter !== "ALL" && isAllowedCountry(breaksCountryFilter)
+            ? breaksCountryFilter
+            : settings.primaryCountry || selectedCountries[0] || "LV";
+
+    const handleOpenCountryBreaks = useCallback(
+        (cc: CountryCode) => {
+            if (onOpenCountryBreaks) {
+                onOpenCountryBreaks(cc);
+            } else {
+                setBreaksCountryFilter(cc);
+                onViewModeChange("breaks", month);
+            }
+        },
+        [onOpenCountryBreaks, setBreaksCountryFilter, onViewModeChange, month],
+    );
+
+    const includeBridgesForBreaks =
+        breaksLengthFilter === "bridge"
+            ? true
+            : breaksLengthFilter === "gte3" || breaksLengthFilter === "gte4"
+                ? false
+                : settings.storedLayers.bridgeDays;
+
+    const breaksBasePlan = useMemo(
         () =>
-            computeAggregatedBreaksForYear(
+            computeBreaksForYear(
                 year,
                 holidaysData,
-                selectedCountries,
-                settings.primaryCountry,
+                [effectiveBreaksCountry],
+                effectiveBreaksCountry,
                 settings.countrySubregions,
                 {
-                    includeBridges: settings.layers.bridgeDays,
+                    includeBridges: includeBridgesForBreaks,
                 },
             ),
         [
+            effectiveBreaksCountry,
+            includeBridgesForBreaks,
+            settings.countrySubregions,
             year,
             holidaysData,
-            selectedCountries,
-            settings.primaryCountry,
-            settings.countrySubregions,
-            settings.layers.bridgeDays,
         ],
     );
 
-    const effectiveBreaksCountryFilter: CountryCode | "ALL" =
-        breaksCountryFilter !== "ALL" && selectedCountries.includes(breaksCountryFilter)
-            ? breaksCountryFilter
-            : "ALL";
-
-    const breaksBasePlan = useMemo(() => {
-        if (effectiveBreaksCountryFilter !== "ALL") {
-            return computeBreaksForYear(
-                year,
-                holidaysData,
-                [effectiveBreaksCountryFilter],
-                effectiveBreaksCountryFilter,
-                settings.countrySubregions,
-                {
-                    includeBridges: settings.storedLayers.bridgeDays,
-                },
-            );
-        }
-        return aggregatedBreakPlan;
-    }, [
-        effectiveBreaksCountryFilter,
-        settings.storedLayers.bridgeDays,
-        settings.countrySubregions,
-        year,
-        holidaysData,
-        aggregatedBreakPlan,
-    ]);
-
     const analyticsBreakPlan = useMemo(() => {
-        const filteredBreaks = breaksBasePlan.breaks.filter((brk) => {
-            if (breaksLengthFilter === "gte4" && brk.totalDays < 4) return false;
-            if (breaksLengthFilter === "bridge" && !brk.isBridge) return false;
-            if (
-                effectiveBreaksCountryFilter !== "ALL" &&
-                !brk.countryCodes.includes(effectiveBreaksCountryFilter)
-            ) {
-                return false;
-            }
-            return true;
-        });
+        const filteredBreaks = showPublicHolidays
+            ? breaksBasePlan.breaks.filter((brk) => {
+                  if (breaksLengthFilter === "gte3" && (brk.isBridge || brk.totalDays < 3)) return false;
+                  if (breaksLengthFilter === "gte4" && (brk.isBridge || brk.totalDays < 4)) return false;
+                  if (breaksLengthFilter === "bridge" && !brk.isBridge) return false;
+                  if (!brk.countryCodes.includes(effectiveBreaksCountry)) return false;
+                  return true;
+              })
+            : [];
         const { monthlyDaysOff, kpis } = computeAnalyticsFromBreaks(year, filteredBreaks);
         return {
             ...breaksBasePlan,
@@ -345,7 +349,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             monthlyDaysOff,
             kpis,
         };
-    }, [breaksBasePlan, breaksLengthFilter, effectiveBreaksCountryFilter, year]);
+    }, [breaksBasePlan, breaksLengthFilter, effectiveBreaksCountry, showPublicHolidays, year]);
 
     const eventsByDate = useMemo(
         () =>
@@ -489,23 +493,13 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 return viewMode === "breaks" ? breaksBasePlan : breakPlan;
             }
             if (viewMode === "breaks") {
-                if (effectiveBreaksCountryFilter !== "ALL") {
-                    return computeBreaksForYear(
-                        targetYear,
-                        holidaysData,
-                        [effectiveBreaksCountryFilter],
-                        effectiveBreaksCountryFilter,
-                        settings.countrySubregions,
-                        { includeBridges: settings.storedLayers.bridgeDays },
-                    );
-                }
-                return computeAggregatedBreaksForYear(
+                return computeBreaksForYear(
                     targetYear,
                     holidaysData,
-                    selectedCountries,
-                    settings.primaryCountry,
+                    [effectiveBreaksCountry],
+                    effectiveBreaksCountry,
                     settings.countrySubregions,
-                    { includeBridges: settings.layers.bridgeDays },
+                    { includeBridges: includeBridgesForBreaks },
                 );
             }
             return computeBreaksForYear(
@@ -522,10 +516,10 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
             viewMode,
             breaksBasePlan,
             breakPlan,
-            effectiveBreaksCountryFilter,
+            effectiveBreaksCountry,
             holidaysData,
             settings.countrySubregions,
-            settings.storedLayers.bridgeDays,
+            includeBridgesForBreaks,
             settings.layers.bridgeDays,
             settings.primaryCountry,
             selectedCountries,
@@ -598,10 +592,14 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     settings={settings}
                     breakPlan={targetBreakPlan}
                     onSelectBreakDate={isAdjacent ? () => {} : handleSelectBreakDate}
-                    countryFilter={effectiveBreaksCountryFilter}
+                    countryFilter={effectiveBreaksCountry}
                     onCountryFilterChange={isAdjacent ? undefined : setBreaksCountryFilter}
                     lengthFilter={breaksLengthFilter}
                     onLengthFilterChange={isAdjacent ? undefined : setBreaksLengthFilter}
+                    showPublicHolidays={showPublicHolidays}
+                    onShowPublicHolidaysChange={isAdjacent ? undefined : setShowPublicHolidays}
+                    showSchoolHolidays={showSchoolHolidays}
+                    onShowSchoolHolidaysChange={isAdjacent ? undefined : setShowSchoolHolidays}
                 />
             );
         }
@@ -616,6 +614,22 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     selectedDateStr={selectedStr}
                     onSelectDate={onSelect}
                     onOpenMonth={onOpen}
+                />
+            );
+        }
+        if (viewMode === "countries") {
+            return (
+                <DesktopCountriesView
+                    holidaysData={holidaysData}
+                    selectedCountries={selectedCountries}
+                    primaryCountry={settings.primaryCountry}
+                    countrySubregions={settings.countrySubregions}
+                    year={targetDate.getFullYear()}
+                    onToggleCountry={isAdjacent ? () => {} : onToggleCountry}
+                    onSetPrimaryCountry={isAdjacent ? () => {} : settings.setPrimaryCountry}
+                    onSetCountrySubregion={isAdjacent ? () => {} : settings.setCountrySubregion}
+                    onClearCountrySubregion={isAdjacent ? () => {} : settings.clearCountrySubregion}
+                    onOpenCountryBreaks={isAdjacent ? undefined : handleOpenCountryBreaks}
                 />
             );
         }
@@ -768,6 +782,14 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                             {t.breakaway.planner}
                         </button>
                     )}
+                    <button
+                        type="button"
+                        className={`${styles.segItem} ${viewMode === "countries" ? styles.active : ""}`}
+                        aria-current={viewMode === "countries" ? "page" : undefined}
+                        onClick={() => onViewModeChange("countries", month)}
+                    >
+                        {t.breakaway.countries}
+                    </button>
                 </nav>
 
                 <div className={styles.tbRight}>
@@ -862,7 +884,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                         />
                     )}
 
-                    {viewMode !== "planner" && (
+                    {viewMode !== "planner" && viewMode !== "countries" && (
                         <button
                             type="button"
                             className={`${styles.drawerToggleBtn} ${isRightDrawerOpen ? styles.active : ""}`}
@@ -928,6 +950,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                             setIsLeftDrawerOpen(false);
                             setIsAddCountryOpen(true);
                         }}
+                        onOpenCountryBreaks={handleOpenCountryBreaks}
                         onCloseDrawer={() => setIsLeftDrawerOpen(false)}
                     />
                 </div>
@@ -990,7 +1013,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     </div>
                 </main>
 
-                {viewMode !== "planner" && (
+                {viewMode !== "planner" && viewMode !== "countries" && (
                     <div
                         className={`${styles.rightSlot} ${
                             isRightDrawerOpen ? styles.drawerOpen : ""

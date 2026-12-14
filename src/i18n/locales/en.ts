@@ -104,6 +104,7 @@ export const en = {
         schoolHolidaysCount: "School holidays: {days}d",
         extraDaysOffCount: "Extra days off: {days}d",
         alignByTop: "Align by top",
+        viewCountryHolidays: "View {country} holidays",
     },
     actionButtons: {
         plannerShort: "Planner",
@@ -382,7 +383,9 @@ export const en = {
         breakLengthFiltersAria: "Break length filters",
         countryFiltersAria: "Country filters",
         filterBreaksAria: "Filter breaks",
-        allLengths: "All lengths",
+        allHolidays: "All holidays",
+        allNonWorking: "All non-working",
+        threePlusDays: "≥3 days",
         fourPlusDays: "≥4 days",
         needsBridgeDay: "Needs bridge day",
         all: "All",
