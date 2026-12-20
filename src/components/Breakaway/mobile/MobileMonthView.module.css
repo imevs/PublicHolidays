@@ -814,3 +814,27 @@
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .segmented,
+:global([data-theme="ios-dark"]) .segmented,
+:global([data-theme="ios"]) .segItem,
+:global([data-theme="ios-dark"]) .segItem,
+:global([data-theme="ios"]) .todayPill,
+:global([data-theme="ios-dark"]) .todayPill,
+:global([data-theme="ios"]) .iconBtn,
+:global([data-theme="ios-dark"]) .iconBtn,
+:global([data-theme="ios"]) .navArrow,
+:global([data-theme="ios-dark"]) .navArrow,
+:global([data-theme="ios"]) .countryChip,
+:global([data-theme="ios-dark"]) .countryChip {
+  border-radius: 999px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .segItem.active,
+:global([data-theme="ios-dark"]) .segItem.active {
+  box-shadow: 0 2px 8px rgba(0, 18, 56, 0.10), var(--glass-specular);
+}

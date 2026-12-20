@@ -738,3 +738,46 @@
     color: var(--text-primary);
   }
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .segmented,
+:global([data-theme="ios-dark"]) .segmented,
+:global([data-theme="ios"]) .segItem,
+:global([data-theme="ios-dark"]) .segItem,
+:global([data-theme="ios"]) .todayPill,
+:global([data-theme="ios-dark"]) .todayPill,
+:global([data-theme="ios"]) .iconBtn,
+:global([data-theme="ios-dark"]) .iconBtn,
+:global([data-theme="ios"]) .yearBtn,
+:global([data-theme="ios-dark"]) .yearBtn,
+:global([data-theme="ios"]) .navArrow,
+:global([data-theme="ios-dark"]) .navArrow,
+:global([data-theme="ios"]) .countryChip,
+:global([data-theme="ios-dark"]) .countryChip {
+  border-radius: 999px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .segItem.active,
+:global([data-theme="ios-dark"]) .segItem.active {
+  box-shadow: 0 2px 8px rgba(0, 18, 56, 0.10), var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .yearLegend,
+:global([data-theme="ios-dark"]) .yearLegend {
+  border-radius: 14px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .mm,
+:global([data-theme="ios-dark"]) .mm {
+  border-radius: 14px;
+  border-color: var(--border);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-card);
+}

@@ -471,3 +471,19 @@
     line-height: 1.05;
   }
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .plannerWrapper,
+:global([data-theme="ios-dark"]) .plannerWrapper {
+  border-radius: 20px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+:global([data-theme="ios"]) .printBtn,
+:global([data-theme="ios-dark"]) .printBtn {
+  border-radius: 999px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+}

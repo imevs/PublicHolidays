@@ -569,3 +569,56 @@
     display: none !important;
   }
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .appTopbar,
+:global([data-theme="ios-dark"]) .appTopbar {
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  border-bottom-color: var(--border);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .bottomBar,
+:global([data-theme="ios-dark"]) .bottomBar {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-top-color: var(--border);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .segmented,
+:global([data-theme="ios-dark"]) .segmented,
+:global([data-theme="ios"]) .segItem,
+:global([data-theme="ios-dark"]) .segItem,
+:global([data-theme="ios"]) .navBtn,
+:global([data-theme="ios-dark"]) .navBtn,
+:global([data-theme="ios"]) .todayBtn,
+:global([data-theme="ios-dark"]) .todayBtn,
+:global([data-theme="ios"]) .tbSearch,
+:global([data-theme="ios-dark"]) .tbSearch,
+:global([data-theme="ios"]) .tbIconBtn,
+:global([data-theme="ios-dark"]) .tbIconBtn,
+:global([data-theme="ios"]) .customLinkBtn,
+:global([data-theme="ios-dark"]) .customLinkBtn,
+:global([data-theme="ios"]) .aboutLinkBtn,
+:global([data-theme="ios-dark"]) .aboutLinkBtn,
+:global([data-theme="ios"]) .drawerToggleBtn,
+:global([data-theme="ios-dark"]) .drawerToggleBtn {
+  border-radius: 999px;
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .segItem.active,
+:global([data-theme="ios-dark"]) .segItem.active {
+  background: var(--seg-active-bg);
+  box-shadow: 0 2px 8px rgba(0, 18, 56, 0.10), var(--glass-specular);
+}
+
+@media (max-width: 1279px) {
+  :global([data-theme="ios"]) .drawerScrim,
+  :global([data-theme="ios-dark"]) .drawerScrim {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}

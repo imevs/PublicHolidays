@@ -588,8 +588,10 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         onViewModeChange("month", target.getMonth());
     };
 
+    const isDark = settings.resolvedTheme === "dark" || settings.resolvedTheme === "ios-dark";
+
     const handleCycleTheme = () => {
-        settings.setThemeMode(settings.resolvedTheme === "dark" ? "light" : "dark");
+        settings.setThemeMode(isDark ? "light" : "dark");
     };
 
     const handleExportPng = useCallback(async () => {
@@ -606,7 +608,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         }
     }, [viewMode, year, month, t.actionButtons.saveImageFailedAlert]);
 
-    const isDark = settings.resolvedTheme === "dark";
     const dateSwitcherLabel =
         viewMode === "month" ? `${getMonthName(month)} ${year}` : `${year}`;
     const yearOptions = useMemo(() => getYearOptions(year), [year]);

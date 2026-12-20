@@ -5,6 +5,7 @@ import {
 } from "../../hooks/useBreakawaySettings.ts";
 import type { ThemeId } from "../../i18n/types.ts";
 import { useTranslation } from "../../i18n/useTranslation.ts";
+import { isIOSDevice } from "../../utils/isIOSDevice.ts";
 import styles from "./ThemeSelector.module.css";
 
 export interface Theme {
@@ -38,8 +39,17 @@ function getSystemResolvedTheme(): "light" | "dark" {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function isBreakawayThemeMode(theme: string): theme is "light" | "dark" | "system" {
-    return theme === "light" || theme === "dark" || theme === "system";
+function isBreakawayThemeMode(theme: string): theme is "light" | "dark" | "system" | "ios" {
+    return theme === "light" || theme === "dark" || theme === "system" || theme === "ios";
+}
+
+function resolveBreakawayTheme(
+    mode: "light" | "dark" | "system" | "ios",
+    systemTheme: "light" | "dark",
+): "light" | "dark" | "ios" | "ios-dark" {
+    if (mode === "system") return systemTheme;
+    if (mode === "ios") return systemTheme === "dark" ? "ios-dark" : "ios";
+    return mode;
 }
 
 function readInitialTheme(): ThemeId {
@@ -48,6 +58,7 @@ function readInitialTheme(): ThemeId {
         if (
             savedLegacy &&
             !isBreakawayThemeMode(savedLegacy) &&
+            savedLegacy !== "ios-dark" &&
             themes.some((item) => item.id === savedLegacy)
         ) {
             return savedLegacy as ThemeId;
@@ -56,13 +67,16 @@ function readInitialTheme(): ThemeId {
         if (savedBreakaway && isBreakawayThemeMode(savedBreakaway)) {
             return savedBreakaway;
         }
-        if (savedLegacy === "light" || savedLegacy === "dark") {
+        if (savedLegacy === "light" || savedLegacy === "dark" || savedLegacy === "ios") {
             return savedLegacy;
         }
-        return DEFAULT_THEME;
+        if (savedLegacy === "ios-dark") {
+            return "ios";
+        }
+        return isIOSDevice() ? "ios" : DEFAULT_THEME;
     } catch (error) {
         console.error("Failed to read theme from localStorage:", error);
-        return DEFAULT_THEME;
+        return isIOSDevice() ? "ios" : DEFAULT_THEME;
     }
 }
 
@@ -95,8 +109,9 @@ export const ThemeSelector: React.FC = () => {
         }
     }, []);
 
-    const resolvedDataTheme =
-        currentTheme === "system" ? systemTheme : currentTheme;
+    const resolvedDataTheme = isBreakawayThemeMode(currentTheme)
+        ? resolveBreakawayTheme(currentTheme, systemTheme)
+        : currentTheme;
 
     useEffect(() => {
         document.documentElement.setAttribute("data-theme", resolvedDataTheme);
@@ -110,8 +125,7 @@ export const ThemeSelector: React.FC = () => {
         try {
             if (isBreakawayThemeMode(typedTheme)) {
                 localStorage.setItem(BREAKAWAY_THEME_KEY, typedTheme);
-                const resolved =
-                    typedTheme === "system" ? getSystemResolvedTheme() : typedTheme;
+                const resolved = resolveBreakawayTheme(typedTheme, getSystemResolvedTheme());
                 localStorage.setItem(LEGACY_THEME_KEY, resolved);
             } else {
                 localStorage.setItem(LEGACY_THEME_KEY, typedTheme);

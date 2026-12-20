@@ -41,6 +41,7 @@ const ThemeSelectorCards: React.FC<{
         { id: "light", label: t.breakaway.light, screenClass: styles.light },
         { id: "dark", label: t.breakaway.dark, screenClass: styles.dark },
         { id: "system", label: t.breakaway.system, screenClass: styles.sys },
+        { id: "ios", label: t.themeSelector.themes.ios, screenClass: styles.ios },
     ];
 
     return (
@@ -465,9 +466,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 <div className={styles.smFieldLabel}>{t.breakaway.livePreview}</div>
                                 <div className={styles.smFieldHint}>
                                     {format(t.breakaway.livePreviewHint, {
-                                        mode: settings.resolvedTheme === "dark"
-                                            ? t.breakaway.dark.toLowerCase()
-                                            : t.breakaway.light.toLowerCase(),
+                                        mode:
+                                            settings.resolvedTheme === "dark" ||
+                                            settings.resolvedTheme === "ios-dark"
+                                                ? t.breakaway.dark.toLowerCase()
+                                                : t.breakaway.light.toLowerCase(),
                                     })}
                                 </div>
                                 <div className={styles.livePreviewCard} aria-label={t.breakaway.layerPreviewAria}>

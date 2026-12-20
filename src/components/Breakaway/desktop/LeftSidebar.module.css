@@ -581,3 +581,28 @@
 :global([data-theme="dark"]) .miniSwitch.on i {
   background: #0b0d12;
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .leftSidebar,
+:global([data-theme="ios-dark"]) .leftSidebar {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .sbMiniCal,
+:global([data-theme="ios-dark"]) .sbMiniCal,
+:global([data-theme="ios"]) .sbCountryItem,
+:global([data-theme="ios-dark"]) .sbCountryItem,
+:global([data-theme="ios"]) .sbLayerRow,
+:global([data-theme="ios-dark"]) .sbLayerRow {
+  border-radius: 14px;
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .addCountryBtn,
+:global([data-theme="ios-dark"]) .addCountryBtn {
+  border-radius: 999px;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
