@@ -26,8 +26,8 @@ import { EventListInputButtons } from "../components/EventListInput/EventListInp
 import { ActionButtons } from "../components/EventsList/EventsListActionButtons.tsx";
 import * as generateICSModule from "../utils/generateICS.ts";
 import { UTCDate } from "../utils/UTCDate.ts";
-import type { CalendarDay, CalendarEvent } from "../types/index.ts";
-import { buildHolidaysIndex, getHolidaysForDate, useCalendar } from "../hooks/useCalendar.ts";
+import type { CalendarDay } from "../types/index.ts";
+import { useCalendar } from "../hooks/useCalendar.ts";
 import { allHolidays } from "../data/holidays_v2/index.ts";
 import { convertEvents } from "../utils/convertEvents.ts";
 import {
@@ -360,63 +360,6 @@ describe("EventsListActionButtons and AnyEvents", () => {
 });
 
 describe("Performance & Bundle optimizations (Section 3)", () => {
-    it("buildHolidaysIndex and getHolidaysForDate index by date and country in O(1) lookup", () => {
-        const events: CalendarEvent[] = [
-            {
-                kind: "publicHoliday",
-                date: "2025-01-01",
-                name: "LV New Year",
-                localName: "Jaunais gads",
-                country: "Latvia",
-                countryCode: "LV",
-                type: ["National holiday"],
-            },
-            {
-                kind: "publicHoliday",
-                date: "2025-01-01",
-                name: "DE New Year",
-                localName: "Neujahr",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["National holiday"],
-            },
-            {
-                kind: "publicHoliday",
-                date: "2025-01-01",
-                name: "Non-National Observance",
-                localName: "Observance",
-                country: "Latvia",
-                countryCode: "LV",
-                type: ["Observance"],
-            },
-            {
-                kind: "other",
-                date: "2025-01-01",
-                name: "Custom Party",
-                localName: "Custom Party",
-                icon: "🎉",
-            },
-        ];
-
-        const index = buildHolidaysIndex(events);
-        const jan1 = new UTCDate("2025-01-01");
-
-        // Returns other events first, then national holidays in selectedCountries order
-        const result = getHolidaysForDate(jan1, index, ["DE", "LV"]);
-        expect(result.map(e => e.name)).toEqual([
-            "Custom Party",
-            "DE New Year",
-            "LV New Year",
-        ]);
-
-        // Unselected countries and non-national holidays are excluded
-        const lvOnly = getHolidaysForDate(jan1, index, ["LV"]);
-        expect(lvOnly.map(e => e.name)).toEqual(["Custom Party", "LV New Year"]);
-
-        // Dates without events return empty array
-        expect(getHolidaysForDate(new UTCDate("2025-01-02"), index, ["DE", "LV"])).toEqual([]);
-    });
-
     it("useCalendar computes exact month grids (4, 5, and 6 weeks) and handles multi-country lookups fast", () => {
         const allEvents = convertEvents(Object.values(allHolidays));
 

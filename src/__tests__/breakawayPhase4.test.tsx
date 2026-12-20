@@ -12,7 +12,6 @@ import { Holidays } from "../Holidays.tsx";
 import { SettingsModal } from "../components/Breakaway/desktop/SettingsModal.tsx";
 import { ThemeSelector } from "../components/ThemeSelector/ThemeSelector.tsx";
 import {
-    BREAKAWAY_DEFAULT_VIEW_KEY,
     BREAKAWAY_THEME_KEY,
     LEGACY_THEME_KEY,
     useBreakawaySettings,
@@ -151,7 +150,7 @@ describe("Breakaway Phase 4 integration", () => {
             fireEvent.click(screen.getByRole("button", { name: TRANSLATIONS.de.breakaway.sun }));
             expect(window.localStorage.getItem("breakaway_week_start")).toBe("sun");
             fireEvent.click(screen.getByRole("button", { name: TRANSLATIONS.de.breakaway.breaks }));
-            expect(window.localStorage.getItem(BREAKAWAY_DEFAULT_VIEW_KEY)).toBe("breaks");
+            expect(window.localStorage.getItem("breakaway_default_view")).toBe("breaks");
 
             // Escape closes dialog
             fireEvent.keyDown(window, { key: "Escape" });
@@ -179,7 +178,7 @@ describe("Breakaway Phase 4 integration", () => {
 
     describe("Holidays shell integration", () => {
         it("renders DesktopShell on >= 768px, honors defaultView when #mode= is absent, and opens SettingsModal", async () => {
-            window.localStorage.setItem(BREAKAWAY_DEFAULT_VIEW_KEY, "breaks");
+            window.localStorage.setItem("breakaway_default_view", "breaks");
             installMatchMediaMock({ width: 1024 });
 
             render(

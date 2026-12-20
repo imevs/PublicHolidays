@@ -802,54 +802,6 @@ export function useHorizontalSwipe({
     ]);
 }
 
-export type SwipeSlideStyles = {
-    readonly [key: string]: string;
-};
-
-/**
- * Alternates between A/B slide-in animation classes on each committed swipe
- * so consecutive swipes in the same direction re-trigger CSS keyframe animations.
- */
-export function useSwipeSlideClass(
-    swipe: Pick<UseHorizontalSwipeResult, "isDragging" | "swipeDirection" | "swipeNonce">,
-    styles: SwipeSlideStyles,
-): {
-    slideClassName: string;
-    clearSlideAnimation: () => void;
-} {
-    const [swipeAnim, setSwipeAnim] = useState<{
-        direction: "left" | "right";
-        nonce: number;
-    } | null>(null);
-
-    useEffect(() => {
-        if (swipe.isDragging) {
-            setSwipeAnim(null);
-        }
-    }, [swipe.isDragging]);
-
-    useEffect(() => {
-        if (swipe.swipeNonce > 0 && swipe.swipeDirection) {
-            setSwipeAnim({
-                direction: swipe.swipeDirection,
-                nonce: swipe.swipeNonce,
-            });
-        }
-    }, [swipe.swipeNonce, swipe.swipeDirection]);
-
-    const clearSlideAnimation = useCallback(() => {
-        setSwipeAnim(null);
-    }, []);
-
-    const slideClassName = swipeAnim
-        ? swipeAnim.direction === "left"
-            ? (swipeAnim.nonce % 2 === 1 ? styles.slideInFromRightA : styles.slideInFromRightB) ?? ""
-            : (swipeAnim.nonce % 2 === 1 ? styles.slideInFromLeftA : styles.slideInFromLeftB) ?? ""
-        : "";
-
-    return { slideClassName, clearSlideAnimation };
-}
-
 export interface SwipeTrackState {
     showPrev: boolean;
     showNext: boolean;

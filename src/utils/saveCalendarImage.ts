@@ -47,7 +47,7 @@ function formatAlpha(alpha: number): number {
     return Number(clamp01(alpha).toFixed(4));
 }
 
-export function getEffectiveBackgroundColor(element: HTMLElement): string {
+function getEffectiveBackgroundColor(element: HTMLElement): string {
     let current: HTMLElement | null = element;
     while (current) {
         const bg = getComputedStyle(current).backgroundColor;
@@ -68,7 +68,7 @@ export function getEffectiveBackgroundColor(element: HTMLElement): string {
     return fallback || "#ffffff";
 }
 
-export function convertColorToRgba(colorStr: string): string {
+function convertColorToRgba(colorStr: string): string {
     const trimmed = colorStr.trim();
     const srgbMatch = trimmed.match(SRGB_COLOR_RE);
     if (srgbMatch) {
@@ -150,7 +150,7 @@ function lockElementDimensions(liveEl: HTMLElement, clonedEl: HTMLElement): void
     }
 }
 
-export function sanitizeClonedTreeForHtml2Canvas(
+function sanitizeClonedTreeForHtml2Canvas(
     liveRoot: HTMLElement,
     clonedRoot: HTMLElement,
 ): void {

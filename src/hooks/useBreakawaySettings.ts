@@ -23,11 +23,11 @@ export interface SubregionOption {
 
 export const BREAKAWAY_THEME_KEY = "breakaway_theme";
 export const LEGACY_THEME_KEY = "theme";
-export const BREAKAWAY_WEEK_START_KEY = "breakaway_week_start";
-export const BREAKAWAY_DEFAULT_VIEW_KEY = "breakaway_default_view";
-export const BREAKAWAY_SUBREGIONS_KEY = "breakaway_subregions";
-export const BREAKAWAY_LAYERS_KEY = "breakaway_layers";
-export const BREAKAWAY_PRIMARY_COUNTRY_KEY = "breakaway_primary_country";
+const BREAKAWAY_WEEK_START_KEY = "breakaway_week_start";
+const BREAKAWAY_DEFAULT_VIEW_KEY = "breakaway_default_view";
+const BREAKAWAY_SUBREGIONS_KEY = "breakaway_subregions";
+const BREAKAWAY_LAYERS_KEY = "breakaway_layers";
+const BREAKAWAY_PRIMARY_COUNTRY_KEY = "breakaway_primary_country";
 
 export const DEFAULT_CALENDAR_LAYERS: CalendarLayers = {
     publicHolidays: true,
