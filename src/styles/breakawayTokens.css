@@ -260,3 +260,302 @@
   --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-float: 0 18px 44px rgba(0, 0, 0, 0.55);
 }
+
+/* Apple iOS Liquid Glass Light Theme (WCAG 2.2 AA Compliant) */
+[data-theme="ios"] {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
+
+  /* App Surfaces (Soft Multi-Radial Ambient Canvas + Translucent Frosted Glass) */
+  --bg-page: radial-gradient(1200px 800px at 10% -10%, rgba(0, 122, 255, 0.16), transparent 60%), radial-gradient(900px 700px at 90% 5%, rgba(90, 200, 250, 0.16), transparent 55%), radial-gradient(1000px 800px at 50% 100%, rgba(88, 86, 214, 0.10), transparent 60%), radial-gradient(700px 500px at 80% 75%, rgba(255, 45, 85, 0.06), transparent 55%), #F2F4F9;
+  --bg-app: radial-gradient(1200px 800px at 10% -10%, rgba(0, 122, 255, 0.16), transparent 60%), radial-gradient(900px 700px at 90% 5%, rgba(90, 200, 250, 0.16), transparent 55%), radial-gradient(1000px 800px at 50% 100%, rgba(88, 86, 214, 0.10), transparent 60%), radial-gradient(700px 500px at 80% 75%, rgba(255, 45, 85, 0.06), transparent 55%), #F2F4F9;
+  --bg-surface: rgba(255, 255, 255, 0.62);
+  --bg-subtle: rgba(255, 255, 255, 0.44);
+  --bg-muted: rgba(255, 255, 255, 0.34);
+  --bg-hover: rgba(255, 255, 255, 0.78);
+
+  /* Typography (iOS Label Hierarchy) */
+  --text-primary: #000000;
+  --text-secondary: #3C3C43;
+  --text-muted: #636366;
+  --text-out: #6E6E73;
+  --text-out-month: #6E6E73;
+
+  /* Luminous Glass Hairline Borders */
+  --border: rgba(255, 255, 255, 0.65);
+  --border-strong: rgba(255, 255, 255, 0.88);
+  --border-soft: rgba(255, 255, 255, 0.38);
+  --flag-ring: #FFFFFF;
+
+  /* Primary Country Accent Tokens (iOS Light System Colors) */
+  --de: #007AFF;
+  --de-soft: rgba(0, 122, 255, 0.12);
+  --de-ink: #0051D5;
+  --fr: #FF3B30;
+  --fr-soft: rgba(255, 59, 48, 0.12);
+  --fr-ink: #C41E15;
+  --es: #FF9500;
+  --es-soft: rgba(255, 149, 0, 0.14);
+  --es-ink: #9E5300;
+  --uk: #0E7C90;
+  --uk-soft: rgba(14, 124, 144, 0.12);
+  --uk-ink: #0E7C90;
+
+  /* School-Holiday Bar Contrast Tokens (Light, >= 4.5:1) */
+  --sch-de-bg: #0066CC;
+  --sch-de-ink: #FFFFFF;
+  --sch-fr-bg: #C41E15;
+  --sch-fr-ink: #FFFFFF;
+  --sch-es-bg: #FF9500;
+  --sch-es-ink: #000000;
+  --sch-uk-bg: #0E7C90;
+  --sch-uk-ink: #FFFFFF;
+
+  /* Extended 8-Slot Country Accent Palette (iOS Light) */
+  --accent-0-main: #007AFF;
+  --accent-0-soft: rgba(0, 122, 255, 0.12);
+  --accent-0-ink: #0051D5;
+  --accent-0-sch-bg: #0066CC;
+  --accent-0-sch-ink: #FFFFFF;
+
+  --accent-1-main: #FF3B30;
+  --accent-1-soft: rgba(255, 59, 48, 0.12);
+  --accent-1-ink: #C41E15;
+  --accent-1-sch-bg: #C41E15;
+  --accent-1-sch-ink: #FFFFFF;
+
+  --accent-2-main: #FF9500;
+  --accent-2-soft: rgba(255, 149, 0, 0.14);
+  --accent-2-ink: #9E5300;
+  --accent-2-sch-bg: #FF9500;
+  --accent-2-sch-ink: #000000;
+
+  --accent-3-main: #0E7C90;
+  --accent-3-soft: rgba(14, 124, 144, 0.12);
+  --accent-3-ink: #0E7C90;
+  --accent-3-sch-bg: #0E7C90;
+  --accent-3-sch-ink: #FFFFFF;
+
+  --accent-4-main: #5856D6;
+  --accent-4-soft: rgba(88, 86, 214, 0.12);
+  --accent-4-ink: #3634A3;
+  --accent-4-sch-bg: #5856D6;
+  --accent-4-sch-ink: #FFFFFF;
+
+  --accent-5-main: #AF52DE;
+  --accent-5-soft: rgba(175, 82, 222, 0.12);
+  --accent-5-ink: #7A28A6;
+  --accent-5-sch-bg: #7A28A6;
+  --accent-5-sch-ink: #FFFFFF;
+
+  --accent-6-main: #FF2D55;
+  --accent-6-soft: rgba(255, 45, 85, 0.12);
+  --accent-6-ink: #C4153A;
+  --accent-6-sch-bg: #C4153A;
+  --accent-6-sch-ink: #FFFFFF;
+
+  --accent-7-main: #34C759;
+  --accent-7-soft: rgba(52, 199, 89, 0.14);
+  --accent-7-ink: #1B7A34;
+  --accent-7-sch-bg: #1B7A34;
+  --accent-7-sch-ink: #FFFFFF;
+
+  /* Semantic & Interactive Tokens */
+  --mint-bg: #E8F8ED;
+  --mint-bg-grad: linear-gradient(135deg, #F0FBF3 0%, #E8F8ED 100%);
+  --mint-text: #1B7A34;
+  --mint-ink: #14532D;
+  --mint-border: #34C759;
+  --badge-solid-bg: var(--mint-text);
+  --badge-solid-ink: #FFFFFF;
+  --today-ring: #007AFF;
+  --bridge-bg: rgba(255, 255, 255, 0.72);
+  --selected-cell-bg: rgba(0, 122, 255, 0.12);
+  --selected-cell-ring: #007AFF;
+  --focus-ring: #007AFF;
+
+  /* Component Surfaces */
+  --card-highlight-bg: #F0FBF3;
+  --tl-day-bg: rgba(255, 255, 255, 0.68);
+  --tl-day-border: rgba(27, 122, 52, 0.25);
+  --toggle-off-bg: rgba(120, 120, 128, 0.32);
+  --toggle-on-bg: #34C759;
+  --btn-primary-bg: #007AFF;
+  --btn-primary-ink: #FFFFFF;
+  --scrim-bg: rgba(15, 23, 42, 0.24);
+  --unselected-bar: #D1D1D6;
+  --seg-active-bg: rgba(255, 255, 255, 0.90);
+  --banner-text: #0051D5;
+  --banner-close-bg: rgba(0, 122, 255, 0.14);
+  --banner-close-ink: #0051D5;
+
+  /* Liquid Glass Elevation & Refraction */
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-blur-heavy: blur(36px) saturate(200%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.25);
+  --shadow-card: 0 8px 28px rgba(0, 24, 68, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04), var(--glass-specular);
+  --shadow-float: 0 20px 52px rgba(0, 18, 56, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06), var(--glass-specular);
+}
+
+/* Apple iOS Liquid Glass Dark Theme (OLED Ambient Canvas, WCAG 2.2 AA Compliant) */
+[data-theme="ios-dark"] {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', system-ui, sans-serif;
+
+  /* App Surfaces (Deep OLED Ambient Canvas + Translucent Dark Glass) */
+  --bg-page: radial-gradient(1200px 800px at 12% -10%, rgba(10, 132, 255, 0.20), transparent 60%), radial-gradient(900px 700px at 90% 8%, rgba(100, 210, 255, 0.11), transparent 55%), radial-gradient(1000px 800px at 50% 100%, rgba(94, 92, 230, 0.16), transparent 60%), radial-gradient(700px 500px at 80% 75%, rgba(255, 55, 95, 0.08), transparent 55%), #05060A;
+  --bg-app: radial-gradient(1200px 800px at 12% -10%, rgba(10, 132, 255, 0.20), transparent 60%), radial-gradient(900px 700px at 90% 8%, rgba(100, 210, 255, 0.11), transparent 55%), radial-gradient(1000px 800px at 50% 100%, rgba(94, 92, 230, 0.16), transparent 60%), radial-gradient(700px 500px at 80% 75%, rgba(255, 55, 95, 0.08), transparent 55%), #05060A;
+  --bg-surface: rgba(28, 28, 34, 0.56);
+  --bg-subtle: rgba(44, 44, 52, 0.44);
+  --bg-muted: rgba(58, 58, 68, 0.40);
+  --bg-hover: rgba(72, 72, 84, 0.58);
+
+  /* Typography (iOS Dark Label Hierarchy) */
+  --text-primary: #FFFFFF;
+  --text-secondary: #C7C7CC;
+  --text-muted: #98989D;
+  --text-out: #8E8E93;
+  --text-out-month: #8E8E93;
+
+  /* Dark Luminous Glass Hairline Borders */
+  --border: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --border-soft: rgba(255, 255, 255, 0.09);
+  --flag-ring: #1C1C1E;
+
+  /* Lifted Dark Mode Country Accents (iOS Dark System Colors) */
+  --de: #0A84FF;
+  --de-soft: rgba(10, 132, 255, 0.20);
+  --de-ink: #64B5FF;
+  --fr: #FF453A;
+  --fr-soft: rgba(255, 69, 58, 0.20);
+  --fr-ink: #FF8A84;
+  --es: #FF9F0A;
+  --es-soft: rgba(255, 159, 10, 0.20);
+  --es-ink: #FFB340;
+  --uk: #64D2FF;
+  --uk-soft: rgba(100, 210, 255, 0.20);
+  --uk-ink: #64D2FF;
+
+  /* School-Holiday Bar Contrast Tokens (Dark, >= 4.5:1) */
+  --sch-de-bg: #0A84FF;
+  --sch-de-ink: #000000;
+  --sch-fr-bg: #FF453A;
+  --sch-fr-ink: #000000;
+  --sch-es-bg: #FF9F0A;
+  --sch-es-ink: #000000;
+  --sch-uk-bg: #64D2FF;
+  --sch-uk-ink: #000000;
+
+  /* Extended 8-Slot Country Accent Palette (iOS Dark) */
+  --accent-0-main: #0A84FF;
+  --accent-0-soft: rgba(10, 132, 255, 0.20);
+  --accent-0-ink: #64B5FF;
+  --accent-0-sch-bg: #0A84FF;
+  --accent-0-sch-ink: #000000;
+
+  --accent-1-main: #FF453A;
+  --accent-1-soft: rgba(255, 69, 58, 0.20);
+  --accent-1-ink: #FF8A84;
+  --accent-1-sch-bg: #FF453A;
+  --accent-1-sch-ink: #000000;
+
+  --accent-2-main: #FF9F0A;
+  --accent-2-soft: rgba(255, 159, 10, 0.20);
+  --accent-2-ink: #FFB340;
+  --accent-2-sch-bg: #FF9F0A;
+  --accent-2-sch-ink: #000000;
+
+  --accent-3-main: #64D2FF;
+  --accent-3-soft: rgba(100, 210, 255, 0.20);
+  --accent-3-ink: #64D2FF;
+  --accent-3-sch-bg: #64D2FF;
+  --accent-3-sch-ink: #000000;
+
+  --accent-4-main: #5E5CE6;
+  --accent-4-soft: rgba(94, 92, 230, 0.22);
+  --accent-4-ink: #9E9CFF;
+  --accent-4-sch-bg: #5E5CE6;
+  --accent-4-sch-ink: #FFFFFF;
+
+  --accent-5-main: #BF5AF2;
+  --accent-5-soft: rgba(191, 90, 242, 0.20);
+  --accent-5-ink: #DA8FFF;
+  --accent-5-sch-bg: #BF5AF2;
+  --accent-5-sch-ink: #000000;
+
+  --accent-6-main: #FF375F;
+  --accent-6-soft: rgba(255, 55, 95, 0.20);
+  --accent-6-ink: #FF6482;
+  --accent-6-sch-bg: #FF375F;
+  --accent-6-sch-ink: #000000;
+
+  --accent-7-main: #30D158;
+  --accent-7-soft: rgba(48, 209, 88, 0.20);
+  --accent-7-ink: #68E388;
+  --accent-7-sch-bg: #30D158;
+  --accent-7-sch-ink: #000000;
+
+  /* Semantic & Interactive Tokens */
+  --mint-bg: #102B19;
+  --mint-bg-grad: linear-gradient(135deg, #0E2616 0%, #12321D 100%);
+  --mint-text: #30D158;
+  --mint-ink: #A7F3BD;
+  --mint-border: rgba(48, 209, 88, 0.42);
+  --badge-solid-bg: #30D158;
+  --badge-solid-ink: #000000;
+  --today-ring: #0A84FF;
+  --bridge-bg: rgba(28, 28, 34, 0.72);
+  --selected-cell-bg: rgba(10, 132, 255, 0.18);
+  --selected-cell-ring: #0A84FF;
+  --focus-ring: #0A84FF;
+
+  /* Component Surfaces */
+  --card-highlight-bg: #12291A;
+  --tl-day-bg: rgba(28, 28, 34, 0.68);
+  --tl-day-border: rgba(48, 209, 88, 0.35);
+  --toggle-off-bg: #39393D;
+  --toggle-on-bg: #30D158;
+  --btn-primary-bg: #0A84FF;
+  --btn-primary-ink: #FFFFFF;
+  --scrim-bg: rgba(0, 0, 0, 0.50);
+  --unselected-bar: #3A3A3C;
+  --seg-active-bg: rgba(255, 255, 255, 0.18);
+  --banner-text: #64B5FF;
+  --banner-close-bg: rgba(10, 132, 255, 0.24);
+  --banner-close-ink: #64B5FF;
+
+  /* Dark Liquid Glass Elevation & Refraction */
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-blur-heavy: blur(36px) saturate(200%);
+  --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.36), 0 1px 2px rgba(0, 0, 0, 0.24), var(--glass-specular);
+  --shadow-float: 0 24px 60px rgba(0, 0, 0, 0.58), 0 4px 12px rgba(0, 0, 0, 0.32), var(--glass-specular);
+}
+
+/* Scoped Liquid Glass Canvas & Accessibility Overrides */
+html[data-theme="ios"] body,
+html[data-theme="ios-dark"] body {
+  background: var(--bg-app);
+  background-attachment: fixed;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="ios"] {
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F9F9FB;
+    --bg-muted: #E5E5EA;
+    --bg-hover: #D1D1D6;
+    --border: rgba(60, 60, 67, 0.18);
+    --glass-blur: none;
+    --glass-blur-heavy: none;
+  }
+
+  [data-theme="ios-dark"] {
+    --bg-surface: #1C1C1E;
+    --bg-subtle: #2C2C2E;
+    --bg-muted: #3A3A3C;
+    --bg-hover: #48484A;
+    --border: rgba(84, 84, 88, 0.65);
+    --glass-blur: none;
+    --glass-blur-heavy: none;
+  }
+}

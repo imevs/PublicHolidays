@@ -26,7 +26,7 @@ export const SeoInfoPage: React.FC<SeoInfoPageProps> = ({ onBack }) => {
     const { t } = useTranslation();
     const navigate = useOptionalNavigate();
 
-    const isDark = settings.resolvedTheme === "dark";
+    const isDark = settings.resolvedTheme === "dark" || settings.resolvedTheme === "ios-dark";
 
     const navigateToHolidays = useCallback(
         (hash: string) => {

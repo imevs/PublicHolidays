@@ -283,3 +283,24 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .scrimOverlay,
+:global([data-theme="ios-dark"]) .scrimOverlay {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:global([data-theme="ios"]) .filterSheet,
+:global([data-theme="ios-dark"]) .filterSheet {
+  border-radius: 32px 32px 0 0;
+  border-top: 1px solid var(--border-strong);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  box-shadow: var(--shadow-float);
+}
+
+:global([data-theme="ios"]) .doneBtn,
+:global([data-theme="ios-dark"]) .doneBtn {
+  border-radius: 999px;
+}

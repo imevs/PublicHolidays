@@ -209,7 +209,8 @@
   font-size: 9px;
 }
 
-:global([data-theme="dark"]) .dLwBadge {
+:global([data-theme="dark"]) .dLwBadge,
+:global([data-theme="ios-dark"]) .dLwBadge {
   color: #0b0d12;
 }
 
@@ -457,4 +458,22 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .monthGridCard,
+:global([data-theme="ios-dark"]) .monthGridCard {
+  border-radius: 20px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+:global([data-theme="ios"]) .actionBtn,
+:global([data-theme="ios-dark"]) .actionBtn,
+:global([data-theme="ios"]) .legendChip,
+:global([data-theme="ios-dark"]) .legendChip {
+  border-radius: 999px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
 }

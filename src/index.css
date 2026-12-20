@@ -502,18 +502,18 @@ body {
   --planner-custom-bg: #fed7aa;
 }
 
-/* iOS Theme - Following Apple's Human Interface Guidelines */
+/* iOS Theme - Apple Liquid Glass */
 [data-theme='ios'] {
-  /* iOS uses light, airy backgrounds */
-  --app-bg-gradient: linear-gradient(135deg, #f2f2f7 0%, #e5e5ea 100%);
+  /* Soft multi-radial ambient canvas for glass refraction */
+  --app-bg-gradient: radial-gradient(1200px 800px at 10% -10%, rgba(0, 122, 255, 0.16), transparent 60%), radial-gradient(900px 700px at 90% 5%, rgba(90, 200, 250, 0.16), transparent 55%), radial-gradient(1000px 800px at 50% 100%, rgba(88, 86, 214, 0.10), transparent 60%), radial-gradient(700px 500px at 80% 75%, rgba(255, 45, 85, 0.06), transparent 55%), #F2F4F9;
   --text-main: #000000;
   --text-header: #000000;
   --text-muted: rgba(60, 60, 67, 0.6);
   /* iOS secondary label color */
 
-  /* Clean white containers with subtle shadows */
-  --container-bg: #ffffff;
-  --container-shadow: rgba(0, 0, 0, 0.04);
+  /* Translucent frosted glass containers with luminous shadows */
+  --container-bg: rgba(255, 255, 255, 0.62);
+  --container-shadow: rgba(0, 24, 68, 0.08);
 
   /* iOS System Blue */
   --button-bg: linear-gradient(135deg, #007AFF 0%, #0051D5 100%);
@@ -536,22 +536,22 @@ body {
   /* iOS System Red tint */
   --selected-day-bg: rgba(0, 122, 255, 0.15);
 
-  /* Popups with frosted glass effect */
-  --popup-bg: rgba(255, 255, 255, 0.95);
-  --popup-border: rgba(0, 0, 0, 0.08);
+  /* Popups with frosted Liquid Glass effect */
+  --popup-bg: rgba(255, 255, 255, 0.72);
+  --popup-border: rgba(255, 255, 255, 0.78);
 
   /* iOS-style inputs */
-  --input-bg: rgba(120, 120, 128, 0.12);
+  --input-bg: rgba(255, 255, 255, 0.44);
   /* iOS fill color */
-  --input-border: rgba(0, 0, 0, 0.08);
+  --input-border: rgba(255, 255, 255, 0.65);
 
   /* Weekend highlight */
   --weekend-bg: rgba(255, 149, 0, 0.12);
   /* iOS System Orange tint */
 
   /* Controls */
-  --controls-bg-gradient: linear-gradient(90deg, #ffffff 0%, #fafafa 100%);
-  --controls-border: rgba(60, 60, 67, 0.12);
+  --controls-bg-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.52) 100%);
+  --controls-border: rgba(255, 255, 255, 0.65);
   --controls-label: rgba(60, 60, 67, 0.6);
   --input-text: #000000;
   --input-focus-border: #007AFF;
@@ -629,6 +629,103 @@ body {
   --planner-holiday-bg: rgba(255, 59, 48, 0.2);
   --planner-school-holiday-bg: rgba(52, 199, 89, 0.2);
   --planner-custom-bg: rgba(0, 122, 255, 0.16);
+}
+
+/* iOS Dark Theme - Apple Liquid Glass (OLED Ambient Canvas) */
+[data-theme='ios-dark'] {
+  --app-bg-gradient: radial-gradient(1200px 800px at 12% -10%, rgba(10, 132, 255, 0.20), transparent 60%), radial-gradient(900px 700px at 90% 8%, rgba(100, 210, 255, 0.11), transparent 55%), radial-gradient(1000px 800px at 50% 100%, rgba(94, 92, 230, 0.16), transparent 60%), radial-gradient(700px 500px at 80% 75%, rgba(255, 55, 95, 0.08), transparent 55%), #05060A;
+  --text-main: #ffffff;
+  --text-header: #ffffff;
+  --text-muted: rgba(235, 235, 245, 0.6);
+
+  --container-bg: rgba(28, 28, 34, 0.56);
+  --container-shadow: rgba(0, 0, 0, 0.36);
+
+  --button-bg: linear-gradient(135deg, #0A84FF 0%, #0066CC 100%);
+  --button-text: #ffffff;
+  --button-shadow: rgba(10, 132, 255, 0.35);
+
+  --grid-bg: #000000;
+  --grid-header-bg: #1C1C1E;
+  --grid-header-text: #C7C7CC;
+
+  --day-cell-bg: #1C1C1E;
+  --day-border: rgba(84, 84, 88, 0.65);
+  --day-hover: rgba(10, 132, 255, 0.14);
+
+  --holiday-bg: rgba(255, 69, 58, 0.16);
+  --selected-day-bg: rgba(10, 132, 255, 0.22);
+
+  --popup-bg: rgba(28, 28, 34, 0.72);
+  --popup-border: rgba(255, 255, 255, 0.18);
+
+  --input-bg: rgba(44, 44, 52, 0.44);
+  --input-border: rgba(255, 255, 255, 0.16);
+
+  --weekend-bg: rgba(255, 159, 10, 0.14);
+
+  --controls-bg-gradient: linear-gradient(180deg, rgba(44, 44, 52, 0.62) 0%, rgba(28, 28, 34, 0.52) 100%);
+  --controls-border: rgba(255, 255, 255, 0.16);
+  --controls-label: #C7C7CC;
+  --input-text: #ffffff;
+  --input-focus-border: #0A84FF;
+
+  --link-color: #64B5FF;
+  --link-hover: #0A84FF;
+
+  --primary-gradient: linear-gradient(135deg, #0A84FF 0%, #0066CC 100%);
+  --primary-blue: #0A84FF;
+  --primary-blue-hover: #409CFF;
+
+  --checkbox-checked-bg: #0A84FF;
+  --checkbox-mark-color: #ffffff;
+
+  --status-valid-bg: rgba(48, 209, 88, 0.16);
+  --status-valid-text: #30D158;
+  --status-valid-border: rgba(48, 209, 88, 0.4);
+
+  --status-invalid-bg: rgba(255, 69, 58, 0.16);
+  --status-invalid-text: #FF8A84;
+  --status-invalid-border: rgba(255, 69, 58, 0.4);
+
+  --tooltip-bg: rgba(44, 44, 46, 0.96);
+  --tooltip-border: rgba(84, 84, 88, 0.9);
+  --tooltip-border-hover: #0A84FF;
+  --tooltip-text: #ffffff;
+
+  --overlay-bg: rgba(0, 0, 0, 0.72);
+
+  --emoji-popup-bg: rgba(28, 28, 30, 0.96);
+  --emoji-popup-border: rgba(84, 84, 88, 0.65);
+  --emoji-popup-shadow: rgba(0, 0, 0, 0.55);
+  --emoji-button-bg: #0A84FF;
+
+  --header-text-shadow: none;
+
+  --theme-toggle-bg: #2C2C2E;
+  --theme-toggle-border: rgba(84, 84, 88, 0.65);
+  --theme-toggle-hover-bg: #3A3A3C;
+
+  --event-bg-gradient: linear-gradient(135deg, #FF453A 0%, #D70015 100%);
+  --event-shadow: rgba(0, 0, 0, 0.45);
+
+  --holiday-text: #FF8A84;
+
+  --highlight-month-bg: rgba(10, 132, 255, 0.18);
+
+  --select-focus-shadow: rgba(10, 132, 255, 0.25);
+  --button-disabled-bg: #3A3A3C;
+
+  --text-inverse: #000000;
+  --input-border-dark: rgba(84, 84, 88, 0.9);
+  --checkbox-bg: #2C2C2E;
+  --text-white: #ffffff;
+  --flag-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+
+  --planner-weekend-bg: rgba(255, 159, 10, 0.16);
+  --planner-holiday-bg: rgba(255, 69, 58, 0.24);
+  --planner-school-holiday-bg: rgba(48, 209, 88, 0.22);
+  --planner-custom-bg: rgba(10, 132, 255, 0.22);
 }
 
 /* Material Design Theme - Following Google's Material Design 3 Guidelines */

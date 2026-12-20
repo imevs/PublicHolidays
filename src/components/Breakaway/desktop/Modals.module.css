@@ -365,3 +365,42 @@
   font-weight: 700;
   cursor: pointer;
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .scrim,
+:global([data-theme="ios-dark"]) .scrim {
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+}
+
+:global([data-theme="ios"]) .modalCard,
+:global([data-theme="ios-dark"]) .modalCard {
+  border-radius: 26px;
+  border-color: var(--border-strong);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  box-shadow: var(--shadow-float);
+}
+
+:global([data-theme="ios"]) .closeBtn,
+:global([data-theme="ios-dark"]) .closeBtn,
+:global([data-theme="ios"]) .continentChip,
+:global([data-theme="ios-dark"]) .continentChip,
+:global([data-theme="ios"]) .doneBtn,
+:global([data-theme="ios-dark"]) .doneBtn {
+  border-radius: 999px;
+}
+
+:global([data-theme="ios"]) .doneBtn,
+:global([data-theme="ios-dark"]) .doneBtn {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}
+
+:global([data-theme="ios"]) .countryRow,
+:global([data-theme="ios-dark"]) .countryRow,
+:global([data-theme="ios"]) .searchResultRow,
+:global([data-theme="ios-dark"]) .searchResultRow {
+  border-radius: 14px;
+  box-shadow: var(--glass-specular);
+}

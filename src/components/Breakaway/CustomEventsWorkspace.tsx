@@ -482,7 +482,7 @@ export const CustomEventsWorkspace: React.FC<CustomEventsWorkspaceProps> = ({
         );
     };
 
-    const isDark = settings.resolvedTheme === "dark";
+    const isDark = settings.resolvedTheme === "dark" || settings.resolvedTheme === "ios-dark";
     const dateSwitcherLabel =
         viewMode === "month" ? `${getMonthName(month)} ${year}` : `${year}`;
 

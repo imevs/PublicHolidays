@@ -340,3 +340,34 @@
 .btnSecondary:hover {
   background: var(--bg-hover);
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .rightPanel,
+:global([data-theme="ios-dark"]) .rightPanel {
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .lwOppCard,
+:global([data-theme="ios-dark"]) .lwOppCard,
+:global([data-theme="ios"]) .schStatusItem,
+:global([data-theme="ios-dark"]) .schStatusItem,
+:global([data-theme="ios"]) .upRow,
+:global([data-theme="ios-dark"]) .upRow {
+  border-radius: 14px;
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .btnPrimary,
+:global([data-theme="ios-dark"]) .btnPrimary,
+:global([data-theme="ios"]) .btnSecondary,
+:global([data-theme="ios-dark"]) .btnSecondary {
+  border-radius: 999px;
+}
+
+:global([data-theme="ios"]) .btnPrimary,
+:global([data-theme="ios-dark"]) .btnPrimary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+}

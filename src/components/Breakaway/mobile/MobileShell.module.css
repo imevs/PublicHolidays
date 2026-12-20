@@ -310,3 +310,86 @@
     overflow: visible !important;
   }
 }
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .shell,
+:global([data-theme="ios-dark"]) .shell {
+  padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+}
+
+:global([data-theme="ios"]) .screenBody,
+:global([data-theme="ios-dark"]) .screenBody {
+  background: transparent;
+}
+
+:global([data-theme="ios"]) .tabBar,
+:global([data-theme="ios-dark"]) .tabBar {
+  left: 12px;
+  right: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  width: auto;
+  min-height: 56px;
+  padding: 5px 8px;
+  border-radius: 28px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  box-shadow: var(--shadow-float);
+}
+
+:global([data-theme="ios"]) .tabItem,
+:global([data-theme="ios-dark"]) .tabItem {
+  border-radius: 22px;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+:global([data-theme="ios"]) .tabItem.active,
+:global([data-theme="ios-dark"]) .tabItem.active {
+  background: var(--seg-active-bg);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .scrimOverlay,
+:global([data-theme="ios-dark"]) .scrimOverlay {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:global([data-theme="ios"]) .searchSheet,
+:global([data-theme="ios-dark"]) .searchSheet {
+  border-radius: 32px 32px 0 0;
+  border-top: 1px solid var(--border-strong);
+  backdrop-filter: var(--glass-blur-heavy);
+  -webkit-backdrop-filter: var(--glass-blur-heavy);
+  box-shadow: var(--shadow-float);
+}
+
+:global([data-theme="ios"]) .searchBox,
+:global([data-theme="ios-dark"]) .searchBox {
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .searchResultRow,
+:global([data-theme="ios-dark"]) .searchResultRow {
+  border-radius: 16px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  :global([data-theme="ios"]) .shell,
+  :global([data-theme="ios-dark"]) .shell {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+
+  :global([data-theme="ios"]) .tabBar,
+  :global([data-theme="ios-dark"]) .tabBar {
+    height: 48px;
+    min-height: 0;
+    padding: 4px 10px;
+  }
+}

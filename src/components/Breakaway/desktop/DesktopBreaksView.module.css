@@ -77,7 +77,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-:global([data-theme="dark"]) .breaksBigNum {
+:global([data-theme="dark"]) .breaksBigNum,
+:global([data-theme="ios-dark"]) .breaksBigNum {
   color: #0b0d12;
 }
 

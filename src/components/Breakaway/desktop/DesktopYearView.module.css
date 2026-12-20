@@ -199,7 +199,8 @@
   color: var(--de);
 }
 
-:global([data-theme="dark"]) .ymCard.activeMonth .ymTitle {
+:global([data-theme="dark"]) .ymCard.activeMonth .ymTitle,
+:global([data-theme="ios-dark"]) .ymCard.activeMonth .ymTitle {
   color: var(--de-ink);
 }
 
@@ -465,4 +466,24 @@
   .ymCard.activeMonth .ymTitle {
     color: var(--text-primary);
   }
+}
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .ymCard,
+:global([data-theme="ios-dark"]) .ymCard {
+  border-radius: 18px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+:global([data-theme="ios"]) .actionBtn,
+:global([data-theme="ios-dark"]) .actionBtn,
+:global([data-theme="ios"]) .legendChip,
+:global([data-theme="ios-dark"]) .legendChip,
+:global([data-theme="ios"]) .yearHintPill,
+:global([data-theme="ios-dark"]) .yearHintPill {
+  border-radius: 999px;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
 }

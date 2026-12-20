@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CountryCode } from "../data/countryNames.ts";
 import { getSubregionName } from "../data/subregionNames.ts";
 import type { CalendarEvent } from "../types/index.ts";
+import { isIOSDevice } from "../utils/isIOSDevice.ts";
 
-export type ThemeMode = "light" | "dark" | "system";
-export type ResolvedTheme = "light" | "dark";
+export type ThemeMode = "light" | "dark" | "system" | "ios";
+export type ResolvedTheme = "light" | "dark" | "ios" | "ios-dark";
 export type WeekStart = "mon" | "sun";
 export type DefaultView = "year" | "month" | "breaks";
 
@@ -51,7 +52,7 @@ function safeWriteStorage(key: string, value: string): void {
     }
 }
 
-function getSystemTheme(): ResolvedTheme {
+function getSystemTheme(): "light" | "dark" {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
         return "light";
     }
@@ -60,14 +61,17 @@ function getSystemTheme(): ResolvedTheme {
 
 function readInitialThemeMode(): ThemeMode {
     const saved = safeReadStorage(BREAKAWAY_THEME_KEY);
-    if (saved === "light" || saved === "dark" || saved === "system") {
+    if (saved === "light" || saved === "dark" || saved === "system" || saved === "ios") {
         return saved;
     }
     const legacy = safeReadStorage(LEGACY_THEME_KEY);
-    if (legacy === "dark") {
-        return "dark";
+    if (legacy === "light" || legacy === "dark") {
+        return legacy;
     }
-    return "light";
+    if (legacy === "ios" || legacy === "ios-dark") {
+        return "ios";
+    }
+    return isIOSDevice() ? "ios" : "light";
 }
 
 function readInitialWeekStart(): WeekStart {
@@ -169,7 +173,7 @@ export interface BreakawaySettingsResult {
 
 export function useBreakawaySettings(selectedCountries: readonly CountryCode[] = []): BreakawaySettingsResult {
     const [themeMode, setThemeModeState] = useState<ThemeMode>(readInitialThemeMode);
-    const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(getSystemTheme);
+    const [systemTheme, setSystemTheme] = useState<"light" | "dark">(getSystemTheme);
     const [weekStart, setWeekStartState] = useState<WeekStart>(readInitialWeekStart);
     const [defaultView, setDefaultViewState] = useState<DefaultView>(readInitialDefaultView);
     const [rawLayers, setRawLayers] = useState<CalendarLayers>(readInitialLayers);
@@ -206,7 +210,14 @@ export function useBreakawaySettings(selectedCountries: readonly CountryCode[] =
         return () => media.removeListener(handleChange);
     }, []);
 
-    const resolvedTheme: ResolvedTheme = themeMode === "system" ? systemTheme : themeMode;
+    const resolvedTheme: ResolvedTheme =
+        themeMode === "system"
+            ? systemTheme
+            : themeMode === "ios"
+                ? systemTheme === "dark"
+                    ? "ios-dark"
+                    : "ios"
+                : themeMode;
 
     useEffect(() => {
         if (typeof document !== "undefined") {
