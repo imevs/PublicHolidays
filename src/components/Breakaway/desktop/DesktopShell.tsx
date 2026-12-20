@@ -335,12 +335,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     const analyticsBreakPlan = useMemo(() => {
         const filteredBreaks = showPublicHolidays
             ? breaksBasePlan.breaks.filter((brk) => {
-                  if (breaksLengthFilter === "gte3" && (brk.isBridge || brk.totalDays < 3)) return false;
-                  if (breaksLengthFilter === "gte4" && (brk.isBridge || brk.totalDays < 4)) return false;
-                  if (breaksLengthFilter === "bridge" && !brk.isBridge) return false;
-                  if (!brk.countryCodes.includes(effectiveBreaksCountry)) return false;
-                  return true;
-              })
+                if (breaksLengthFilter === "gte3" && (brk.isBridge || brk.totalDays < 3)) return false;
+                if (breaksLengthFilter === "gte4" && (brk.isBridge || brk.totalDays < 4)) return false;
+                if (breaksLengthFilter === "bridge" && !brk.isBridge) return false;
+                if (!brk.countryCodes.includes(effectiveBreaksCountry)) return false;
+                return true;
+            })
             : [];
         const { monthlyDaysOff, kpis } = computeAnalyticsFromBreaks(year, filteredBreaks);
         return {

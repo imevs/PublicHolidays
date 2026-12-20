@@ -201,17 +201,17 @@ const MobileBreaksPane: React.FC<MobileBreaksPaneProps> = ({
         const items: CombinedMobileBreakItem[] = [
             ...(isIndividualFilter
                 ? individualHolidays.map((ind) => ({
-                      kind: "individual" as const,
-                      startDate: ind.startDate,
-                      endDate: ind.endDate,
-                      item: ind,
-                  }))
+                    kind: "individual" as const,
+                    startDate: ind.startDate,
+                    endDate: ind.endDate,
+                    item: ind,
+                }))
                 : visiblePublicBreaks.map((b) => ({
-                      kind: "public" as const,
-                      startDate: b.startDate,
-                      endDate: b.endDate,
-                      item: b,
-                  }))),
+                    kind: "public" as const,
+                    startDate: b.startDate,
+                    endDate: b.endDate,
+                    item: b,
+                }))),
             ...visibleSchoolItems.map((sch) => ({
                 kind: "school" as const,
                 startDate: sch.startDate,
@@ -299,12 +299,12 @@ const MobileBreaksPane: React.FC<MobileBreaksPaneProps> = ({
             const subLabel = item.subregion ? getSubregionName(item.subregion) : "";
             const countdownLabel = isUpcoming
                 ? formatRelativeCountdown(
-                      item.startDate,
-                      item.endDate,
-                      todayStr,
-                      intlLocale,
-                      t.breakaway.today,
-                  )
+                    item.startDate,
+                    item.endDate,
+                    todayStr,
+                    intlLocale,
+                    t.breakaway.today,
+                )
                 : null;
             const hasMetaPills =
                 Boolean(countdownLabel) ||
@@ -415,12 +415,12 @@ const MobileBreaksPane: React.FC<MobileBreaksPaneProps> = ({
                 const tile = getDateTileParts(item.startDate, item.endDate, intlLocale);
                 const countdownLabel = isUpcoming
                     ? formatRelativeCountdown(
-                          item.startDate,
-                          item.endDate,
-                          todayStr,
-                          intlLocale,
-                          t.breakaway.today,
-                      )
+                        item.startDate,
+                        item.endDate,
+                        todayStr,
+                        intlLocale,
+                        t.breakaway.today,
+                    )
                     : null;
 
                 return (
