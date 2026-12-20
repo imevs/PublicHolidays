@@ -4,7 +4,7 @@ const stylistic = require('@stylistic/eslint-plugin');
 
 module.exports = [
     {
-        ignores: ['scripts/**', 'dist/**', "src/assets/**" ],
+        ignores: ['scripts/**', 'dist/**', "src/assets/**", 'e2e/**', 'playwright.config.ts'],
     },
     {
         files: ['**/*.{js,jsx}'],
