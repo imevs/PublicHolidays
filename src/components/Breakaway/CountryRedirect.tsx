@@ -3,7 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from "react-rout
 import { APP_BASE_NAME } from "../../consts.ts";
 import { countryNames, type CountryCode } from "../../data/countryNames.ts";
 import { isAllowedCountry } from "../../data/holidays_v2/continents/index.ts";
-import { buildCountryBreaksHref } from "./CountryDetailsLink.tsx";
+import { buildCountryBreaksHref } from "./buildCountryBreaksHref.ts";
 
 /**
  * Redirects legacy `/Country/:countryCode` URLs to the Breaks view with the corresponding country filter.

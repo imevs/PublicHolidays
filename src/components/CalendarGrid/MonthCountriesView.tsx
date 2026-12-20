@@ -1,7 +1,7 @@
 import React, { Fragment, useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { CalendarDay as CalendarDayType, CalendarMode, HolidayWithCountry, OtherEvent } from "../../types/index.ts";
-import { buildCountryBreaksHref } from "../Breakaway/CountryDetailsLink.tsx";
+import { buildCountryBreaksHref } from "../Breakaway/buildCountryBreaksHref.ts";
 import { type DateString, UTCDate } from "../../utils/UTCDate.ts";
 import { convertDayToEUFormat, formatDateString, getDaysInMonth } from "../../utils/dateUtils.ts";
 import { Description } from "../../data/holidays_descriptions/all.ts";
