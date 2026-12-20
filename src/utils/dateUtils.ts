@@ -1,13 +1,6 @@
 import { type DateString, UTCDate } from "./UTCDate.ts";
 import { dateLocale } from "../consts.ts";
 
-export const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-];
-
-export const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-export const fullDayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 export const DayIndexes = {
     Monday: 1,
     Tuesday: 2,
@@ -37,10 +30,6 @@ export const formatDateString = (date: UTCDate | Date | string | number): DateSt
 
 export function convertDayToEUFormat(dayOfWeek: number): number {
     return dayOfWeek === DayIndexes.Sunday ? 7 : dayOfWeek;
-}
-
-export const getDayName = (date: UTCDate): string => {
-    return fullDayNames[convertDayToEUFormat(date.getDay()) - 1]; // array indexing starts from 0
 }
 
 export const isSameDate = (date1: UTCDate, date2: UTCDate): boolean => {

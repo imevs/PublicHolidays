@@ -3,16 +3,16 @@ import type { DateString } from "./UTCDate.ts";
 import { getDaysInMonth } from "./dateUtils.ts";
 import type { ValidationErrorKey } from "../i18n/types.ts";
 
-export const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
+const HEX_COLOR_REGEX = /^#[0-9a-fA-F]{6}$/;
 
-export function isIcon(symbol: string): boolean {
+function isIcon(symbol: string): boolean {
     if (!symbol) return false;
     if (symbol.length === 1) return true;
     const emojiRegex = /(\p{Emoji_Presentation}|\p{Emoji}\uFE0F)/u;
     return emojiRegex.test(symbol);
 }
 
-export function getYearsRange(referenceYear?: number): number[] {
+function getYearsRange(referenceYear?: number): number[] {
     const year = referenceYear ?? new Date().getUTCFullYear();
     return [year - 2, year - 1, year, year + 1, year + 2];
 }

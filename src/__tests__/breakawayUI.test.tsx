@@ -18,9 +18,7 @@ import { MobileYearView } from "../components/Breakaway/mobile/MobileYearView.ts
 import { holidays_DE } from "../data/holidays_v2/DE.ts";
 import { holidays_LV } from "../data/holidays_v2/LV.ts";
 import {
-    BREAKAWAY_LAYERS_KEY,
     BREAKAWAY_THEME_KEY,
-    BREAKAWAY_WEEK_START_KEY,
     useBreakawaySettings,
 } from "../hooks/useBreakawaySettings.ts";
 import { LanguageProvider } from "../i18n/LanguageContext.tsx";
@@ -155,7 +153,7 @@ describe("Breakaway v2 UI interactions", () => {
                 expect(sw).toHaveAttribute("aria-checked", spec.next);
             }
 
-            const persisted = JSON.parse(window.localStorage.getItem(BREAKAWAY_LAYERS_KEY) || "{}");
+            const persisted = JSON.parse(window.localStorage.getItem("breakaway_layers") || "{}");
             expect(persisted).toEqual({
                 publicHolidays: false,
                 schoolHolidays: false,
@@ -220,7 +218,7 @@ describe("Breakaway v2 UI interactions", () => {
             expect(within(settingsDialog).getByRole("heading", { name: "Settings" })).toBeInTheDocument();
 
             fireEvent.click(within(settingsDialog).getByRole("button", { name: "Sun" }));
-            expect(window.localStorage.getItem(BREAKAWAY_WEEK_START_KEY)).toBe("sun");
+            expect(window.localStorage.getItem("breakaway_week_start")).toBe("sun");
 
             fireEvent.click(within(settingsDialog).getByRole("radio", { name: "Dark" }));
             expect(window.localStorage.getItem(BREAKAWAY_THEME_KEY)).toBe("dark");
@@ -297,12 +295,12 @@ describe("Breakaway v2 UI interactions", () => {
             fireEvent.click(lwSwitch);
             expect(lwSwitch).toHaveAttribute("aria-checked", "false");
 
-            const persisted = JSON.parse(window.localStorage.getItem(BREAKAWAY_LAYERS_KEY) || "{}");
+            const persisted = JSON.parse(window.localStorage.getItem("breakaway_layers") || "{}");
             expect(persisted.longWeekends).toBe(false);
 
             fireEvent.click(within(sheet).getByRole("button", { name: "Reset all" }));
             expect(lwSwitch).toHaveAttribute("aria-checked", "true");
-            const resetPersisted = JSON.parse(window.localStorage.getItem(BREAKAWAY_LAYERS_KEY) || "{}");
+            const resetPersisted = JSON.parse(window.localStorage.getItem("breakaway_layers") || "{}");
             expect(resetPersisted.longWeekends).toBe(true);
 
             fireEvent.click(within(sheet).getByRole("button", { name: "Close layers and filters" }));

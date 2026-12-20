@@ -22,7 +22,7 @@ export interface HolidaysIndex {
     publicByDateAndCountry: Map<DateString, Map<CountryCode, CalendarEvent[]>>;
 }
 
-export function buildHolidaysIndex(holidaysData: CalendarEvent[], showSchoolHolidays = false): HolidaysIndex {
+function buildHolidaysIndex(holidaysData: CalendarEvent[], showSchoolHolidays = false): HolidaysIndex {
     const otherByDate = new Map<DateString, CalendarEvent[]>();
     const publicByDateAndCountry = new Map<DateString, Map<CountryCode, CalendarEvent[]>>();
 
@@ -161,7 +161,7 @@ function calcSelectedDays(
     return days;
 }
 
-export function getHolidaysForDate(
+function getHolidaysForDate(
     date: UTCDate,
     holidaysIndex: HolidaysIndex,
     selectedCountries: CountryCode[],

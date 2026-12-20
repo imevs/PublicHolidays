@@ -202,7 +202,7 @@ function forEachSchoolHolidayEntry(
 /**
  * Computes a sorted map of year -> sorted country codes that have at least one "School Holiday" entry.
  */
-export function computeSchoolHolidayCountriesByYear(
+function computeSchoolHolidayCountriesByYear(
     fsModule: FsLike,
     pathModule: PathLike
 ): Record<number, string[]> {

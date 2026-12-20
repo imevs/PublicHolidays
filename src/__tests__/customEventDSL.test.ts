@@ -1,5 +1,4 @@
 import {
-    getYearsRange,
     parseCustomEvents,
     doesLineMatchEvent,
     formatEventLine,
@@ -8,11 +7,6 @@ import {
 import type { OtherEvent } from "../types/index.ts";
 
 describe("customEventDSL", () => {
-    it("getYearsRange returns correct years around reference year", () => {
-        expect(getYearsRange(2028)).toEqual([2026, 2027, 2028, 2029, 2030]);
-        expect(getYearsRange(2025)).toEqual([2023, 2024, 2025, 2026, 2027]);
-    });
-
     it("parseCustomEvents parses events correctly with reference year", () => {
         const input = "09-10 🎂 Birthday";
         const events = parseCustomEvents(input, 2028);

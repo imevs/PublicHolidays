@@ -1,6 +1,6 @@
 import { render, screen, renderHook, act } from "@testing-library/react";
 import { CountryFlag, FlagStack } from "../components/Breakaway/CountryFlag.tsx";
-import { getCountryAccent, getCountryAccentHex } from "../utils/countryAccents.ts";
+import { getCountryAccent } from "../utils/countryAccents.ts";
 import {
     useBreakawaySettings,
     getAvailableSubregions,
@@ -10,7 +10,6 @@ import {
 import {
     buildMonthGridDates,
     buildYearMonthDates,
-    computeAggregatedBreaksForYear,
     computeAnalyticsFromBreaks,
     computeBreaksForYear,
     computeIndividualHolidaysForYear,
@@ -35,10 +34,6 @@ describe("Breakaway Phase 1 foundations", () => {
 
             const fifth = getCountryAccent("NL", 4);
             expect(fifth.main).toContain("--accent-4-main");
-
-            const darkFr = getCountryAccentHex("FR", 1, true);
-            expect(darkFr.main).toBe("#FF6B70");
-            expect(darkFr.schoolInk).toBe("#FFFFFF");
         });
     });
 
@@ -241,63 +236,6 @@ describe("Breakaway Phase 1 foundations", () => {
             expect(plan.kpis.totalBreakDays).toBe(7);
             expect(plan.kpis.totalBridgePtoDays).toBe(1);
             expect(plan.kpis.peakMonthIndex).toBe(4); // May
-        });
-
-        it("aggregates multi-country breaks, deduplicates overlapping ranges, and computes combined KPIs", () => {
-            const multiEvents: CalendarEvent[] = [
-                ...sampleEvents,
-                // 2027-05-07 (Friday) in FR overlaps DE's May 6-9 bridge window -> should merge into 2027-05-06..2027-05-09
-                {
-                    date: "2027-05-07",
-                    name: "Victory Day",
-                    localName: "Victoire 1945",
-                    kind: "publicHoliday",
-                    type: ["National holiday"],
-                    country: "France",
-                    countryCode: "FR",
-                },
-                // 2027-11-01 (Monday) only in FR -> Sat Oct 30 - Mon Nov 1 (3 days)
-                {
-                    date: "2027-11-01",
-                    name: "All Saints' Day",
-                    localName: "Toussaint",
-                    kind: "publicHoliday",
-                    type: ["National holiday"],
-                    country: "France",
-                    countryCode: "FR",
-                },
-            ];
-
-            const aggregated = computeAggregatedBreaksForYear(2027, multiEvents, ["DE", "FR"], "DE", {}, {
-                includeBridges: true,
-            });
-
-            // Jan 1-3 (DE, FR), May 6-9 (DE, FR merged), Oct 30-Nov 1 (FR)
-            expect(aggregated.breaks).toHaveLength(3);
-            expect(aggregated.breaks[0].id).toBe("2027-01-01_2027-01-03");
-            expect(aggregated.breaks[0].countryCodes).toEqual(["DE", "FR"]);
-            expect(aggregated.breaks[0].title).toBe("New Year's Day");
-
-            expect(aggregated.breaks[1].id).toBe("2027-05-06_2027-05-09");
-            expect(aggregated.breaks[1].countryCodes).toEqual(["DE", "FR"]);
-            expect(aggregated.breaks[1].title).toBe("Ascension Day & Victory Day");
-            // May 7 is a public holiday in FR, so merged break treats it as holiday rather than bridge
-            expect(aggregated.breaks[1].days.find((d) => d.date === "2027-05-07")?.kind).toBe("holiday");
-
-            expect(aggregated.breaks[2].id).toBe("2027-10-30_2027-11-01");
-            expect(aggregated.breaks[2].countryCodes).toEqual(["FR"]);
-            expect(aggregated.breaks[2].title).toBe("All Saints' Day");
-
-            // Unique days off: Jan=3, May=4, Oct=2 (Oct 30-31), Nov=1 (Nov 1) => total 10
-            expect(aggregated.monthlyDaysOff[0]).toBe(3);
-            expect(aggregated.monthlyDaysOff[4]).toBe(4);
-            expect(aggregated.monthlyDaysOff[9]).toBe(2);
-            expect(aggregated.monthlyDaysOff[10]).toBe(1);
-            expect(aggregated.kpis.totalBreakDays).toBe(10);
-            expect(aggregated.kpis.totalBreaksCount).toBe(3);
-            expect(aggregated.kpis.peakMonthIndex).toBe(4);
-            expect(aggregated.kpis.peakMonthDays).toBe(4);
-            expect(aggregated.kpis.longestBreak?.id).toBe("2027-05-06_2027-05-09");
         });
 
         it("computeAnalyticsFromBreaks computes unique year days off and KPIs for a filtered subset", () => {

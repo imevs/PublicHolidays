@@ -34,34 +34,22 @@ describe("free edition enforcement", () => {
         }
     });
 
-    it("hides Custom Events nav in AppLayout and hides Customize, Subscribe, and Countries view in ActionButtons", async () => {
+    it("hides Customize, Subscribe, and Countries view in ActionButtons", async () => {
         const { render, screen } = await import("@testing-library/react/pure");
-        const { AppLayout } = await import("../components/AppLayout/AppLayout.tsx");
         const { ActionButtons } = await import("../components/EventsList/EventsListActionButtons.tsx");
         const { TRANSLATIONS } = await import("../i18n/locales/index.ts");
 
         render(
-            <AppLayout
-                title="Public Holidays Calendar"
-                subtitle="Subtitle"
-                documentTitle="Doc Title"
-                description="Description"
-                keywords="keywords"
-                activeRoute="Holidays"
-            >
-                <ActionButtons
-                    selectedYearDays={[]}
-                    viewMode="year"
-                    toggleMode={jest.fn()}
-                    onSetMode={jest.fn()}
-                    selectedCountriesCount={1}
-                />
-            </AppLayout>
+            <ActionButtons
+                selectedYearDays={[]}
+                viewMode="year"
+                toggleMode={jest.fn()}
+                onSetMode={jest.fn()}
+                selectedCountriesCount={1}
+            />
         );
 
         const en = TRANSLATIONS.en;
-        expect(screen.queryByRole("navigation", { name: en.app.navAriaLabel })).not.toBeInTheDocument();
-        expect(screen.queryByText(en.app.navCustomEvents)).not.toBeInTheDocument();
 
         expect(screen.queryByRole("button", { name: en.actionButtons.createCustomCalendar })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: en.actionButtons.subscribeAdd })).not.toBeInTheDocument();

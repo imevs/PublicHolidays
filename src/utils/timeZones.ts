@@ -59,7 +59,7 @@ export const countryTimeZones: Record<CountryCode, string> = {
     TR: "Europe/Istanbul",
     UA: "Europe/Kyiv"
 };
-export const countryTimeZonesFallBack: Partial<Record<CountryCode, string>> = {
+const countryTimeZonesFallBack: Partial<Record<CountryCode, string>> = {
     UA: "Europe/Kiev",
 };
   

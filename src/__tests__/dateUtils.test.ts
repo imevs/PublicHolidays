@@ -1,6 +1,4 @@
 import {
-    monthNames,
-    dayNames,
     generateYears,
     formatDateString,
     isSameDate,
@@ -8,18 +6,6 @@ import {
 import { UTCDate } from "../utils/UTCDate.ts";
 
 describe("dateUtils", () => {
-    it("monthNames contains 12 months", () => {
-        expect(monthNames).toHaveLength(12);
-        expect(monthNames[0]).toBe("January");
-        expect(monthNames[11]).toBe("December");
-    });
-
-    it("dayNames contains 7 days", () => {
-        expect(dayNames).toHaveLength(7);
-        expect(dayNames[6]).toBe("Sun");
-        expect(dayNames[5]).toBe("Sat");
-    });
-
     it("generateYears returns 3 years including current", () => {
         const years = generateYears();
         const currentYear = new Date().getFullYear();

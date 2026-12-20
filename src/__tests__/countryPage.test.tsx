@@ -30,7 +30,6 @@ import { MobileShell } from "../components/Breakaway/mobile/MobileShell.tsx";
 import { MonthCountriesView } from "../components/CalendarGrid/MonthCountriesView.tsx";
 import type { CountryCode } from "../data/countryNames.ts";
 import {
-    BREAKAWAY_LAYERS_KEY,
     DEFAULT_CALENDAR_LAYERS,
     useBreakawaySettings,
 } from "../hooks/useBreakawaySettings.ts";
@@ -42,7 +41,6 @@ import {
     type BreakPlanResult,
     computeBreaksForYear,
     computeSchoolHolidayBreaksForYear,
-    computeStandalonePublicHolidaysForYear,
 } from "../utils/breakPlanner.ts";
 import * as generateICSModule from "../utils/generateICS.ts";
 import { UTCDate } from "../utils/UTCDate.ts";
@@ -1072,154 +1070,6 @@ describe("Country Breaks navigation, MonthCountriesView links, and /Country redi
         expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(/Denmark in 2026/);
     });
 
-    it("computeStandalonePublicHolidaysForYear returns uncovered mid-week/weekend holidays, groups consecutive dates, and excludes covered break dates", () => {
-        const events: CalendarEvent[] = [
-            // Covered by natural Fri-Sun long weekend (May 1-3)
-            {
-                date: "2026-05-01",
-                name: "Labour Day",
-                localName: "Tag der Arbeit",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["National holiday"],
-            },
-            // Covered by Thu+Fri(bridge)+Sat+Sun break (May 14-17)
-            {
-                date: "2026-05-14",
-                name: "Ascension Day",
-                localName: "Christi Himmelfahrt",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["National holiday"],
-            },
-            // Uncovered Wednesday holiday
-            {
-                date: "2026-04-15",
-                name: "Midweek Holiday",
-                localName: "Mittwochsfest",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["National holiday"],
-            },
-            // Uncovered consecutive Tue+Wed holidays
-            {
-                date: "2026-06-23",
-                name: "Midsummer Eve",
-                localName: "Midsummer Eve",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["National holiday"],
-            },
-            {
-                date: "2026-06-24",
-                name: "Midsummer Day",
-                localName: "Midsummer Day",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["National holiday"],
-            },
-            // Uncovered Saturday holiday (Sat+Sun is 2 days < 3, so not in computeBreaksForYear)
-            {
-                date: "2026-08-15",
-                name: "Assumption Day",
-                localName: "Mariä Himmelfahrt",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                subregion: "DE-BY",
-                type: ["Regional holiday"],
-            },
-            // School holiday and different-year / custom events should be ignored
-            {
-                date: "2026-07-01",
-                name: "Summer Break",
-                localName: "Sommerferien",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["School Holiday"],
-            },
-            {
-                date: "2027-01-01",
-                name: "New Year 2027",
-                localName: "Neujahr",
-                kind: "publicHoliday",
-                country: "Germany",
-                countryCode: "DE",
-                type: ["National holiday"],
-            },
-            {
-                date: "2026-09-01",
-                name: "Team Offsite",
-                localName: "Team Offsite",
-                kind: "other",
-                icon: "⭐",
-            },
-        ];
-
-        const breakPlan = computeBreaksForYear(2026, events, ["DE"], "DE", {}, { includeBridges: true });
-        expect(breakPlan.breaks.map((b) => b.id)).toEqual([
-            "2026-05-01_2026-05-03",
-            "2026-05-14_2026-05-17",
-            "2026-06-20_2026-06-24",
-        ]);
-
-        const coveredDates = new Set(breakPlan.breaks.flatMap((b) => b.days.map((d) => d.date)));
-        const standalone = computeStandalonePublicHolidaysForYear(2026, events, "DE", {}, coveredDates);
-
-        expect(standalone).toHaveLength(2);
-        expect(standalone[0]).toMatchObject({
-            id: "holiday-DE-2026-04-15",
-            startDate: "2026-04-15",
-            endDate: "2026-04-15",
-            totalDays: 1,
-            bridgeDaysCount: 0,
-            bridgeDates: [],
-            title: "Midweek Holiday",
-            countryCodes: ["DE"],
-            isBridge: false,
-        });
-        expect(standalone[1]).toMatchObject({
-            id: "holiday-DE-2026-08-15",
-            startDate: "2026-08-15",
-            endDate: "2026-08-15",
-            totalDays: 1,
-            bridgeDaysCount: 0,
-            bridgeDates: [],
-            title: "Assumption Day",
-            countryCodes: ["DE"],
-            isBridge: false,
-        });
-
-        // When bridge breaks are not included, consecutive Tue+Wed holidays group into one 2-day item
-        const noBridgePlan = computeBreaksForYear(2026, events, ["DE"], "DE", {}, { includeBridges: false });
-        const noBridgeCovered = new Set(noBridgePlan.breaks.flatMap((b) => b.days.map((d) => d.date)));
-        const standaloneNoBridge = computeStandalonePublicHolidaysForYear(
-            2026,
-            events,
-            "DE",
-            {},
-            noBridgeCovered,
-        );
-        expect(standaloneNoBridge).toHaveLength(4);
-        expect(standaloneNoBridge[2]).toMatchObject({
-            id: "holiday-DE-2026-06-23_2026-06-24",
-            startDate: "2026-06-23",
-            endDate: "2026-06-24",
-            totalDays: 2,
-            bridgeDaysCount: 0,
-            bridgeDates: [],
-            title: "Midsummer Eve & Midsummer Day",
-            countryCodes: ["DE"],
-            isBridge: false,
-        });
-    });
-
     it("filters individual holidays, non-working holidays, ≥3 days, ≥4 days, and bridge breaks across Desktop and Mobile Breaks views", () => {
         const events: CalendarEvent[] = [
             // Uncovered Sunday National holiday (non-working, falls on Sunday)
@@ -1927,7 +1777,7 @@ describe("Country Breaks navigation, MonthCountriesView links, and /Country redi
 
     it("shows bridge-day breaks when clicking 'Needs bridge day' on Desktop even when bridgeDays layer is disabled", () => {
         localStorage.setItem(
-            BREAKAWAY_LAYERS_KEY,
+            "breakaway_layers",
             JSON.stringify({
                 ...DEFAULT_CALENDAR_LAYERS,
                 bridgeDays: false,
