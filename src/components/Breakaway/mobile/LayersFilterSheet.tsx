@@ -1,4 +1,5 @@
 import React, { useEffect, useId } from "react";
+import { ALLOW_OTHER_COUNTRIES_ON_DAY } from "../../../config/edition.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import { getSubregionName } from "../../../data/subregionNames.ts";
 import type { CalendarLayers } from "../../../hooks/useBreakawaySettings.ts";
@@ -193,6 +194,41 @@ export const LayersFilterSheet: React.FC<LayersFilterSheetProps> = ({
                                 <span className={styles.knob} />
                             </button>
                         </div>
+
+                        {ALLOW_OTHER_COUNTRIES_ON_DAY && (
+                            <div className={styles.layerRow}>
+                                <div className={styles.lrLeft}>
+                                    <div className={styles.lrSwatch} aria-hidden="true">
+                                        <svg
+                                            className={styles.swatchOther}
+                                            width="15"
+                                            height="15"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            strokeWidth="2"
+                                        >
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div className={styles.lrTitle}>{t.breakaway.otherCountriesLayer}</div>
+                                        <div className={styles.lrSub}>{t.breakaway.otherCountriesLayerSub}</div>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    className={`${styles.iosToggle} ${layers.otherCountries ? styles.on : ""}`}
+                                    role="switch"
+                                    aria-checked={layers.otherCountries}
+                                    aria-label={t.breakaway.otherCountriesLayerAria}
+                                    onClick={() => onToggleLayer("otherCountries")}
+                                >
+                                    <span className={styles.knob} />
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
 

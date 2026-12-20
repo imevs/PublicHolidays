@@ -312,6 +312,9 @@ export interface TranslationDictionary {
         bridgeDays: string;
         bridgeDaysSub: string;
         bridgeDaysLayerAria: string;
+        otherCountriesLayer: string;
+        otherCountriesLayerSub: string;
+        otherCountriesLayerAria: string;
         highlightsTitle: string;
         breaksCount: string;
         peakMonth: string;
@@ -539,5 +542,14 @@ export interface TranslationDictionary {
         allContinents: string;
         filterByContinentAria: string;
         info: string;
+        otherCountriesOffToday: string;
+        otherContinents: string;
+        addCountryShort: string;
+        addCountryToSelectedAria: string;
+        showAllCount: string;
+        showLess: string;
+        regionsCount: string;
+        noOtherCountriesOnDay: string;
+        loading: string;
     };
 }
