@@ -25,6 +25,8 @@ import {
     getDistinctLocalName,
     getTodayUtcContext,
     groupItemsByMonth,
+    loadBreaksFilters,
+    saveBreaksFilters,
     scrollToNextUpcomingBreak,
 } from "../breaksListUtils.ts";
 import { BreakDateTile } from "../BreakDateTile.tsx";
@@ -857,9 +859,23 @@ export const MobileBreaksView: React.FC<MobileBreaksViewProps> = ({
     const yearOptions = useMemo(() => getYearOptions(year), [year]);
     const lastDragSideRef = useRef<"prev" | "next" | null>(null);
 
-    const [lengthFilter, setLengthFilter] = useState<LengthFilter>("all");
-    const [showPublicHolidays, setShowPublicHolidays] = useState(true);
-    const [showSchoolHolidays, setShowSchoolHolidays] = useState(false);
+    const [lengthFilter, setLengthFilter] = useState<LengthFilter>(
+        () => loadBreaksFilters().lengthFilter,
+    );
+    const [showPublicHolidays, setShowPublicHolidays] = useState<boolean>(
+        () => loadBreaksFilters().showPublicHolidays,
+    );
+    const [showSchoolHolidays, setShowSchoolHolidays] = useState<boolean>(
+        () => loadBreaksFilters().showSchoolHolidays,
+    );
+
+    useEffect(() => {
+        saveBreaksFilters({
+            lengthFilter,
+            showPublicHolidays,
+            showSchoolHolidays,
+        });
+    }, [lengthFilter, showPublicHolidays, showSchoolHolidays]);
     const [internalCountryFilter, setInternalCountryFilter] = useState<"ALL" | CountryCode>("ALL");
     const countryFilter = controlledCountryFilter ?? internalCountryFilter;
     const setCountryFilter = onCountryFilterChange ?? setInternalCountryFilter;

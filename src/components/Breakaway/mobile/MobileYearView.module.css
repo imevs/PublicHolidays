@@ -550,6 +550,10 @@
   color: var(--text-muted);
 }
 
+.md.otherMonth {
+  font-style: italic;
+}
+
 .md.lwS,
 .md.lwM,
 .md.lwE,
@@ -569,6 +573,14 @@
 
 .md.lw1 {
   border-radius: 5px;
+}
+
+.md.otherMonth.lwS,
+.md.otherMonth.lwM,
+.md.otherMonth.lwE,
+.md.otherMonth.lw1 {
+  background: var(--mint-bg);
+  font-weight: 600;
 }
 
 .md.br {
@@ -714,5 +726,15 @@
     break-inside: avoid;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  .mmActive {
+    background: var(--bg-subtle);
+    border-color: var(--border-soft);
+    box-shadow: none;
+  }
+
+  .mmActive .mmHead {
+    color: var(--text-primary);
   }
 }

@@ -19,7 +19,6 @@ import {
     formatMonthShort,
     getOrderedWeekdays,
     getSelectedCountryAccent,
-    getUtcDaysInMonth,
     getYearOptions,
     isSchoolHolidayEvent,
 } from "./mobileUtils.ts";
@@ -167,9 +166,63 @@ const MobileYearPane: React.FC<MobileYearPaneProps> = ({
                 {Array.from({ length: 12 }, (_, month) => {
                     const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
                     const monthDates = buildYearMonthDates(year, month, weekStart);
-                    const daysInMonth = getUtcDaysInMonth(year, month);
                     const count = monthHolidayCounts[month];
                     const shortLabel = formatMonthShort(year, month, intlLocale);
+
+                    const firstRealIdx = monthDates.findIndex(Boolean);
+                    let lastRealIdx = monthDates.length - 1;
+                    while (lastRealIdx > 0 && !monthDates[lastRealIdx]) {
+                        lastRealIdx--;
+                    }
+                    const firstDate = firstRealIdx >= 0 ? monthDates[firstRealIdx] : null;
+                    const lastDate = lastRealIdx >= 0 ? monthDates[lastRealIdx] : null;
+
+                    const paddedSlots: ({ date: UTCDate; isOtherMonth: boolean } | null)[] = [];
+                    if (firstDate && lastDate) {
+                        const firstMeta = layers.longWeekends
+                            ? breakPlan.longWeekendDateMap.get(formatDateString(firstDate))
+                            : undefined;
+                        let visibleLeadingCount = 0;
+                        if (firstMeta && firstRealIdx > 0) {
+                            for (let offset = 1; offset <= firstRealIdx; offset++) {
+                                const prev = new UTCDate(firstDate);
+                                prev.setDate(firstDate.getDate() - offset);
+                                if (breakPlan.longWeekendDateMap.get(formatDateString(prev))?.breakId === firstMeta.breakId) {
+                                    visibleLeadingCount++;
+                                } else {
+                                    break;
+                                }
+                            }
+                        }
+                        const firstVisibleLeadingIdx = firstRealIdx - visibleLeadingCount;
+                        for (let slotIdx = 0; slotIdx < firstVisibleLeadingIdx; slotIdx++) {
+                            paddedSlots.push(null);
+                        }
+                        for (let slotIdx = firstVisibleLeadingIdx; slotIdx < firstRealIdx; slotIdx++) {
+                            const prev = new UTCDate(firstDate);
+                            prev.setDate(firstDate.getDate() - (firstRealIdx - slotIdx));
+                            paddedSlots.push({ date: prev, isOtherMonth: true });
+                        }
+                        for (let slotIdx = firstRealIdx; slotIdx <= lastRealIdx; slotIdx++) {
+                            const dt = monthDates[slotIdx];
+                            paddedSlots.push(dt ? { date: dt, isOtherMonth: false } : null);
+                        }
+                        const lastMeta = layers.longWeekends
+                            ? breakPlan.longWeekendDateMap.get(formatDateString(lastDate))
+                            : undefined;
+                        const maxTrailing = (7 - ((lastRealIdx + 1) % 7)) % 7;
+                        if (lastMeta && maxTrailing > 0) {
+                            for (let offset = 1; offset <= maxTrailing; offset++) {
+                                const next = new UTCDate(lastDate);
+                                next.setDate(lastDate.getDate() + offset);
+                                if (breakPlan.longWeekendDateMap.get(formatDateString(next))?.breakId === lastMeta.breakId) {
+                                    paddedSlots.push({ date: next, isOtherMonth: true });
+                                } else {
+                                    break;
+                                }
+                            }
+                        }
+                    }
 
                     return (
                         <button
@@ -192,10 +245,11 @@ const MobileYearPane: React.FC<MobileYearPaneProps> = ({
                             </span>
 
                             <span className={styles.mmDays}>
-                                {monthDates.map((dt, slotIdx) => {
-                                    if (!dt) {
+                                {paddedSlots.map((slot, slotIdx) => {
+                                    if (!slot) {
                                         return <span key={`empty-${slotIdx}`} className={styles.md} />;
                                     }
+                                    const { date: dt, isOtherMonth } = slot;
                                     const dateStr = formatDateString(dt);
                                     const dayNum = dt.getDate();
                                     const colIdx = slotIdx % 7;
@@ -208,13 +262,13 @@ const MobileYearPane: React.FC<MobileYearPaneProps> = ({
 
                                     let lwClass = "";
                                     if (lwMeta) {
-                                        const prevSlot = slotIdx > 0 ? monthDates[slotIdx - 1] : null;
-                                        const nextSlot = slotIdx + 1 < monthDates.length ? monthDates[slotIdx + 1] : null;
-                                        const prevMeta = prevSlot && colIdx > 0 && dayNum > 1
-                                            ? breakPlan.longWeekendDateMap.get(formatDateString(prevSlot))
+                                        const prevSlot = slotIdx > 0 ? paddedSlots[slotIdx - 1] : null;
+                                        const nextSlot = slotIdx + 1 < paddedSlots.length ? paddedSlots[slotIdx + 1] : null;
+                                        const prevMeta = prevSlot && colIdx > 0
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(prevSlot.date))
                                             : undefined;
-                                        const nextMeta = nextSlot && colIdx < 6 && dayNum < daysInMonth
-                                            ? breakPlan.longWeekendDateMap.get(formatDateString(nextSlot))
+                                        const nextMeta = nextSlot && colIdx < 6
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(nextSlot.date))
                                             : undefined;
 
                                         const prevConn = prevMeta?.breakId === lwMeta.breakId;
@@ -234,6 +288,7 @@ const MobileYearPane: React.FC<MobileYearPaneProps> = ({
                                     const className = [
                                         styles.md,
                                         isWknd ? styles.wk : "",
+                                        isOtherMonth ? styles.otherMonth : "",
                                         lwClass,
                                         isBridge ? styles.br : "",
                                         isTodayCell ? styles.today : "",
@@ -242,7 +297,11 @@ const MobileYearPane: React.FC<MobileYearPaneProps> = ({
                                         .join(" ");
 
                                     return (
-                                        <span key={dateStr} className={className}>
+                                        <span
+                                            key={dateStr}
+                                            className={className}
+                                            data-other-month={isOtherMonth ? "true" : undefined}
+                                        >
                                             {dayNum}
                                             {dots.length > 0 && (
                                                 <span className={styles.mdDots} aria-hidden="true">

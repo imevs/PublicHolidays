@@ -754,7 +754,8 @@ describe("Breakaway v2 UI interactions", () => {
             expect(screen.getByText("Bridge day")).toBeInTheDocument();
 
             // Select a long-weekend date in May 2026 (2026-05-01 is Friday -> May 1-3 long weekend)
-            const may1Btn = await screen.findByRole("button", { name: "2026-05-01" });
+            const may1Btns = await screen.findAllByRole("button", { name: "2026-05-01" });
+            const may1Btn = may1Btns.find((btn) => !btn.hasAttribute("data-other-month"))!;
             fireEvent.click(may1Btn);
             await waitFor(() => {
                 expect(screen.getByText("Long-Weekend Opportunity")).toBeInTheDocument();
@@ -989,6 +990,41 @@ describe("Breakaway v2 UI interactions", () => {
             await waitFor(() => {
                 expect(screen.queryByRole("button", { name: /Toggle Latvia/i })).not.toBeInTheDocument();
             });
+        });
+
+        it("renders only contiguous cross-month long-weekend other-month days in DesktopYearView for 2026 Latvia", async () => {
+            installViewportMock(1280);
+            window.location.hash = "mode=year&countries=LV&date=2026-01-01";
+
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+
+            await screen.findByRole("button", { name: /Remove Latvia/i });
+
+            const janCard = screen.getByRole("button", { name: "Open January 2026" }).closest("article")!;
+            const decCard = screen.getByRole("button", { name: "Open December 2026" }).closest("article")!;
+            const marCard = screen.getByRole("button", { name: "Open March 2026" }).closest("article")!;
+            const aprCard = screen.getByRole("button", { name: "Open April 2026" }).closest("article")!;
+
+            await waitFor(() => {
+                const dec31 = janCard.querySelector("[aria-label=\"2025-12-31\"][data-other-month=\"true\"]");
+                expect(dec31).toBeInTheDocument();
+            });
+
+            expect(decCard.querySelector("[aria-label=\"2027-01-01\"][data-other-month=\"true\"]")).toBeInTheDocument();
+            expect(decCard.querySelector("[aria-label=\"2027-01-02\"][data-other-month=\"true\"]")).toBeInTheDocument();
+            expect(decCard.querySelector("[aria-label=\"2027-01-03\"][data-other-month=\"true\"]")).toBeInTheDocument();
+
+            expect(marCard.querySelector("[aria-label=\"2026-04-03\"]")).not.toBeInTheDocument();
+            expect(marCard.querySelector("[aria-label=\"2026-04-04\"]")).not.toBeInTheDocument();
+            expect(marCard.querySelector("[aria-label=\"2026-04-05\"]")).not.toBeInTheDocument();
+
+            expect(aprCard.querySelector("[aria-label=\"2026-05-01\"]")).not.toBeInTheDocument();
+            expect(aprCard.querySelector("[aria-label=\"2026-05-02\"]")).not.toBeInTheDocument();
+            expect(aprCard.querySelector("[aria-label=\"2026-05-03\"]")).not.toBeInTheDocument();
         });
     });
 });

@@ -12,11 +12,14 @@ import {
     type BreakPlanResult,
     computeAnalyticsFromBreaks,
     computeBreaksForYear,
+    computeIndividualHolidaysForYear,
+    computeSchoolHolidayBreaksForYear,
 } from "../../../utils/breakPlanner.ts";
 import { formatDateString } from "../../../utils/dateUtils.ts";
 import { captureElementAsPng } from "../../../utils/saveCalendarImage.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { TopBarLanguageSelector } from "../TopBarLanguageSelector.tsx";
+import { loadBreaksFilters, saveBreaksFilters } from "../breaksListUtils.ts";
 import { getMonthYearOptions, getYearOptions } from "../mobile/mobileUtils.ts";
 import { AddCountryModal } from "./AddCountryModal.tsx";
 import {
@@ -217,12 +220,26 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     const [internalBreaksCountryFilter, setInternalBreaksCountryFilter] = useState<CountryCode | "ALL">("ALL");
     const breaksCountryFilter = controlledBreaksCountryFilter ?? internalBreaksCountryFilter;
     const setBreaksCountryFilter = onBreaksCountryFilterChange ?? setInternalBreaksCountryFilter;
-    const [breaksLengthFilter, setBreaksLengthFilter] = useState<BreaksLengthFilter>("all");
-    const [showPublicHolidays, setShowPublicHolidays] = useState(true);
-    const [showSchoolHolidays, setShowSchoolHolidays] = useState(false);
+    const [breaksLengthFilter, setBreaksLengthFilter] = useState<BreaksLengthFilter>(
+        () => loadBreaksFilters().lengthFilter,
+    );
+    const [showPublicHolidays, setShowPublicHolidays] = useState<boolean>(
+        () => loadBreaksFilters().showPublicHolidays,
+    );
+    const [showSchoolHolidays, setShowSchoolHolidays] = useState<boolean>(
+        () => loadBreaksFilters().showSchoolHolidays,
+    );
     const prevViewModeRef = useRef<DesktopViewMode>(viewMode);
     const [calendarTransition, setCalendarTransition] = useState<"zoomIn" | "zoomOut" | null>(null);
     const calendarCaptureRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        saveBreaksFilters({
+            lengthFilter: breaksLengthFilter,
+            showPublicHolidays,
+            showSchoolHolidays,
+        });
+    }, [breaksLengthFilter, showPublicHolidays, showSchoolHolidays]);
 
     useEffect(() => {
         const prev = prevViewModeRef.current;
@@ -342,14 +359,132 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                 return true;
             })
             : [];
-        const { monthlyDaysOff, kpis } = computeAnalyticsFromBreaks(year, filteredBreaks);
+        const { kpis: baseKpis } = computeAnalyticsFromBreaks(year, filteredBreaks);
+        const yearPrefix = `${year}-`;
+        const countedDates = new Set<DateString>();
+
+        const addDateRange = (startDate: DateString, endDate: DateString) => {
+            const curr = new UTCDate(startDate);
+            const end = new UTCDate(endDate);
+            while (curr <= end) {
+                const dStr = formatDateString(curr);
+                if (dStr.startsWith(yearPrefix)) {
+                    countedDates.add(dStr);
+                }
+                curr.setDate(curr.getDate() + 1);
+            }
+        };
+
+        const isIndividualFilter =
+            breaksLengthFilter === "all" || breaksLengthFilter === "nonWorking";
+
+        if (isIndividualFilter) {
+            if (showPublicHolidays) {
+                const individualItems = computeIndividualHolidaysForYear(
+                    year,
+                    holidaysData,
+                    effectiveBreaksCountry,
+                    settings.countrySubregions,
+                    { nonWorkingOnly: breaksLengthFilter === "nonWorking" },
+                );
+                for (const item of individualItems) {
+                    addDateRange(item.startDate, item.endDate);
+                }
+            }
+        } else if (showPublicHolidays) {
+            for (const brk of filteredBreaks) {
+                for (const d of brk.days) {
+                    if (d.date.startsWith(yearPrefix)) {
+                        countedDates.add(d.date);
+                    }
+                }
+            }
+        }
+
+        const monthlyDaysOff = Array.from({ length: 12 }, () => 0);
+        for (const dStr of countedDates) {
+            const monthIdx = Number(dStr.slice(5, 7)) - 1;
+            if (monthIdx >= 0 && monthIdx < 12) {
+                monthlyDaysOff[monthIdx]++;
+            }
+        }
+
+        const totalBreakDays = countedDates.size;
+        let peakMonthIndex = 0;
+        let peakMonthDays = 0;
+        for (let m = 0; m < 12; m++) {
+            if (monthlyDaysOff[m] > peakMonthDays) {
+                peakMonthDays = monthlyDaysOff[m];
+                peakMonthIndex = m;
+            }
+        }
+
         return {
             ...breaksBasePlan,
             breaks: filteredBreaks,
             monthlyDaysOff,
-            kpis,
+            kpis: {
+                ...baseKpis,
+                totalBreakDays,
+                peakMonthIndex,
+                peakMonthDays,
+            },
         };
-    }, [breaksBasePlan, breaksLengthFilter, effectiveBreaksCountry, showPublicHolidays, year]);
+    }, [
+        holidaysData,
+        settings.countrySubregions,
+        year,
+        effectiveBreaksCountry,
+        breaksLengthFilter,
+        showPublicHolidays,
+        breaksBasePlan,
+    ]);
+
+    const analyticsSchoolHoliday = useMemo(() => {
+        const monthlyDays = Array.from({ length: 12 }, () => 0);
+        if (!showSchoolHolidays || breaksLengthFilter === "bridge") {
+            return { totalDays: 0, monthlyDays };
+        }
+        const yearPrefix = `${year}-`;
+        const dates = new Set<DateString>();
+        const schoolItems = computeSchoolHolidayBreaksForYear(
+            year,
+            holidaysData,
+            effectiveBreaksCountry,
+            settings.countrySubregions,
+        ).filter((item) =>
+            breaksLengthFilter === "gte3"
+                ? item.totalDays >= 3
+                : breaksLengthFilter === "gte4"
+                    ? item.totalDays >= 4
+                    : true,
+        );
+        for (const item of schoolItems) {
+            const curr = new UTCDate(item.startDate);
+            const end = new UTCDate(item.endDate);
+            while (curr <= end) {
+                const dStr = formatDateString(curr);
+                if (dStr.startsWith(yearPrefix)) {
+                    dates.add(dStr);
+                }
+                curr.setDate(curr.getDate() + 1);
+            }
+        }
+        for (const dStr of dates) {
+            const monthIdx = Number(dStr.slice(5, 7)) - 1;
+            if (monthIdx >= 0 && monthIdx < 12) {
+                monthlyDays[monthIdx]++;
+            }
+        }
+        return { totalDays: dates.size, monthlyDays };
+    }, [
+        showSchoolHolidays,
+        breaksLengthFilter,
+        year,
+        holidaysData,
+        effectiveBreaksCountry,
+        settings.countrySubregions,
+    ]);
 
     const eventsByDate = useMemo(
         () =>
@@ -1023,6 +1158,9 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                             <BreaksAnalyticsPanel
                                 year={year}
                                 breakPlan={analyticsBreakPlan}
+                                showPublicHolidays={showPublicHolidays}
+                                schoolHolidayDays={showSchoolHolidays ? analyticsSchoolHoliday.totalDays : undefined}
+                                schoolHolidayMonthlyDays={showSchoolHolidays ? analyticsSchoolHoliday.monthlyDays : undefined}
                                 onCloseDrawer={() => setIsRightDrawerOpen(false)}
                             />
                         ) : (

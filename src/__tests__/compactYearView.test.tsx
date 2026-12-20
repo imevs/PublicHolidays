@@ -525,4 +525,81 @@ describe("CompactYearView", () => {
             null,
         ]);
     });
+
+    it("does not render disconnected prev-month or next-month long holidays in leading/trailing week rows when the 1st/last day is not a long holiday", () => {
+        const makeLongDay = (dateStr: DateString): CalendarDay => {
+            const date = new UTCDate(dateStr);
+            return {
+                date,
+                isCurrentYear: true,
+                isCurrentMonth: true,
+                isSideMonth: false,
+                isToday: false,
+                isWeekend: date.getDay() === 0 || date.getDay() === 6,
+                isLongHoliday: true,
+                longHolidayColors: ["#10b981"],
+                events: [],
+                dayNumber: date.getDate(),
+            };
+        };
+
+        // Jan 27-29 (Mon-Wed) falls in February 2025's leading row (Jan 30-31 and Feb 1 are NOT long holidays).
+        // Feb 2 (Sun) falls in January 2025's trailing row (Jan 31 and Feb 1 are NOT long holidays).
+        const selectedDays: CalendarDay[] = [
+            makeLongDay("2025-01-27"),
+            makeLongDay("2025-01-28"),
+            makeLongDay("2025-01-29"),
+            makeLongDay("2025-02-02"),
+        ];
+
+        const { container: compactContainer } = render(
+            <LanguageProvider>
+                <CalendarGrid
+                    selectedYearDays={selectedDays}
+                    selectedMonthDays={[]}
+                    currentDate={new UTCDate("2025-01-01")}
+                    mode="compactYear"
+                    countryData={{}}
+                    onModeChange={jest.fn()}
+                    highlightLongHolidays={true}
+                />
+            </LanguageProvider>
+        );
+
+        const compactJanCard = compactContainer.querySelector("[data-month=\"1\"]") as HTMLElement;
+        const compactJanOtherLong = Array.from(
+            compactJanCard.querySelectorAll("[data-long-holiday=\"true\"][data-other-month=\"true\"]")
+        );
+        expect(compactJanOtherLong).toEqual([]);
+
+        const compactFebCard = compactContainer.querySelector("[data-month=\"2\"]") as HTMLElement;
+        const compactFebOtherLong = Array.from(
+            compactFebCard.querySelectorAll("[data-long-holiday=\"true\"][data-other-month=\"true\"]")
+        );
+        expect(compactFebOtherLong).toEqual([]);
+
+        const { container: yearContainer } = render(
+            <LanguageProvider>
+                <CalendarGrid
+                    selectedYearDays={selectedDays}
+                    selectedMonthDays={[]}
+                    currentDate={new UTCDate("2025-01-01")}
+                    mode="year"
+                    countryData={{}}
+                    onModeChange={jest.fn()}
+                    highlightLongHolidays={true}
+                />
+            </LanguageProvider>
+        );
+
+        const yearJanOtherLong = Array.from(
+            yearContainer.querySelectorAll("[data-month=\"1\"][data-other-month=\"true\"].longHoliday")
+        );
+        expect(yearJanOtherLong).toEqual([]);
+
+        const yearFebOtherLong = Array.from(
+            yearContainer.querySelectorAll("[data-month=\"2\"][data-other-month=\"true\"].longHoliday")
+        );
+        expect(yearFebOtherLong).toEqual([]);
+    });
 });
