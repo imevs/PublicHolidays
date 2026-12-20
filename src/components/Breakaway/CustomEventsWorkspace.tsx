@@ -251,6 +251,7 @@ export const CustomEventsWorkspace: React.FC<CustomEventsWorkspaceProps> = ({
                 schoolHolidays: false,
                 longWeekends: false,
                 bridgeDays: false,
+                otherCountries: false,
             },
         }),
         [settings],

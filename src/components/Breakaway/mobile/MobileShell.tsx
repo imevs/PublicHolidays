@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ALLOW_PNG_EXPORT } from "../../../config/edition.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
-import { isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
+import { type ContinentId, isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
 import {
     DEFAULT_CALENDAR_LAYERS,
     useBreakawaySettings,
@@ -48,6 +48,9 @@ export interface MobileShellProps {
     onNavigateMonth: (delta: number) => void;
     onModeChange: (mode: CalendarMode, month?: number) => void;
     onToggleCountry: (countryCode: CountryCode) => void;
+    loadedContinents?: ReadonlySet<string>;
+    loadingContinents?: ReadonlySet<ContinentId>;
+    onLoadContinent?: (continentId: ContinentId) => void;
     onOpenCustomEvents?: () => void;
     onOpenAbout?: () => void;
 }
@@ -80,6 +83,9 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     onNavigateMonth,
     onModeChange,
     onToggleCountry,
+    loadedContinents,
+    loadingContinents,
+    onLoadContinent,
     onOpenCustomEvents,
     onOpenAbout,
 }) => {
@@ -561,6 +567,13 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                 countrySubregions={settings.countrySubregions}
                 showSchoolHolidays={settings.layers.schoolHolidays}
                 showLongWeekends={settings.layers.longWeekends}
+                showOtherCountries={settings.layers.otherCountries}
+                isMonthView={activeTab === "calendar" && mode === "month"}
+                primaryCountry={settings.primaryCountry}
+                onToggleCountry={onToggleCountry}
+                loadedContinents={loadedContinents}
+                loadingContinents={loadingContinents}
+                onLoadContinent={onLoadContinent}
                 onClose={() => setDetailState(null)}
             />
 

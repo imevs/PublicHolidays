@@ -7,6 +7,7 @@ import { MobileShell, type MobileShellProps } from "./components/Breakaway/mobil
 import { ALLOW_CUSTOMIZATION, IS_PREMIUM } from "./config/edition.ts";
 import { APP_BASE_NAME } from "./consts.ts";
 import {
+    type ContinentId,
     getContinentCacheKey,
     getMissingContinents,
     loadContinentHolidays,
@@ -59,6 +60,10 @@ const RouterMobileShell: React.FC<Omit<MobileShellProps, "onOpenCustomEvents" | 
     );
 };
 
+function getHolidayKey(e: CalendarEvent): string {
+    return `${"countryCode" in e ? e.countryCode : ""}-${"subregion" in e && e.subregion ? e.subregion : ""}-${"type" in e && e.type ? e.type.join(",") : ""}-${e.date}-${e.name}`;
+}
+
 export const Holidays: React.FC = () => {
     const { language, t, format } = useTranslation();
     const isMobile = useIsMobileViewport();
@@ -68,6 +73,8 @@ export const Holidays: React.FC = () => {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const [initialDefaultView] = useState(readInitialDefaultView);
     const loadedContinentsRef = useRef<Set<string>>(new Set());
+    const [loadedContinents, setLoadedContinents] = useState<ReadonlySet<string>>(() => new Set());
+    const [loadingContinents, setLoadingContinents] = useState<ReadonlySet<ContinentId>>(() => new Set());
 
     const {
         currentDate,
@@ -120,10 +127,9 @@ export const Holidays: React.FC = () => {
                 for (const m of missing) {
                     loadedContinentsRef.current.add(getContinentCacheKey(m, year));
                 }
+                setLoadedContinents(new Set(loadedContinentsRef.current));
                 const newCountryHolidays = results.flat();
                 const converted = convertEvents(newCountryHolidays);
-                const getHolidayKey = (e: CalendarEvent) =>
-                    `${"countryCode" in e ? e.countryCode : ""}-${"subregion" in e && e.subregion ? e.subregion : ""}-${"type" in e && e.type ? e.type.join(",") : ""}-${e.date}-${e.name}`;
                 setHolidaysData((prev) => {
                     const existingKeys = new Set(prev.map(getHolidayKey));
                     const uniqueNew = converted.filter((e) => !existingKeys.has(getHolidayKey(e)));
@@ -135,6 +141,39 @@ export const Holidays: React.FC = () => {
             isMounted = false;
         };
     }, [selectedCountries, breaksCountryFilter, year]);
+
+    const handleLoadContinent = useCallback(async (continentId: ContinentId) => {
+        const cacheKey = getContinentCacheKey(continentId, year);
+        if (
+            loadedContinentsRef.current.has(cacheKey) ||
+            (continentId === "europe" && loadedContinentsRef.current.has("europe-all"))
+        ) {
+            return;
+        }
+        setLoadingContinents((prev) => {
+            const next = new Set(prev);
+            next.add(continentId);
+            return next;
+        });
+        try {
+            const results = await loadContinentHolidays(continentId, year);
+            loadedContinentsRef.current.add(cacheKey);
+            setLoadedContinents(new Set(loadedContinentsRef.current));
+            const converted = convertEvents(results);
+            setHolidaysData((prev) => {
+                const existingKeys = new Set(prev.map(getHolidayKey));
+                const uniqueNew = converted.filter((e) => !existingKeys.has(getHolidayKey(e)));
+                return uniqueNew.length > 0 ? [...prev, ...uniqueNew] : prev;
+            });
+        } finally {
+            setLoadingContinents((prev) => {
+                if (!prev.has(continentId)) return prev;
+                const next = new Set(prev);
+                next.delete(continentId);
+                return next;
+            });
+        }
+    }, [year]);
 
     const normalizedMode = normalizeBreakawayMode(mode);
 
@@ -168,6 +207,9 @@ export const Holidays: React.FC = () => {
                     onNavigateMonth={handleNavigateMonthDelta}
                     onModeChange={handleViewModeChange}
                     onToggleCountry={toggleCountry}
+                    loadedContinents={loadedContinents}
+                    loadingContinents={loadingContinents}
+                    onLoadContinent={handleLoadContinent}
                 />
             );
         }
@@ -186,6 +228,9 @@ export const Holidays: React.FC = () => {
                 onNavigateMonth={handleNavigateMonthDelta}
                 onModeChange={handleViewModeChange}
                 onToggleCountry={toggleCountry}
+                loadedContinents={loadedContinents}
+                loadingContinents={loadingContinents}
+                onLoadContinent={handleLoadContinent}
             />
         );
     }
@@ -207,6 +252,9 @@ export const Holidays: React.FC = () => {
                 onOpenCountryBreaks={openCountryBreaks}
                 isSettingsOpen={isSettingsOpen}
                 onOpenSettings={() => setIsSettingsOpen(true)}
+                loadedContinents={loadedContinents}
+                loadingContinents={loadingContinents}
+                onLoadContinent={handleLoadContinent}
             />
             <SettingsModal
                 isOpen={isSettingsOpen}

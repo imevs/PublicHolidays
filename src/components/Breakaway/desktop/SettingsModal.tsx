@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { EUROPE_ONLY, MAX_COUNTRIES } from "../../../config/edition.ts";
+import { ALLOW_OTHER_COUNTRIES_ON_DAY, EUROPE_ONLY, MAX_COUNTRIES } from "../../../config/edition.ts";
 import { countryNames, type CountryCode } from "../../../data/countryNames.ts";
 import { COUNTRY_TO_CONTINENT, isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
 import {
@@ -103,6 +103,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         { key: "schoolHolidays", label: t.breakaway.schoolHolidays, swatchClass: styles.layerSwatchSch },
         { key: "longWeekends", label: t.breakaway.longWeekends, swatchClass: styles.layerSwatchLw },
         { key: "bridgeDays", label: t.breakaway.bridgeDays, swatchClass: styles.layerSwatchBridge },
+        ...(ALLOW_OTHER_COUNTRIES_ON_DAY
+            ? [{ key: "otherCountries" as const, label: t.breakaway.otherCountriesLayer, swatchClass: styles.layerSwatchOther }]
+            : []),
     ];
     const [activeTab, setActiveTab] = useState<SettingsTab>("general");
     const [langMenuOpen, setLangMenuOpen] = useState(false);

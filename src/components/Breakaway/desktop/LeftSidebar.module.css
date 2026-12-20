@@ -552,6 +552,11 @@
   flex-shrink: 0;
 }
 
+.layerOtherSwatch {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
 .miniSwitch {
   width: 32px;
   height: 18px;

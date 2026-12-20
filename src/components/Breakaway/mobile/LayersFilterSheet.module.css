@@ -168,6 +168,11 @@
   border: 1.5px dashed var(--mint-text);
 }
 
+.swatchOther {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
 .lrTitle {
   font-size: 13px;
   font-weight: 700;

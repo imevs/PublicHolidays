@@ -513,6 +513,17 @@
   flex-shrink: 0;
 }
 
+.layerSwatchOther {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-secondary);
+  background:
+    linear-gradient(90deg, transparent 43%, var(--text-secondary) 43%, var(--text-secondary) 57%, transparent 57%),
+    linear-gradient(0deg, transparent 43%, var(--text-secondary) 43%, var(--text-secondary) 57%, transparent 57%);
+  flex-shrink: 0;
+}
+
 .miniSwitch {
   width: 34px;
   height: 20px;

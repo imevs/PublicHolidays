@@ -159,6 +159,7 @@ describe("Breakaway v2 UI interactions", () => {
                 schoolHolidays: false,
                 longWeekends: false,
                 bridgeDays: false,
+                otherCountries: true,
             });
         });
 
@@ -816,6 +817,7 @@ describe("Breakaway v2 UI interactions", () => {
                     schoolHolidays: boolean;
                     longWeekends: boolean;
                     bridgeDays: boolean;
+                    otherCountries: boolean;
                 };
             }> = ({ layers }) => {
                 const settings = useBreakawaySettings(["LV"]);
@@ -895,6 +897,7 @@ describe("Breakaway v2 UI interactions", () => {
                         schoolHolidays: true,
                         longWeekends: true,
                         bridgeDays: true,
+                        otherCountries: true,
                     }}
                 />,
             );
@@ -920,6 +923,7 @@ describe("Breakaway v2 UI interactions", () => {
                         schoolHolidays: false,
                         longWeekends: false,
                         bridgeDays: false,
+                        otherCountries: false,
                     }}
                 />,
             );

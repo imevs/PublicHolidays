@@ -3,7 +3,7 @@ import { useInRouterContext, useNavigate } from "react-router";
 import { ALLOW_CUSTOMIZATION, ALLOW_PNG_EXPORT, IS_PREMIUM } from "../../../config/edition.ts";
 import { APP_BASE_NAME } from "../../../consts.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
-import { isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
+import { type ContinentId, isAllowedCountry } from "../../../data/holidays_v2/continents/index.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
 import { useHorizontalSwipe, useSwipeTrackState } from "../../../hooks/useHorizontalSwipe.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
@@ -53,6 +53,9 @@ export interface DesktopShellProps {
     onOpenCountryBreaks?: (countryCode: CountryCode) => void;
     isSettingsOpen?: boolean;
     onOpenSettings?: () => void;
+    loadedContinents?: ReadonlySet<string>;
+    loadingContinents?: ReadonlySet<ContinentId>;
+    onLoadContinent?: (continentId: ContinentId) => void;
 }
 
 const RouterCustomLink: React.FC<{ className: string; label: string }> = ({
@@ -204,6 +207,9 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     onOpenCountryBreaks,
     isSettingsOpen,
     onOpenSettings,
+    loadedContinents,
+    loadingContinents,
+    onLoadContinent,
 }) => {
     const { t, getMonthName } = useTranslation();
     const year = currentDate.getFullYear();
@@ -1172,7 +1178,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                                 selectedCountries={selectedCountries}
                                 settings={settings}
                                 breakPlan={breakPlan}
+                                isMonthView={viewMode === "month"}
                                 onSelectDate={handleSelectDate}
+                                onToggleCountry={onToggleCountry}
+                                loadedContinents={loadedContinents}
+                                loadingContinents={loadingContinents}
+                                onLoadContinent={onLoadContinent}
                                 onCloseDrawer={() => setIsRightDrawerOpen(false)}
                             />
                         )}

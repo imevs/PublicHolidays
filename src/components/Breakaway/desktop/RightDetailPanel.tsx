@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { ALLOW_ICS_DOWNLOAD } from "../../../config/edition.ts";
+import { ALLOW_ICS_DOWNLOAD, ALLOW_OTHER_COUNTRIES_ON_DAY } from "../../../config/edition.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
+import type { ContinentId } from "../../../data/holidays_v2/continents/index.ts";
 import { getSubregionName } from "../../../data/subregionNames.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
 import { getLocalizedHolidayName } from "../../../i18n/holidayNames.ts";
@@ -14,6 +15,7 @@ import { isWeekend } from "../../../utils/dateUtils.ts";
 import { exportCalendarToFile } from "../../../utils/generateICS.ts";
 import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
+import { OtherCountriesOnDay } from "../OtherCountriesOnDay.tsx";
 import styles from "./RightDetailPanel.module.css";
 import {
     buildBreakICSEvents,
@@ -34,7 +36,12 @@ export interface RightDetailPanelProps {
     selectedCountries: readonly CountryCode[];
     settings: BreakawaySettingsResult;
     breakPlan: BreakPlanResult;
+    isMonthView?: boolean;
     onSelectDate: (dateStr: DateString) => void;
+    onToggleCountry?: (countryCode: CountryCode) => void;
+    loadedContinents?: ReadonlySet<string>;
+    loadingContinents?: ReadonlySet<ContinentId>;
+    onLoadContinent?: (continentId: ContinentId) => void;
     onCloseDrawer?: () => void;
 }
 
@@ -53,7 +60,12 @@ export const RightDetailPanel: React.FC<RightDetailPanelProps> = ({
     selectedCountries,
     settings,
     breakPlan,
+    isMonthView,
     onSelectDate,
+    onToggleCountry,
+    loadedContinents,
+    loadingContinents,
+    onLoadContinent,
     onCloseDrawer,
 }) => {
     const { t, format, language, intlLocale, getCountryName, getMonthName } = useTranslation();
@@ -559,6 +571,21 @@ export const RightDetailPanel: React.FC<RightDetailPanelProps> = ({
                         ))}
                     </div>
                 </div>
+            )}
+
+            {ALLOW_OTHER_COUNTRIES_ON_DAY && isMonthView && settings.layers.otherCountries && onToggleCountry && (
+                <OtherCountriesOnDay
+                    dateStr={selectedDateStr}
+                    year={viewedYear}
+                    holidaysData={holidaysData}
+                    selectedCountries={selectedCountries}
+                    primaryCountry={settings.primaryCountry}
+                    showSchoolHolidays={settings.layers.schoolHolidays}
+                    loadedContinents={loadedContinents}
+                    loadingContinents={loadingContinents}
+                    onLoadContinent={onLoadContinent}
+                    onAddCountry={onToggleCountry}
+                />
             )}
 
             <div className={styles.upcomingSection}>

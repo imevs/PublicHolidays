@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { MAX_COUNTRIES } from "../../../config/edition.ts";
+import { ALLOW_OTHER_COUNTRIES_ON_DAY, MAX_COUNTRIES } from "../../../config/edition.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import {
     type BreakawaySettingsResult,
@@ -538,6 +538,39 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                             <i />
                         </span>
                     </button>
+
+                    {ALLOW_OTHER_COUNTRIES_ON_DAY && (
+                        <button
+                            type="button"
+                            className={styles.sbLayerRow}
+                            role="switch"
+                            aria-checked={settings.layers.otherCountries}
+                            onClick={() => settings.toggleLayer("otherCountries")}
+                        >
+                            <span className={styles.sbLayerLeft}>
+                                <svg
+                                    className={styles.layerOtherSwatch}
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18" />
+                                </svg>
+                                <span>{t.breakaway.otherCountriesLayer}</span>
+                            </span>
+                            <span
+                                className={`${styles.miniSwitch} ${settings.layers.otherCountries ? styles.on : ""}`}
+                                aria-hidden="true"
+                            >
+                                <i />
+                            </span>
+                        </button>
+                    )}
                 </div>
             </div>
         </aside>

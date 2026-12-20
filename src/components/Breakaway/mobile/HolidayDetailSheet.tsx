@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useState } from "react";
-import { ALLOW_ICS_DOWNLOAD } from "../../../config/edition.ts";
+import { ALLOW_ICS_DOWNLOAD, ALLOW_OTHER_COUNTRIES_ON_DAY } from "../../../config/edition.ts";
 import type { CountryCode } from "../../../data/countryNames.ts";
+import type { ContinentId } from "../../../data/holidays_v2/continents/index.ts";
 import { getSubregionName } from "../../../data/subregionNames.ts";
 import { getLocalizedHolidayName } from "../../../i18n/holidayNames.ts";
 import { useTranslation } from "../../../i18n/useTranslation.ts";
@@ -10,6 +11,7 @@ import { filterHolidaysBySubregion } from "../../../utils/breakPlanner.ts";
 import { exportCalendarToFile } from "../../../utils/generateICS.ts";
 import type { DateString } from "../../../utils/UTCDate.ts";
 import { CountryFlag } from "../CountryFlag.tsx";
+import { OtherCountriesOnDay } from "../OtherCountriesOnDay.tsx";
 import styles from "./HolidayDetailSheet.module.css";
 import {
     formatCompactDateRange,
@@ -30,6 +32,13 @@ export interface HolidayDetailSheetProps {
     countrySubregions: Readonly<Record<string, string>>;
     showSchoolHolidays: boolean;
     showLongWeekends: boolean;
+    showOtherCountries?: boolean;
+    isMonthView?: boolean;
+    primaryCountry?: CountryCode;
+    onToggleCountry?: (countryCode: CountryCode) => void;
+    loadedContinents?: ReadonlySet<string>;
+    loadingContinents?: ReadonlySet<ContinentId>;
+    onLoadContinent?: (continentId: ContinentId) => void;
     onClose: () => void;
 }
 
@@ -41,6 +50,13 @@ export const HolidayDetailSheet: React.FC<HolidayDetailSheetProps> = ({
     countrySubregions,
     showSchoolHolidays,
     showLongWeekends,
+    showOtherCountries = true,
+    isMonthView,
+    primaryCountry,
+    onToggleCountry,
+    loadedContinents,
+    loadingContinents,
+    onLoadContinent,
     onClose,
 }) => {
     const titleId = useId();
@@ -394,6 +410,21 @@ export const HolidayDetailSheet: React.FC<HolidayDetailSheetProps> = ({
                             ))}
                         </div>
                     </div>
+                )}
+
+                {ALLOW_OTHER_COUNTRIES_ON_DAY && isMonthView && showOtherCountries && onToggleCountry && (
+                    <OtherCountriesOnDay
+                        dateStr={date}
+                        year={Number(date.slice(0, 4))}
+                        holidaysData={holidaysData}
+                        selectedCountries={selectedCountries}
+                        primaryCountry={primaryCountry ?? selectedCountries[0] ?? "LV"}
+                        showSchoolHolidays={showSchoolHolidays}
+                        loadedContinents={loadedContinents}
+                        loadingContinents={loadingContinents}
+                        onLoadContinent={onLoadContinent}
+                        onAddCountry={onToggleCountry}
+                    />
                 )}
 
                 <div className={ALLOW_ICS_DOWNLOAD ? styles.detailActions : styles.detailActionsSingle}>
