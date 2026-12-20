@@ -198,17 +198,17 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
         const items: CombinedBreakItem[] = [
             ...(isIndividualFilter
                 ? individualHolidays.map((ind) => ({
-                      kind: "individual" as const,
-                      startDate: ind.startDate,
-                      endDate: ind.endDate,
-                      item: ind,
-                  }))
+                    kind: "individual" as const,
+                    startDate: ind.startDate,
+                    endDate: ind.endDate,
+                    item: ind,
+                }))
                 : filteredBreaks.map((brk) => ({
-                      kind: "public" as const,
-                      startDate: brk.startDate,
-                      endDate: brk.endDate,
-                      item: brk,
-                  }))),
+                    kind: "public" as const,
+                    startDate: brk.startDate,
+                    endDate: brk.endDate,
+                    item: brk,
+                }))),
             ...filteredSchoolItems.map((sch) => ({
                 kind: "school" as const,
                 startDate: sch.startDate,
@@ -362,12 +362,12 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
             const subregionLabel = item.subregion ? getSubregionName(item.subregion) : "";
             const countdownLabel = isUpcoming
                 ? formatRelativeCountdown(
-                      item.startDate,
-                      item.endDate,
-                      todayStr,
-                      intlLocale,
-                      t.breakaway.today,
-                  )
+                    item.startDate,
+                    item.endDate,
+                    todayStr,
+                    intlLocale,
+                    t.breakaway.today,
+                )
                 : null;
             const hasMetaPills =
                 Boolean(countdownLabel) ||
@@ -474,12 +474,12 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
                 const tile = getDateTileParts(item.startDate, item.endDate, intlLocale);
                 const countdownLabel = isUpcoming
                     ? formatRelativeCountdown(
-                          item.startDate,
-                          item.endDate,
-                          todayStr,
-                          intlLocale,
-                          t.breakaway.today,
-                      )
+                        item.startDate,
+                        item.endDate,
+                        todayStr,
+                        intlLocale,
+                        t.breakaway.today,
+                    )
                     : null;
 
                 return (
