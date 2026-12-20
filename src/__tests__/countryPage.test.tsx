@@ -19,7 +19,7 @@ jest.mock("../components/Breakaway/mobile/MobileBreaksView.module.css", () => ({
 import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { Holidays } from "../Holidays.tsx";
 import { getDateTileParts } from "../components/Breakaway/breaksListUtils.ts";
-import { buildCountryBreaksHref } from "../components/Breakaway/CountryDetailsLink.tsx";
+import { buildCountryBreaksHref } from "../components/Breakaway/buildCountryBreaksHref.ts";
 import { CountryRedirect } from "../components/Breakaway/CountryRedirect.tsx";
 import { DesktopBreaksView } from "../components/Breakaway/desktop/DesktopBreaksView.tsx";
 import { DesktopShell } from "../components/Breakaway/desktop/DesktopShell.tsx";
