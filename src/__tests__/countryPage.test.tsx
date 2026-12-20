@@ -1497,6 +1497,7 @@ describe("Country Breaks navigation, MonthCountriesView links, and /Country redi
         expect(within(breaksRegion).getByText("Short Carnival Break")).toBeInTheDocument();
 
         unmount();
+        sessionStorage.clear();
 
         const MobileHarness: React.FC = () => {
             const settings = useBreakawaySettings(["DE"]);
@@ -1740,6 +1741,7 @@ describe("Country Breaks navigation, MonthCountriesView links, and /Country redi
         }
 
         unmount();
+        sessionStorage.clear();
 
         // Verify MobileBreaksView month headings, temporal status, localName, and quick-jump pill
         const MobileHarness: React.FC = () => {
@@ -1884,6 +1886,7 @@ describe("Country Breaks navigation, MonthCountriesView links, and /Country redi
         expect(desktopAutumnTile).toHaveTextContent("Mon–Sun");
 
         unmount();
+        sessionStorage.clear();
 
         const MobileHarness: React.FC = () => {
             const settings = useBreakawaySettings(["DE"]);

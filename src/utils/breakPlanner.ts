@@ -251,16 +251,22 @@ export function computeAnalyticsFromBreaks(
 ): { monthlyDaysOff: number[]; kpis: BreakKpis } {
     const monthlyDaysOff = Array.from({ length: 12 }, () => 0);
     const countedYearDates = new Set<DateString>();
+    const countedBridgeDates = new Set<DateString>();
     const yearPrefix = `${year}-`;
     let longestBreak: BreakOpportunity | null = null;
 
     for (const brk of breaks) {
         for (const d of brk.days) {
-            if (d.date.startsWith(yearPrefix) && !countedYearDates.has(d.date)) {
-                countedYearDates.add(d.date);
-                const monthIdx = Number(d.date.slice(5, 7)) - 1;
-                if (monthIdx >= 0 && monthIdx < 12) {
-                    monthlyDaysOff[monthIdx]++;
+            if (d.date.startsWith(yearPrefix)) {
+                if (!countedYearDates.has(d.date)) {
+                    countedYearDates.add(d.date);
+                    const monthIdx = Number(d.date.slice(5, 7)) - 1;
+                    if (monthIdx >= 0 && monthIdx < 12) {
+                        monthlyDaysOff[monthIdx]++;
+                    }
+                }
+                if (d.kind === "bridge") {
+                    countedBridgeDates.add(d.date);
                 }
             }
         }
@@ -270,7 +276,7 @@ export function computeAnalyticsFromBreaks(
     }
 
     const totalBreakDays = monthlyDaysOff.reduce((sum, v) => sum + v, 0);
-    const totalBridgePtoDays = breaks.reduce((sum, b) => sum + b.bridgeDaysCount, 0);
+    const totalBridgePtoDays = countedBridgeDates.size;
 
     let peakMonthIndex = 0;
     let peakMonthDays = 0;

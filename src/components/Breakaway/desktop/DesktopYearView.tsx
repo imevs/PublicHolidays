@@ -9,7 +9,7 @@ import {
     buildYearMonthDates,
 } from "../../../utils/breakPlanner.ts";
 import { formatDateString, isWeekend } from "../../../utils/dateUtils.ts";
-import type { DateString, UTCDate } from "../../../utils/UTCDate.ts";
+import { type DateString, UTCDate } from "../../../utils/UTCDate.ts";
 import { FlagStack } from "../CountryFlag.tsx";
 import styles from "./DesktopYearView.module.css";
 import {
@@ -236,13 +236,63 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                 {Array.from({ length: 12 }, (_, monthIdx) => {
                     const monthDates = buildYearMonthDates(year, monthIdx, settings.weekStart);
                     const totalSlots = 42;
-                    const paddedSlots: (UTCDate | null)[] = [
-                        ...monthDates,
-                        ...Array.from(
-                            { length: Math.max(0, totalSlots - monthDates.length) },
-                            () => null,
-                        ),
-                    ];
+                    const firstRealIdx = monthDates.findIndex(Boolean);
+                    let lastRealIdx = monthDates.length - 1;
+                    while (lastRealIdx > 0 && !monthDates[lastRealIdx]) {
+                        lastRealIdx--;
+                    }
+                    const firstDate = firstRealIdx >= 0 ? monthDates[firstRealIdx] : null;
+                    const lastDate = lastRealIdx >= 0 ? monthDates[lastRealIdx] : null;
+
+                    const paddedSlots: ({ date: UTCDate; isOtherMonth: boolean } | null)[] = [];
+                    if (firstDate && lastDate) {
+                        const firstMeta = settings.layers.longWeekends
+                            ? breakPlan.longWeekendDateMap.get(formatDateString(firstDate))
+                            : undefined;
+                        let visibleLeadingCount = 0;
+                        if (firstMeta && firstRealIdx > 0) {
+                            for (let offset = 1; offset <= firstRealIdx; offset++) {
+                                const prev = new UTCDate(firstDate);
+                                prev.setDate(firstDate.getDate() - offset);
+                                if (breakPlan.longWeekendDateMap.get(formatDateString(prev))?.breakId === firstMeta.breakId) {
+                                    visibleLeadingCount++;
+                                } else {
+                                    break;
+                                }
+                            }
+                        }
+                        const firstVisibleLeadingIdx = firstRealIdx - visibleLeadingCount;
+                        for (let slotIdx = 0; slotIdx < firstVisibleLeadingIdx; slotIdx++) {
+                            paddedSlots.push(null);
+                        }
+                        for (let slotIdx = firstVisibleLeadingIdx; slotIdx < firstRealIdx; slotIdx++) {
+                            const prev = new UTCDate(firstDate);
+                            prev.setDate(firstDate.getDate() - (firstRealIdx - slotIdx));
+                            paddedSlots.push({ date: prev, isOtherMonth: true });
+                        }
+                        for (let slotIdx = firstRealIdx; slotIdx <= lastRealIdx; slotIdx++) {
+                            const d = monthDates[slotIdx];
+                            paddedSlots.push(d ? { date: d, isOtherMonth: false } : null);
+                        }
+                        const lastMeta = settings.layers.longWeekends
+                            ? breakPlan.longWeekendDateMap.get(formatDateString(lastDate))
+                            : undefined;
+                        const maxTrailing = (7 - ((lastRealIdx + 1) % 7)) % 7;
+                        if (lastMeta && maxTrailing > 0) {
+                            for (let offset = 1; offset <= maxTrailing; offset++) {
+                                const next = new UTCDate(lastDate);
+                                next.setDate(lastDate.getDate() + offset);
+                                if (breakPlan.longWeekendDateMap.get(formatDateString(next))?.breakId === lastMeta.breakId) {
+                                    paddedSlots.push({ date: next, isOtherMonth: true });
+                                } else {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    while (paddedSlots.length < totalSlots) {
+                        paddedSlots.push(null);
+                    }
 
                     let monthPublicCount = 0;
                     for (const d of monthDates) {
@@ -287,11 +337,12 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                             </div>
 
                             <div className={styles.ymDays}>
-                                {paddedSlots.map((d, slotIdx) => {
-                                    if (!d) {
+                                {paddedSlots.map((slot, slotIdx) => {
+                                    if (!slot) {
                                         return <span key={`empty-${slotIdx}`} className={styles.ydEmpty} />;
                                     }
 
+                                    const { date: d, isOtherMonth } = slot;
                                     const dateStr = formatDateString(d);
                                     const isWk = isWeekend(d.getDay());
                                     const isToday = d.isToday();
@@ -307,10 +358,10 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                         const prevSlot = colIdx > 0 ? paddedSlots[slotIdx - 1] : null;
                                         const nextSlot = colIdx < 6 ? paddedSlots[slotIdx + 1] : null;
                                         const prevMeta = prevSlot
-                                            ? breakPlan.longWeekendDateMap.get(formatDateString(prevSlot))
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(prevSlot.date))
                                             : undefined;
                                         const nextMeta = nextSlot
-                                            ? breakPlan.longWeekendDateMap.get(formatDateString(nextSlot))
+                                            ? breakPlan.longWeekendDateMap.get(formatDateString(nextSlot.date))
                                             : undefined;
 
                                         const hasPrev = Boolean(prevMeta && prevMeta.breakId === lwMeta.breakId);
@@ -364,6 +415,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                     const className = [
                                         styles.yd,
                                         isWk && styles.wk,
+                                        isOtherMonth && styles.otherMonth,
                                         lwClass,
                                         isBridge && styles.br,
                                         isToday && styles.today,
@@ -381,6 +433,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                             key={dateStr}
                                             type="button"
                                             className={className}
+                                            data-other-month={isOtherMonth ? "true" : undefined}
                                             style={
                                                 holidayCountries.length === 0 && firstCustomRangeColor
                                                     ? {

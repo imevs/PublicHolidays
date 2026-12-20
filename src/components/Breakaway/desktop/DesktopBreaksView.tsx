@@ -897,12 +897,18 @@ export const DesktopBreaksView: React.FC<DesktopBreaksViewProps> = ({
 export interface BreaksAnalyticsPanelProps {
     year: number;
     breakPlan: BreakPlanResult;
+    showPublicHolidays?: boolean;
+    schoolHolidayDays?: number;
+    schoolHolidayMonthlyDays?: number[];
     onCloseDrawer?: () => void;
 }
 
 export const BreaksAnalyticsPanel: React.FC<BreaksAnalyticsPanelProps> = ({
     year,
     breakPlan,
+    showPublicHolidays = true,
+    schoolHolidayDays,
+    schoolHolidayMonthlyDays,
     onCloseDrawer,
 }) => {
     const { t, format, intlLocale } = useTranslation();
@@ -922,7 +928,11 @@ export const BreaksAnalyticsPanel: React.FC<BreaksAnalyticsPanelProps> = ({
         [year, intlLocale],
     );
 
-    const bridgeBreaks = useMemo(() => breaks.filter((b) => b.isBridge), [breaks]);
+    const yearPrefix = `${year}-`;
+    const bridgeBreaks = useMemo(
+        () => breaks.filter((b) => b.isBridge && b.bridgeDates.some((d) => d.startsWith(yearPrefix))),
+        [breaks, yearPrefix],
+    );
     const totalUnlockedByBridges = useMemo(
         () => bridgeBreaks.reduce((sum, b) => sum + b.totalDays, 0),
         [bridgeBreaks],
@@ -931,11 +941,13 @@ export const BreaksAnalyticsPanel: React.FC<BreaksAnalyticsPanelProps> = ({
         const list: string[] = [];
         for (const b of bridgeBreaks) {
             for (const d of b.bridgeDates) {
-                list.push(formatShortMonthDay(d, intlLocale));
+                if (d.startsWith(yearPrefix)) {
+                    list.push(formatShortMonthDay(d, intlLocale));
+                }
             }
         }
         return list.slice(0, 5);
-    }, [bridgeBreaks, intlLocale]);
+    }, [bridgeBreaks, yearPrefix, intlLocale]);
 
     const longestRangeLabel = kpis.longestBreak
         ? formatDateRangeLabel(kpis.longestBreak.startDate, kpis.longestBreak.endDate, intlLocale)
@@ -946,10 +958,14 @@ export const BreaksAnalyticsPanel: React.FC<BreaksAnalyticsPanelProps> = ({
             <div className={styles.analyticsHead}>
                 <div>
                     <div className={styles.rpSecLabel}>{format(t.breakaway.yearAnalytics, { year })}</div>
-                    <div className={styles.rpTitle}>{t.breakaway.daysOffByMonth}</div>
-                    <div className={styles.rpSub}>
-                        {t.breakaway.daysOffByMonthSub}
-                    </div>
+                    {showPublicHolidays && (
+                        <>
+                            <div className={styles.rpTitle}>{t.breakaway.daysOffByMonth}</div>
+                            <div className={styles.rpSub}>
+                                {t.breakaway.daysOffByMonthSub}
+                            </div>
+                        </>
+                    )}
                 </div>
                 {onCloseDrawer && (
                     <button
@@ -963,98 +979,169 @@ export const BreaksAnalyticsPanel: React.FC<BreaksAnalyticsPanelProps> = ({
                 )}
             </div>
 
-            <div className={styles.chartCard}>
-                <div className={styles.chartBars}>
-                    {monthlyDaysOff.map((count, mIdx) => {
-                        const pct = count === 0 ? 4 : Math.max(12, Math.round((count / maxMonthDays) * 96));
-                        const isPeak = count > 0 && count === kpis.peakMonthDays;
-                        return (
-                            <div key={mIdx} className={styles.cbCol} title={`${monthShortLabels[mIdx]}: ${format(t.breakaway.daysCount, { count })}`}>
-                                <span className={styles.cbVal}>{count}</span>
-                                <div
-                                    className={[
-                                        styles.cbBar,
-                                        count === 0 && styles.empty,
-                                        isPeak && styles.peak,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(" ")}
-                                    style={{ height: `${pct}%` }}
-                                />
+            {showPublicHolidays && (
+                <div className={styles.chartCard}>
+                    <div className={styles.chartBars}>
+                        {monthlyDaysOff.map((count, mIdx) => {
+                            const pct = count === 0 ? 4 : Math.max(12, Math.round((count / maxMonthDays) * 96));
+                            const isPeak = count > 0 && count === kpis.peakMonthDays;
+                            return (
+                                <div key={mIdx} className={styles.cbCol} title={`${monthShortLabels[mIdx]}: ${format(t.breakaway.daysCount, { count })}`}>
+                                    <span className={styles.cbVal}>{count}</span>
+                                    <div
+                                        className={[
+                                            styles.cbBar,
+                                            count === 0 && styles.empty,
+                                            isPeak && styles.peak,
+                                        ]
+                                            .filter(Boolean)
+                                            .join(" ")}
+                                        style={{ height: `${pct}%` }}
+                                    />
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <div className={styles.cbLabels} aria-hidden="true">
+                        {monthShortLabels.map((lbl, mIdx) => {
+                            const isPeak =
+                                monthlyDaysOff[mIdx] > 0 &&
+                                monthlyDaysOff[mIdx] === kpis.peakMonthDays;
+                            return (
+                                <span
+                                    key={mIdx}
+                                    className={isPeak ? styles.cbLabelPeak : undefined}
+                                >
+                                    {lbl.slice(0, 1)}
+                                </span>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
+
+            {schoolHolidayMonthlyDays && (() => {
+                const maxSchoolDays = Math.max(...schoolHolidayMonthlyDays, 1);
+                const peakSchoolDays = Math.max(...schoolHolidayMonthlyDays, 0);
+                return (
+                    <>
+                        <div className={styles.rpSecLabel}>{t.breakaway.schoolHolidays}</div>
+                        <div className={styles.chartCard}>
+                            <div className={styles.chartBars}>
+                                {schoolHolidayMonthlyDays.map((count, mIdx) => {
+                                    const pct = count === 0 ? 4 : Math.max(12, Math.round((count / maxSchoolDays) * 96));
+                                    const isPeak = count > 0 && count === peakSchoolDays;
+                                    return (
+                                        <div
+                                            key={mIdx}
+                                            className={styles.cbCol}
+                                            title={`${monthShortLabels[mIdx]}: ${format(t.breakaway.daysCount, { count })}`}
+                                        >
+                                            <span className={styles.cbVal}>{count}</span>
+                                            <div
+                                                className={[
+                                                    styles.cbBar,
+                                                    count === 0 && styles.empty,
+                                                    isPeak && styles.peak,
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(" ")}
+                                                style={{
+                                                    height: `${pct}%`,
+                                                    ...(count > 0 ? { background: "var(--accent-4-main, var(--sch-de-bg))" } : {}),
+                                                }}
+                                            />
+                                        </div>
+                                    );
+                                })}
                             </div>
-                        );
-                    })}
-                </div>
-                <div className={styles.cbLabels} aria-hidden="true">
-                    {monthShortLabels.map((lbl, mIdx) => {
-                        const isPeak =
-                            monthlyDaysOff[mIdx] > 0 &&
-                            monthlyDaysOff[mIdx] === kpis.peakMonthDays;
-                        return (
-                            <span
-                                key={mIdx}
-                                className={isPeak ? styles.cbLabelPeak : undefined}
-                            >
-                                {lbl.slice(0, 1)}
-                            </span>
-                        );
-                    })}
-                </div>
-            </div>
-
-            <div className={styles.kpiGrid}>
-                <div className={styles.kpiBox}>
-                    <div className={styles.kpiNum}>{kpis.totalBreakDays}</div>
-                    <div className={styles.kpiLabel}>{t.breakaway.totalBreakDays}</div>
-                </div>
-                <div className={styles.kpiBox}>
-                    <div className={styles.kpiNum}>{kpis.totalBridgePtoDays}</div>
-                    <div className={styles.kpiLabel}>{t.breakaway.bridgePtoDays}</div>
-                </div>
-                <div className={styles.kpiBox}>
-                    <div className={styles.kpiNum}>
-                        {kpis.peakMonthDays > 0 ? monthShortLabels[kpis.peakMonthIndex] : "—"}
-                    </div>
-                    <div className={styles.kpiLabel}>
-                        {t.breakaway.peakMonth} ({format(t.breakaway.daysShort, { count: kpis.peakMonthDays })})
-                    </div>
-                </div>
-                <div className={styles.kpiBox}>
-                    <div className={styles.kpiNum}>
-                        {kpis.longestBreak ? format(t.breakaway.daysShort, { count: kpis.longestBreak.totalDays }) : "—"}
-                    </div>
-                    <div className={styles.kpiLabel}>{t.breakaway.longest} ({longestRangeLabel})</div>
-                </div>
-            </div>
-
-            <div className={styles.tipCard}>
-                <div className={styles.tipHead}>{t.breakaway.bridgeEfficiencyTip}</div>
-                {kpis.totalBridgePtoDays > 0 ? (
-                    <>
-                        <div className={styles.tipTitle}>
-                            {format(
-                                kpis.totalBridgePtoDays === 1
-                                    ? t.breakaway.bridgeEfficiencyTitleSingle
-                                    : t.breakaway.bridgeEfficiencyTitle,
-                                { bridge: kpis.totalBridgePtoDays, total: totalUnlockedByBridges },
-                            )}
-                        </div>
-                        <div className={styles.tipBody}>
-                            {format(t.breakaway.bridgeEfficiencyBody, {
-                                dates: `${bridgeDateList.join(", ")}${kpis.totalBridgePtoDays > bridgeDateList.length ? ", …" : ""}`,
-                                count: bridgeBreaks.length,
-                            })}
+                            <div className={styles.cbLabels} aria-hidden="true">
+                                {monthShortLabels.map((lbl, mIdx) => {
+                                    const isPeak =
+                                        schoolHolidayMonthlyDays[mIdx] > 0 &&
+                                        schoolHolidayMonthlyDays[mIdx] === peakSchoolDays;
+                                    return (
+                                        <span
+                                            key={mIdx}
+                                            className={isPeak ? styles.cbLabelPeak : undefined}
+                                        >
+                                            {lbl.slice(0, 1)}
+                                        </span>
+                                    );
+                                })}
+                            </div>
                         </div>
                     </>
-                ) : (
-                    <>
-                        <div className={styles.tipTitle}>{t.breakaway.noBridgeDaysNeeded}</div>
-                        <div className={styles.tipBody}>
-                            {t.breakaway.noBridgeDaysBody}
+                );
+            })()}
+
+            {(showPublicHolidays || typeof schoolHolidayDays === "number") && (
+                <div className={styles.kpiGrid}>
+                    {showPublicHolidays && (
+                        <>
+                            <div className={styles.kpiBox}>
+                                <div className={styles.kpiNum}>{kpis.totalBreakDays}</div>
+                                <div className={styles.kpiLabel}>{t.breakaway.totalBreakDays}</div>
+                            </div>
+                            <div className={styles.kpiBox}>
+                                <div className={styles.kpiNum}>{kpis.totalBridgePtoDays}</div>
+                                <div className={styles.kpiLabel}>{t.breakaway.bridgePtoDays}</div>
+                            </div>
+                            <div className={styles.kpiBox}>
+                                <div className={styles.kpiNum}>
+                                    {kpis.peakMonthDays > 0 ? monthShortLabels[kpis.peakMonthIndex] : "—"}
+                                </div>
+                                <div className={styles.kpiLabel}>
+                                    {t.breakaway.peakMonth} ({format(t.breakaway.daysShort, { count: kpis.peakMonthDays })})
+                                </div>
+                            </div>
+                            <div className={styles.kpiBox}>
+                                <div className={styles.kpiNum}>
+                                    {kpis.longestBreak ? format(t.breakaway.daysShort, { count: kpis.longestBreak.totalDays }) : "—"}
+                                </div>
+                                <div className={styles.kpiLabel}>{t.breakaway.longest} ({longestRangeLabel})</div>
+                            </div>
+                        </>
+                    )}
+                    {typeof schoolHolidayDays === "number" && (
+                        <div className={styles.kpiBox}>
+                            <div className={styles.kpiNum}>{schoolHolidayDays}</div>
+                            <div className={styles.kpiLabel}>{t.breakaway.schoolHolidays}</div>
                         </div>
-                    </>
-                )}
-            </div>
+                    )}
+                </div>
+            )}
+
+            {showPublicHolidays && (
+                <div className={styles.tipCard}>
+                    <div className={styles.tipHead}>{t.breakaway.bridgeEfficiencyTip}</div>
+                    {kpis.totalBridgePtoDays > 0 ? (
+                        <>
+                            <div className={styles.tipTitle}>
+                                {format(
+                                    kpis.totalBridgePtoDays === 1
+                                        ? t.breakaway.bridgeEfficiencyTitleSingle
+                                        : t.breakaway.bridgeEfficiencyTitle,
+                                    { bridge: kpis.totalBridgePtoDays, total: totalUnlockedByBridges },
+                                )}
+                            </div>
+                            <div className={styles.tipBody}>
+                                {format(t.breakaway.bridgeEfficiencyBody, {
+                                    dates: `${bridgeDateList.join(", ")}${kpis.totalBridgePtoDays > bridgeDateList.length ? ", …" : ""}`,
+                                    count: bridgeBreaks.length,
+                                })}
+                            </div>
+                        </>
+                    ) : (
+                        <>
+                            <div className={styles.tipTitle}>{t.breakaway.noBridgeDaysNeeded}</div>
+                            <div className={styles.tipBody}>
+                                {t.breakaway.noBridgeDaysBody}
+                            </div>
+                        </>
+                    )}
+                </div>
+            )}
         </aside>
     );
 };

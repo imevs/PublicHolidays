@@ -197,3 +197,57 @@ export function scrollToNextUpcomingBreak(): void {
         .getElementById("next-upcoming-break")
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
 }
+
+export const BREAKS_FILTERS_STORAGE_KEY = "breakaway_breaks_filters";
+
+export type PersistedBreaksLengthFilter = "all" | "nonWorking" | "gte3" | "gte4" | "bridge";
+
+export interface PersistedBreaksFilters {
+    lengthFilter: PersistedBreaksLengthFilter;
+    showPublicHolidays: boolean;
+    showSchoolHolidays: boolean;
+}
+
+const DEFAULT_BREAKS_FILTERS: PersistedBreaksFilters = {
+    lengthFilter: "all",
+    showPublicHolidays: true,
+    showSchoolHolidays: false,
+};
+
+const VALID_LENGTH_FILTERS = new Set<string>(["all", "nonWorking", "gte3", "gte4", "bridge"]);
+
+export function loadBreaksFilters(): PersistedBreaksFilters {
+    try {
+        if (typeof window === "undefined" || !window.sessionStorage) {
+            return { ...DEFAULT_BREAKS_FILTERS };
+        }
+        const raw = window.sessionStorage.getItem(BREAKS_FILTERS_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_BREAKS_FILTERS };
+        const parsed = JSON.parse(raw) as Partial<PersistedBreaksFilters>;
+        return {
+            lengthFilter:
+                typeof parsed.lengthFilter === "string" && VALID_LENGTH_FILTERS.has(parsed.lengthFilter)
+                    ? (parsed.lengthFilter as PersistedBreaksLengthFilter)
+                    : DEFAULT_BREAKS_FILTERS.lengthFilter,
+            showPublicHolidays:
+                typeof parsed.showPublicHolidays === "boolean"
+                    ? parsed.showPublicHolidays
+                    : DEFAULT_BREAKS_FILTERS.showPublicHolidays,
+            showSchoolHolidays:
+                typeof parsed.showSchoolHolidays === "boolean"
+                    ? parsed.showSchoolHolidays
+                    : DEFAULT_BREAKS_FILTERS.showSchoolHolidays,
+        };
+    } catch {
+        return { ...DEFAULT_BREAKS_FILTERS };
+    }
+}
+
+export function saveBreaksFilters(filters: PersistedBreaksFilters): void {
+    try {
+        if (typeof window === "undefined" || !window.sessionStorage) return;
+        window.sessionStorage.setItem(BREAKS_FILTERS_STORAGE_KEY, JSON.stringify(filters));
+    } catch {
+        // ignore storage errors
+    }
+}

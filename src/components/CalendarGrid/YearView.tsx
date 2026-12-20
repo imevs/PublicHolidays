@@ -132,6 +132,7 @@ export const YearView = ({
                         ${highlightLongHolidays && currentDay?.isLongHoliday ? styles.longHoliday : ""}
                     `)}
                     data-month={isSnapshot ? undefined : month + 1}
+                    data-other-month={isOtherMonth ? "true" : undefined}
                     title={longHolidayTitle}
                     style={{
                         borderRadius,
