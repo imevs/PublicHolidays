@@ -674,153 +674,153 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
         >
             <div className={styles.stickyTop}>
                 <div className={styles.monthHeader}>
-                <div className={styles.monthSwitcher}>
-                    <button
-                        type="button"
-                        className={styles.navArrow}
-                        aria-label={t.controls.previousMonthAria}
-                        onClick={() => swipe.triggerSlide("right")}
-                    >
-                        ‹
-                    </button>
-                    <div className={styles.monthPicker}>
-                        <span className={styles.monthLabel}>
-                            {monthYearLabel} <span className={styles.caret} aria-hidden="true">▾</span>
-                        </span>
-                        <select
-                            className={styles.monthSelect}
-                            value={currentMonthValue}
-                            aria-label={t.controls.selectMonth}
-                            onChange={(e) => {
-                                const [yStr, mStr] = e.target.value.split("-");
-                                const targetYear = Number(yStr);
-                                const targetMonth = Number(mStr) - 1;
-                                const delta = (targetYear - year) * 12 + (targetMonth - month);
-                                if (delta !== 0) {
-                                    onNavigateMonth(delta);
-                                }
-                            }}
+                    <div className={styles.monthSwitcher}>
+                        <button
+                            type="button"
+                            className={styles.navArrow}
+                            aria-label={t.controls.previousMonthAria}
+                            onClick={() => swipe.triggerSlide("right")}
                         >
-                            {monthOptions.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {formatMonthYear(opt.year, opt.month, intlLocale)}
-                                </option>
-                            ))}
-                        </select>
+                            ‹
+                        </button>
+                        <div className={styles.monthPicker}>
+                            <span className={styles.monthLabel}>
+                                {monthYearLabel} <span className={styles.caret} aria-hidden="true">▾</span>
+                            </span>
+                            <select
+                                className={styles.monthSelect}
+                                value={currentMonthValue}
+                                aria-label={t.controls.selectMonth}
+                                onChange={(e) => {
+                                    const [yStr, mStr] = e.target.value.split("-");
+                                    const targetYear = Number(yStr);
+                                    const targetMonth = Number(mStr) - 1;
+                                    const delta = (targetYear - year) * 12 + (targetMonth - month);
+                                    if (delta !== 0) {
+                                        onNavigateMonth(delta);
+                                    }
+                                }}
+                            >
+                                {monthOptions.map((opt) => (
+                                    <option key={opt.value} value={opt.value}>
+                                        {formatMonthYear(opt.year, opt.month, intlLocale)}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <button
+                            type="button"
+                            className={styles.navArrow}
+                            aria-label={t.controls.nextMonthAria}
+                            onClick={() => swipe.triggerSlide("left")}
+                        >
+                            ›
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        className={styles.navArrow}
-                        aria-label={t.controls.nextMonthAria}
-                        onClick={() => swipe.triggerSlide("left")}
-                    >
-                        ›
-                    </button>
-                </div>
 
-                <div className={styles.topNavGroup}>
-                    <button
-                        type="button"
-                        className={styles.todayPill}
-                        aria-label={t.controls.todayAria}
-                        onClick={onToday}
-                    >
-                        {t.controls.today}
-                    </button>
-                    <TopBarLanguageSelector variant="mobile" />
-                    <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label={t.breakaway.searchHolidaysAria}
-                        onClick={onOpenSearch}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-                            <circle cx="9" cy="9" r="6" />
-                            <path d="M14 14l4 4" strokeLinecap="round" />
-                        </svg>
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label={t.breakaway.layersAndFiltersAria}
-                        onClick={onOpenLayers}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-                            <path d="M3 5h14M6 10h8M8.5 15h3" />
-                        </svg>
-                    </button>
-                    {onExportPng && (
+                    <div className={styles.topNavGroup}>
+                        <button
+                            type="button"
+                            className={styles.todayPill}
+                            aria-label={t.controls.todayAria}
+                            onClick={onToday}
+                        >
+                            {t.controls.today}
+                        </button>
+                        <TopBarLanguageSelector variant="mobile" />
                         <button
                             type="button"
                             className={styles.iconBtn}
-                            aria-label={t.breakaway.savePng}
-                            title={t.breakaway.savePng}
-                            data-html2canvas-ignore="true"
-                            onClick={onExportPng}
+                            aria-label={t.breakaway.searchHolidaysAria}
+                            onClick={onOpenSearch}
                         >
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="7 10 12 15 17 10" />
-                                <line x1="12" y1="15" x2="12" y2="3" />
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                                <circle cx="9" cy="9" r="6" />
+                                <path d="M14 14l4 4" strokeLinecap="round" />
                             </svg>
                         </button>
-                    )}
-                </div>
-            </div>
-
-            <div className={styles.controlsStrip}>
-                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
-                    <button
-                        type="button"
-                        className={styles.segItem}
-                        role="tab"
-                        aria-selected="false"
-                        onClick={onBackToYear}
-                    >
-                        {t.breakaway.year}
-                    </button>
-                    <button
-                        type="button"
-                        className={`${styles.segItem} ${styles.active}`}
-                        role="tab"
-                        aria-selected="true"
-                    >
-                        {t.breakaway.month}
-                    </button>
-                </div>
-
-                <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
-                    {selectedCountries.map((cc) => {
-                        const accent = getSelectedCountryAccent(cc, selectedCountries);
-                        return (
+                        <button
+                            type="button"
+                            className={styles.iconBtn}
+                            aria-label={t.breakaway.layersAndFiltersAria}
+                            onClick={onOpenLayers}
+                        >
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                                <path d="M3 5h14M6 10h8M8.5 15h3" />
+                            </svg>
+                        </button>
+                        {onExportPng && (
                             <button
-                                key={cc}
                                 type="button"
-                                className={styles.countryChip}
-                                style={{
-                                    backgroundImage: `linear-gradient(${accent.soft}, ${accent.soft})`,
-                                    borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
-                                    color: accent.ink,
-                                }}
-                                onClick={onOpenCountries}
+                                className={styles.iconBtn}
+                                aria-label={t.breakaway.savePng}
+                                title={t.breakaway.savePng}
+                                data-html2canvas-ignore="true"
+                                onClick={onExportPng}
                             >
-                                <CountryFlag countryCode={cc} size={15} decorative />
-                                <span>{getCountryName(cc)}</span>
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
                             </button>
-                        );
-                    })}
+                        )}
+                    </div>
                 </div>
-            </div>
+
+                <div className={styles.controlsStrip}>
+                    <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
+                        <button
+                            type="button"
+                            className={styles.segItem}
+                            role="tab"
+                            aria-selected="false"
+                            onClick={onBackToYear}
+                        >
+                            {t.breakaway.year}
+                        </button>
+                        <button
+                            type="button"
+                            className={`${styles.segItem} ${styles.active}`}
+                            role="tab"
+                            aria-selected="true"
+                        >
+                            {t.breakaway.month}
+                        </button>
+                    </div>
+
+                    <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
+                        {selectedCountries.map((cc) => {
+                            const accent = getSelectedCountryAccent(cc, selectedCountries);
+                            return (
+                                <button
+                                    key={cc}
+                                    type="button"
+                                    className={styles.countryChip}
+                                    style={{
+                                        backgroundImage: `linear-gradient(${accent.soft}, ${accent.soft})`,
+                                        borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
+                                        color: accent.ink,
+                                    }}
+                                    onClick={onOpenCountries}
+                                >
+                                    <CountryFlag countryCode={cc} size={15} decorative />
+                                    <span>{getCountryName(cc)}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
             </div>
 
             <div

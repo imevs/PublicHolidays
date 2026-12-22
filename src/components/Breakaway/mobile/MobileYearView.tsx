@@ -460,152 +460,152 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
         >
             <div className={styles.stickyTop}>
                 <div className={styles.topNav}>
-                <div className={styles.yearSwitcher}>
-                    <button
-                        type="button"
-                        className={styles.navArrow}
-                        aria-label={t.controls.previousYearAria}
-                        onClick={() => swipe.triggerSlide("right")}
-                    >
-                        ‹
-                    </button>
-                    <div className={styles.yearPicker}>
-                        <span className={styles.yearLabel}>
-                            {year} <span className={styles.caret} aria-hidden="true">▾</span>
-                        </span>
-                        <select
-                            className={styles.yearSelect}
-                            value={year}
-                            aria-label={t.controls.selectYear}
-                            onChange={(e) => onYearChange(Number(e.target.value))}
+                    <div className={styles.yearSwitcher}>
+                        <button
+                            type="button"
+                            className={styles.navArrow}
+                            aria-label={t.controls.previousYearAria}
+                            onClick={() => swipe.triggerSlide("right")}
                         >
-                            {yearOptions.map((y) => (
-                                <option key={y} value={y}>
-                                    {y}
-                                </option>
-                            ))}
-                        </select>
+                            ‹
+                        </button>
+                        <div className={styles.yearPicker}>
+                            <span className={styles.yearLabel}>
+                                {year} <span className={styles.caret} aria-hidden="true">▾</span>
+                            </span>
+                            <select
+                                className={styles.yearSelect}
+                                value={year}
+                                aria-label={t.controls.selectYear}
+                                onChange={(e) => onYearChange(Number(e.target.value))}
+                            >
+                                {yearOptions.map((y) => (
+                                    <option key={y} value={y}>
+                                        {y}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <button
+                            type="button"
+                            className={styles.navArrow}
+                            aria-label={t.controls.nextYearAria}
+                            onClick={() => swipe.triggerSlide("left")}
+                        >
+                            ›
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        className={styles.navArrow}
-                        aria-label={t.controls.nextYearAria}
-                        onClick={() => swipe.triggerSlide("left")}
-                    >
-                        ›
-                    </button>
-                </div>
 
-                <div className={styles.topNavGroup}>
-                    <button
-                        type="button"
-                        className={styles.todayPill}
-                        aria-label={t.controls.todayAria}
-                        onClick={handleTodayClick}
-                    >
-                        {t.controls.today}
-                    </button>
-                    <TopBarLanguageSelector variant="mobile" />
-                    <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label={t.breakaway.searchHolidaysAria}
-                        onClick={onOpenSearch}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
-                            <circle cx="9" cy="9" r="6" />
-                            <path d="M14 14l4 4" strokeLinecap="round" />
-                        </svg>
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.iconBtn}
-                        aria-label={t.breakaway.layersAndFiltersAria}
-                        onClick={onOpenLayers}
-                    >
-                        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
-                            <path d="M3 5h14M6 10h8M8.5 15h3" />
-                        </svg>
-                    </button>
-                    {onExportPng && (
+                    <div className={styles.topNavGroup}>
+                        <button
+                            type="button"
+                            className={styles.todayPill}
+                            aria-label={t.controls.todayAria}
+                            onClick={handleTodayClick}
+                        >
+                            {t.controls.today}
+                        </button>
+                        <TopBarLanguageSelector variant="mobile" />
                         <button
                             type="button"
                             className={styles.iconBtn}
-                            aria-label={t.breakaway.savePng}
-                            title={t.breakaway.savePng}
-                            data-html2canvas-ignore="true"
-                            onClick={onExportPng}
+                            aria-label={t.breakaway.searchHolidaysAria}
+                            onClick={onOpenSearch}
                         >
-                            <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                            >
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                                <polyline points="7 10 12 15 17 10" />
-                                <line x1="12" y1="15" x2="12" y2="3" />
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+                                <circle cx="9" cy="9" r="6" />
+                                <path d="M14 14l4 4" strokeLinecap="round" />
                             </svg>
                         </button>
+                        <button
+                            type="button"
+                            className={styles.iconBtn}
+                            aria-label={t.breakaway.layersAndFiltersAria}
+                            onClick={onOpenLayers}
+                        >
+                            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+                                <path d="M3 5h14M6 10h8M8.5 15h3" />
+                            </svg>
+                        </button>
+                        {onExportPng && (
+                            <button
+                                type="button"
+                                className={styles.iconBtn}
+                                aria-label={t.breakaway.savePng}
+                                title={t.breakaway.savePng}
+                                data-html2canvas-ignore="true"
+                                onClick={onExportPng}
+                            >
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                    <polyline points="7 10 12 15 17 10" />
+                                    <line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                            </button>
+                        )}
+                    </div>
+                </div>
+
+                <div className={styles.controlsStrip}>
+                    <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
+                        <button
+                            type="button"
+                            className={`${styles.segItem} ${styles.active}`}
+                            role="tab"
+                            aria-selected="true"
+                        >
+                            {t.breakaway.year}
+                        </button>
+                        <button
+                            type="button"
+                            className={styles.segItem}
+                            role="tab"
+                            aria-selected="false"
+                            onClick={onSwitchToMonth}
+                        >
+                            {t.breakaway.month}
+                        </button>
+                    </div>
+
+                    {selectedCountries.length > 0 && (
+                        <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
+                            {selectedCountries.map((cc) => {
+                                const accent = getSelectedCountryAccent(cc, selectedCountries);
+                                const sub = countrySubregions[cc] ?? countrySubregions[cc.toUpperCase()];
+                                const subName = sub && sub !== "ALL" ? getSubregionName(sub) : undefined;
+                                return (
+                                    <button
+                                        key={cc}
+                                        type="button"
+                                        className={styles.countryChip}
+                                        style={{
+                                            backgroundImage: `linear-gradient(${accent.soft}, ${accent.soft})`,
+                                            borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
+                                            color: accent.ink,
+                                        }}
+                                        onClick={onOpenCountries}
+                                    >
+                                        <CountryFlag countryCode={cc} size={15} decorative />
+                                        <span>
+                                            {getCountryName(cc)}
+                                            {subName ? ` · ${subName}` : ""}
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     )}
                 </div>
-            </div>
-
-            <div className={styles.controlsStrip}>
-                <div className={styles.segmented} role="tablist" aria-label={t.breakaway.calendarViewAria}>
-                    <button
-                        type="button"
-                        className={`${styles.segItem} ${styles.active}`}
-                        role="tab"
-                        aria-selected="true"
-                    >
-                        {t.breakaway.year}
-                    </button>
-                    <button
-                        type="button"
-                        className={styles.segItem}
-                        role="tab"
-                        aria-selected="false"
-                        onClick={onSwitchToMonth}
-                    >
-                        {t.breakaway.month}
-                    </button>
-                </div>
-
-                {selectedCountries.length > 0 && (
-                    <div className={styles.chipsRow} aria-label={t.breakaway.activeCountriesAria}>
-                        {selectedCountries.map((cc) => {
-                            const accent = getSelectedCountryAccent(cc, selectedCountries);
-                            const sub = countrySubregions[cc] ?? countrySubregions[cc.toUpperCase()];
-                            const subName = sub && sub !== "ALL" ? getSubregionName(sub) : undefined;
-                            return (
-                                <button
-                                    key={cc}
-                                    type="button"
-                                    className={styles.countryChip}
-                                    style={{
-                                        backgroundImage: `linear-gradient(${accent.soft}, ${accent.soft})`,
-                                        borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
-                                        color: accent.ink,
-                                    }}
-                                    onClick={onOpenCountries}
-                                >
-                                    <CountryFlag countryCode={cc} size={15} decorative />
-                                    <span>
-                                        {getCountryName(cc)}
-                                        {subName ? ` · ${subName}` : ""}
-                                    </span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
             </div>
 
             {!isRegionBannerDismissed && effectivePrimary && (
