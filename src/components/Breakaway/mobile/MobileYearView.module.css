@@ -4,7 +4,17 @@
   display: flex;
   flex-direction: column;
   touch-action: pan-y;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.stickyTop {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-top: env(safe-area-inset-top, 0px);
+  background: transparent;
+  border-bottom: 0;
+  flex-shrink: 0;
 }
 
 .swipeViewport {
@@ -134,6 +144,11 @@
   display: inline-flex;
   align-items: center;
   min-width: 0;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
 
 .yearLabel {
@@ -157,6 +172,8 @@
   border-radius: 10px;
   border: 0;
   background: var(--bg-muted);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -196,6 +213,8 @@
 .segmented {
   display: inline-flex;
   background: var(--bg-muted);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   padding: 3px;
   border-radius: 11px;
   gap: 2px;
@@ -236,6 +255,8 @@
   font-weight: 700;
   color: var(--text-primary);
   background: var(--bg-muted);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 0;
   min-height: 36px;
   padding: 0 12px;
@@ -261,6 +282,8 @@
   border-radius: 11px;
   border: 0;
   background: var(--bg-muted);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -703,6 +726,11 @@
 }
 
 @media print {
+  .stickyTop {
+    position: static;
+    border-bottom: 0;
+  }
+
   .topNavGroup,
   .controlsStrip,
   .navArrow,
@@ -750,6 +778,8 @@
 :global([data-theme="ios-dark"]) .iconBtn,
 :global([data-theme="ios"]) .yearBtn,
 :global([data-theme="ios-dark"]) .yearBtn,
+:global([data-theme="ios"]) .yearPicker,
+:global([data-theme="ios-dark"]) .yearPicker,
 :global([data-theme="ios"]) .navArrow,
 :global([data-theme="ios-dark"]) .navArrow,
 :global([data-theme="ios"]) .countryChip,
@@ -758,6 +788,11 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-specular);
+}
+
+:global([data-theme="ios"]) .yearPicker,
+:global([data-theme="ios-dark"]) .yearPicker {
+  background: var(--bg-surface);
 }
 
 :global([data-theme="ios"]) .segItem.active,

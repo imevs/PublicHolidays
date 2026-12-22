@@ -458,7 +458,8 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
             data-calendar-transition={calendarTransition ?? undefined}
             {...swipe.handlers}
         >
-            <div className={styles.topNav}>
+            <div className={styles.stickyTop}>
+                <div className={styles.topNav}>
                 <div className={styles.yearSwitcher}>
                     <button
                         type="button"
@@ -604,6 +605,7 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                         })}
                     </div>
                 )}
+            </div>
             </div>
 
             {!isRegionBannerDismissed && effectivePrimary && (

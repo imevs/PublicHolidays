@@ -27,6 +27,7 @@ export const SeoInfoPage: React.FC<SeoInfoPageProps> = ({ onBack }) => {
     const navigate = useOptionalNavigate();
 
     const isDark = settings.resolvedTheme === "dark" || settings.resolvedTheme === "ios-dark";
+    const isIOSTheme = settings.resolvedTheme === "ios" || settings.resolvedTheme === "ios-dark";
 
     const navigateToHolidays = useCallback(
         (hash: string) => {
@@ -72,7 +73,9 @@ export const SeoInfoPage: React.FC<SeoInfoPageProps> = ({ onBack }) => {
     );
 
     const handleToggleTheme = () => {
-        settings.setThemeMode(isDark ? "light" : "dark");
+        settings.setThemeMode(
+            isIOSTheme ? (isDark ? "ios-light" : "ios-dark") : isDark ? "light" : "dark",
+        );
     };
 
     return (

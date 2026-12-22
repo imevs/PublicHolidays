@@ -35,6 +35,8 @@ import { MobileYearView } from "./MobileYearView.tsx";
 
 export type MobileTab = "calendar" | "breaks" | "countries" | "settings" | "about";
 
+const MOBILE_TABS: readonly MobileTab[] = ["calendar", "breaks", "countries", "settings", "about"];
+
 export interface MobileShellProps {
     currentDate: UTCDate;
     holidaysData: readonly CalendarEvent[];
@@ -387,6 +389,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     const originX = ((gridCol + 0.5) / 3) * 100;
     const originY = ((gridRow + 0.5) / 4) * 100;
     const transitionOrigin = calendarTransition ? `${originX}% ${originY}%` : undefined;
+    const activeTabIndex = Math.max(0, MOBILE_TABS.indexOf(activeTab));
 
     return (
         <div className={styles.shell} data-theme={settings.resolvedTheme}>
@@ -493,7 +496,12 @@ export const MobileShell: React.FC<MobileShellProps> = ({
                 )}
             </div>
 
-            <nav className={styles.tabBar} aria-label={t.app.navAriaLabel}>
+            <nav
+                className={styles.tabBar}
+                aria-label={t.app.navAriaLabel}
+                style={{ "--active-tab-index": activeTabIndex } as React.CSSProperties}
+            >
+                <span className={styles.tabIndicator} aria-hidden="true" />
                 <button
                     type="button"
                     className={`${styles.tabItem} ${activeTab === "calendar" ? styles.active : ""}`}

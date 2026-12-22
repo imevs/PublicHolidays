@@ -41,6 +41,8 @@ const ThemeSelectorCards: React.FC<{
         { id: "light", label: t.breakaway.light, screenClass: styles.light },
         { id: "dark", label: t.breakaway.dark, screenClass: styles.dark },
         { id: "system", label: t.breakaway.system, screenClass: styles.sys },
+        { id: "ios-light", label: t.themeSelector.themes["ios-light"], screenClass: styles.iosLight },
+        { id: "ios-dark", label: t.themeSelector.themes["ios-dark"], screenClass: styles.iosDark },
         { id: "ios", label: t.themeSelector.themes.ios, screenClass: styles.ios },
     ];
 

@@ -4,7 +4,7 @@ import { getSubregionName } from "../data/subregionNames.ts";
 import type { CalendarEvent } from "../types/index.ts";
 import { isIOSDevice } from "../utils/isIOSDevice.ts";
 
-export type ThemeMode = "light" | "dark" | "system" | "ios";
+export type ThemeMode = "light" | "dark" | "system" | "ios" | "ios-light" | "ios-dark";
 export type ResolvedTheme = "light" | "dark" | "ios" | "ios-dark";
 export type WeekStart = "mon" | "sun";
 export type DefaultView = "year" | "month" | "breaks";
@@ -63,14 +63,27 @@ function getSystemTheme(): "light" | "dark" {
 
 function readInitialThemeMode(): ThemeMode {
     const saved = safeReadStorage(BREAKAWAY_THEME_KEY);
-    if (saved === "light" || saved === "dark" || saved === "system" || saved === "ios") {
+    if (
+        saved === "light" ||
+        saved === "dark" ||
+        saved === "system" ||
+        saved === "ios" ||
+        saved === "ios-light" ||
+        saved === "ios-dark"
+    ) {
         return saved;
     }
     const legacy = safeReadStorage(LEGACY_THEME_KEY);
     if (legacy === "light" || legacy === "dark") {
         return legacy;
     }
-    if (legacy === "ios" || legacy === "ios-dark") {
+    if (legacy === "ios-light") {
+        return "ios-light";
+    }
+    if (legacy === "ios-dark") {
+        return "ios-dark";
+    }
+    if (legacy === "ios") {
         return "ios";
     }
     return isIOSDevice() ? "ios" : "light";
@@ -220,7 +233,11 @@ export function useBreakawaySettings(selectedCountries: readonly CountryCode[] =
                 ? systemTheme === "dark"
                     ? "ios-dark"
                     : "ios"
-                : themeMode;
+                : themeMode === "ios-light"
+                    ? "ios"
+                    : themeMode === "ios-dark"
+                        ? "ios-dark"
+                        : themeMode;
 
     useEffect(() => {
         if (typeof document !== "undefined") {

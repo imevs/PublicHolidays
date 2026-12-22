@@ -24,18 +24,21 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: visible;
 }
 
 .tabBar {
+  --tab-pad-x: 6px;
+  --tab-pad-top: 6px;
+  --tab-pad-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 30;
   width: 100%;
-  padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: var(--tab-pad-top) var(--tab-pad-x) var(--tab-pad-bottom);
   min-height: calc(58px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
   background: var(--bg-surface);
@@ -44,7 +47,24 @@
   flex-shrink: 0;
 }
 
+.tabIndicator {
+  position: absolute;
+  top: var(--tab-pad-top);
+  bottom: var(--tab-pad-bottom);
+  left: var(--tab-pad-x);
+  width: calc((100% - 2 * var(--tab-pad-x)) / 5);
+  border-radius: 14px;
+  background: var(--de-soft);
+  pointer-events: none;
+  z-index: 0;
+  transform: translateX(calc(var(--active-tab-index, 0) * 100%));
+  transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1);
+  will-change: transform;
+}
+
 .tabItem {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,6 +78,11 @@
   font-weight: 600;
   cursor: pointer;
   font-family: inherit;
+  transition: color 0.2s ease;
+}
+
+.tabItem svg {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
 }
 
 .tabItem.active {
@@ -66,6 +91,11 @@
 
 .tabItem.active svg {
   color: var(--de);
+  transform: translateY(-1px) scale(1.08);
+}
+
+.tabItem:active svg {
+  transform: scale(0.92);
 }
 
 /* Mobile Search Sheet */
@@ -281,9 +311,11 @@
   }
 
   .tabBar {
+    --tab-pad-x: 12px;
+    --tab-pad-top: 4px;
+    --tab-pad-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
     min-height: 0;
     height: 48px;
-    padding: 4px 12px calc(4px + env(safe-area-inset-bottom, 0px));
   }
 
   .tabItem {
@@ -324,12 +356,14 @@
 
 :global([data-theme="ios"]) .tabBar,
 :global([data-theme="ios-dark"]) .tabBar {
+  --tab-pad-x: 8px;
+  --tab-pad-top: 5px;
+  --tab-pad-bottom: 5px;
   left: 12px;
   right: 12px;
   bottom: max(10px, env(safe-area-inset-bottom, 0px));
   width: auto;
   min-height: 56px;
-  padding: 5px 8px;
   border-radius: 28px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
@@ -338,16 +372,16 @@
   box-shadow: var(--shadow-float);
 }
 
+:global([data-theme="ios"]) .tabIndicator,
+:global([data-theme="ios-dark"]) .tabIndicator {
+  border-radius: 22px;
+  background: var(--seg-active-bg);
+  box-shadow: var(--glass-specular), 0 2px 10px rgba(0, 18, 56, 0.08);
+}
+
 :global([data-theme="ios"]) .tabItem,
 :global([data-theme="ios-dark"]) .tabItem {
   border-radius: 22px;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-:global([data-theme="ios"]) .tabItem.active,
-:global([data-theme="ios-dark"]) .tabItem.active {
-  background: var(--seg-active-bg);
-  box-shadow: var(--glass-specular);
 }
 
 :global([data-theme="ios"]) .scrimOverlay,
@@ -388,8 +422,23 @@
 
   :global([data-theme="ios"]) .tabBar,
   :global([data-theme="ios-dark"]) .tabBar {
+    --tab-pad-x: 10px;
+    --tab-pad-top: 4px;
+    --tab-pad-bottom: 4px;
     height: 48px;
     min-height: 0;
-    padding: 4px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabIndicator,
+  .tabItem,
+  .tabItem svg {
+    transition: none;
+  }
+
+  .tabItem.active svg,
+  .tabItem:active svg {
+    transform: none;
   }
 }

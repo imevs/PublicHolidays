@@ -116,6 +116,44 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
 
                             <button
                                 type="button"
+                                className={`${styles.themeOpt} ${themeMode === "ios-light" ? styles.active : ""}`}
+                                role="radio"
+                                aria-checked={themeMode === "ios-light"}
+                                onClick={() => onSetThemeMode("ios-light")}
+                            >
+                                <div className={`${styles.themeThumb} ${styles.iosLight}`} aria-hidden="true">
+                                    <div className={styles.ttBar} />
+                                    <div className={styles.ttMint} />
+                                    <div className={styles.ttDots}>
+                                        <i style={{ background: "#007AFF" }} />
+                                        <i style={{ background: "#FF3B30" }} />
+                                        <i style={{ background: "#34C759" }} />
+                                    </div>
+                                </div>
+                                <span className={styles.themeLabel}>{t.themeSelector.themes["ios-light"]}</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`${styles.themeOpt} ${themeMode === "ios-dark" ? styles.active : ""}`}
+                                role="radio"
+                                aria-checked={themeMode === "ios-dark"}
+                                onClick={() => onSetThemeMode("ios-dark")}
+                            >
+                                <div className={`${styles.themeThumb} ${styles.iosDark}`} aria-hidden="true">
+                                    <div className={styles.ttBar} />
+                                    <div className={styles.ttMint} />
+                                    <div className={styles.ttDots}>
+                                        <i style={{ background: "#0A84FF" }} />
+                                        <i style={{ background: "#FF453A" }} />
+                                        <i style={{ background: "#30D158" }} />
+                                    </div>
+                                </div>
+                                <span className={styles.themeLabel}>{t.themeSelector.themes["ios-dark"]}</span>
+                            </button>
+
+                            <button
+                                type="button"
                                 className={`${styles.themeOpt} ${themeMode === "ios" ? styles.active : ""}`}
                                 role="radio"
                                 aria-checked={themeMode === "ios"}
@@ -127,7 +165,7 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
                                     <div className={styles.ttDots}>
                                         <i style={{ background: "#007AFF" }} />
                                         <i style={{ background: "#FF3B30" }} />
-                                        <i style={{ background: "#34C759" }} />
+                                        <i style={{ background: "#30D158" }} />
                                     </div>
                                 </div>
                                 <span className={styles.themeLabel}>{t.themeSelector.themes.ios}</span>
