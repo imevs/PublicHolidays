@@ -73,7 +73,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 6px;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 14px 4px;
   background: transparent;
   border-bottom: 0;
   display: flex;
@@ -93,9 +93,11 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--text-primary);
-  background: var(--bg-muted);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
   padding: 0 12px;
   border-radius: 10px;
   position: relative;
@@ -122,19 +124,22 @@
   margin: 0;
   padding: 4px 12px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
 }
 
 .iconBtn {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  border: 0;
-  background: var(--bg-muted);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -925,8 +930,9 @@
 :global([data-theme="ios"]) .navScreenTitle,
 :global([data-theme="ios-dark"]) .navScreenTitle {
   border-radius: 999px;
-  background: var(--bg-surface);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-specular);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
 }

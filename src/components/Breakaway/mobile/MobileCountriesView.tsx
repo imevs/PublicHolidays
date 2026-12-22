@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { EUROPE_ONLY, MAX_COUNTRIES } from "../../../config/edition.ts";
+import { MAX_COUNTRIES } from "../../../config/edition.ts";
 import { countryNames, type CountryCode } from "../../../data/countryNames.ts";
 import {
     type ContinentId,
@@ -124,77 +124,70 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
         <div className={styles.root}>
             <div className={styles.stickyTop}>
                 <div className={styles.s1Header}>
-                <h2>{t.breakaway.myCountries}</h2>
-                <p>{t.breakaway.manageCountriesSubtitle}</p>
-            </div>
+                    <div className={styles.s1HeaderRow}>
+                        <h2>{t.breakaway.myCountries}</h2>
+                        <span className={styles.s1CountPill}>
+                            {format(t.breakaway.selectedCount, {
+                                count:
+                                    MAX_COUNTRIES !== null
+                                        ? `${selectedCountries.length}/${MAX_COUNTRIES}`
+                                        : selectedCountries.length,
+                            })}
+                        </span>
+                    </div>
+                    {isAtMax && MAX_COUNTRIES !== null && (
+                        <p className={styles.s1Warn}>
+                            {format(t.countryFilter.maxCountriesReached, { max: MAX_COUNTRIES })}
+                        </p>
+                    )}
+                </div>
 
-            <label className={styles.searchBox}>
-                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <circle cx="9" cy="9" r="6.5" />
-                    <path d="M14 14l4 4" strokeLinecap="round" />
-                </svg>
-                <input
-                    type="search"
-                    className={styles.searchInput}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder={t.breakaway.searchCountriesRegionsPlaceholder}
-                    aria-label={t.breakaway.searchCountriesRegionsAria}
-                />
-            </label>
+                <label className={styles.searchBox}>
+                    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <circle cx="9" cy="9" r="6.5" />
+                        <path d="M14 14l4 4" strokeLinecap="round" />
+                    </svg>
+                    <input
+                        type="search"
+                        className={styles.searchInput}
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder={t.breakaway.searchCountriesRegionsPlaceholder}
+                        aria-label={t.breakaway.searchCountriesRegionsAria}
+                    />
+                </label>
 
-            {availableContinents.length > 1 && (
-                <div
-                    className={styles.continentBar}
-                    role="group"
-                    aria-label={t.breakaway.filterByContinentAria}
-                >
-                    <button
-                        type="button"
-                        className={`${styles.continentChip} ${
-                            selectedContinent === "all" ? styles.active : ""
-                        }`}
-                        aria-pressed={selectedContinent === "all"}
-                        onClick={() => setSelectedContinent("all")}
+                {availableContinents.length > 1 && (
+                    <div
+                        className={styles.continentBar}
+                        role="group"
+                        aria-label={t.breakaway.filterByContinentAria}
                     >
-                        {t.breakaway.allContinents}
-                    </button>
-                    {availableContinents.map((continentId) => (
                         <button
-                            key={continentId}
                             type="button"
                             className={`${styles.continentChip} ${
-                                selectedContinent === continentId ? styles.active : ""
+                                selectedContinent === "all" ? styles.active : ""
                             }`}
-                            aria-pressed={selectedContinent === continentId}
-                            onClick={() => setSelectedContinent(continentId)}
+                            aria-pressed={selectedContinent === "all"}
+                            onClick={() => setSelectedContinent("all")}
                         >
-                            {getContinentName(continentId)}
+                            {t.breakaway.allContinents}
                         </button>
-                    ))}
-                </div>
-            )}
-
-            <div className={styles.s1Meta}>
-                <span className={styles.s1Count}>
-                    {t.breakaway.activeCalendars}{" "}
-                    <span className={styles.s1CountPill}>
-                        {format(t.breakaway.selectedCount, {
-                            count:
-                                MAX_COUNTRIES !== null
-                                    ? `${selectedCountries.length}/${MAX_COUNTRIES}`
-                                    : selectedCountries.length,
-                        })}
-                    </span>
-                </span>
-                <span className={styles.metaRight}>
-                    {isAtMax && MAX_COUNTRIES !== null
-                        ? format(t.countryFilter.maxCountriesReached, { max: MAX_COUNTRIES })
-                        : EUROPE_ONLY
-                            ? t.breakaway.regionEurope
-                            : t.breakaway.regionAll}
-                </span>
-            </div>
+                        {availableContinents.map((continentId) => (
+                            <button
+                                key={continentId}
+                                type="button"
+                                className={`${styles.continentChip} ${
+                                    selectedContinent === continentId ? styles.active : ""
+                                }`}
+                                aria-pressed={selectedContinent === continentId}
+                                onClick={() => setSelectedContinent(continentId)}
+                            >
+                                {getContinentName(continentId)}
+                            </button>
+                        ))}
+                    </div>
+                )}
             </div>
 
             <div className={styles.s1List}>
