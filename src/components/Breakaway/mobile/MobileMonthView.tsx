@@ -808,7 +808,7 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
                                 type="button"
                                 className={styles.countryChip}
                                 style={{
-                                    background: accent.soft,
+                                    backgroundImage: `linear-gradient(${accent.soft}, ${accent.soft})`,
                                     borderColor: `color-mix(in srgb, ${accent.main} 32%, transparent)`,
                                     color: accent.ink,
                                 }}

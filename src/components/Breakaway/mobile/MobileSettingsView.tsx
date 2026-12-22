@@ -49,7 +49,9 @@ export const MobileSettingsView: React.FC<MobileSettingsViewProps> = ({
 
     return (
         <div className={styles.root}>
-            <h2 className={styles.settingsHeader}>{t.breakaway.settings}</h2>
+            <h2 className={styles.settingsHeader}>
+                <span className={styles.settingsTitlePill}>{t.breakaway.settings}</span>
+            </h2>
 
             <div className={styles.settingsScroll}>
                 {/* Appearance */}

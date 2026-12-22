@@ -112,7 +112,7 @@
 }
 
 .topNav {
-  padding: 8px 14px 6px;
+  padding: 6px 14px 4px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -146,9 +146,11 @@
   min-width: 0;
   padding: 5px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
 }
 
 .yearLabel {
@@ -170,10 +172,11 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  border: 0;
-  background: var(--bg-muted);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -206,15 +209,17 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 14px 10px;
+  padding: 4px 14px 6px;
   flex-shrink: 0;
 }
 
 .segmented {
   display: inline-flex;
-  background: var(--bg-muted);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
   padding: 3px;
   border-radius: 11px;
   gap: 2px;
@@ -254,10 +259,11 @@
   font-size: 12.5px;
   font-weight: 700;
   color: var(--text-primary);
-  background: var(--bg-muted);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  border: 0;
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
   min-height: 36px;
   padding: 0 12px;
   border-radius: 999px;
@@ -280,10 +286,11 @@
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  border: 0;
-  background: var(--bg-muted);
-  backdrop-filter: blur(14px) saturate(160%);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -398,8 +405,11 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  border: 1px solid var(--border);
-  background: var(--bg-surface);
+  border: 1px solid var(--floating-border);
+  background-color: var(--floating-bg);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
   color: var(--text-primary);
   white-space: nowrap;
   flex-shrink: 0;
@@ -770,8 +780,6 @@
 /* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
 :global([data-theme="ios"]) .segmented,
 :global([data-theme="ios-dark"]) .segmented,
-:global([data-theme="ios"]) .segItem,
-:global([data-theme="ios-dark"]) .segItem,
 :global([data-theme="ios"]) .todayPill,
 :global([data-theme="ios-dark"]) .todayPill,
 :global([data-theme="ios"]) .iconBtn,
@@ -781,22 +789,32 @@
 :global([data-theme="ios"]) .yearPicker,
 :global([data-theme="ios-dark"]) .yearPicker,
 :global([data-theme="ios"]) .navArrow,
-:global([data-theme="ios-dark"]) .navArrow,
+:global([data-theme="ios-dark"]) .navArrow {
+  border-radius: 999px;
+  background: var(--floating-bg);
+  border: 1px solid var(--floating-border);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
+}
+
+:global([data-theme="ios"]) .segItem,
+:global([data-theme="ios-dark"]) .segItem {
+  border-radius: 999px;
+}
+
 :global([data-theme="ios"]) .countryChip,
 :global([data-theme="ios-dark"]) .countryChip {
   border-radius: 999px;
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-specular);
-}
-
-:global([data-theme="ios"]) .yearPicker,
-:global([data-theme="ios-dark"]) .yearPicker {
-  background: var(--bg-surface);
+  background-color: var(--floating-bg);
+  backdrop-filter: var(--floating-blur);
+  -webkit-backdrop-filter: var(--floating-blur);
+  box-shadow: var(--floating-shadow);
 }
 
 :global([data-theme="ios"]) .segItem.active,
 :global([data-theme="ios-dark"]) .segItem.active {
+  background: var(--seg-active-bg);
   box-shadow: 0 2px 8px rgba(0, 18, 56, 0.10), var(--glass-specular);
 }
 

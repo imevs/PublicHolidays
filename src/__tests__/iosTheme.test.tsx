@@ -290,5 +290,29 @@ describe("iOS device detection and default Liquid Glass theme", () => {
             expect(settingsCss).not.toMatch(/\.root\s*\{[^}]*overflow:\s*hidden;/);
             expect(settingsCss).toMatch(/\.settingsHeader\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*background:\s*transparent;/);
         });
+
+        it("defines --floating-bg tokens across all themes and uses var(--floating-bg) in all 5 mobile CSS modules", () => {
+            const tokensCss = fs.readFileSync(
+                path.join(process.cwd(), "src/styles/breakawayTokens.css"),
+                "utf-8",
+            );
+
+            expect(tokensCss).toMatch(/:root,\s*\[data-theme="light"\]\s*\{[^}]*--floating-bg:/s);
+            expect(tokensCss).toMatch(/\[data-theme="dark"\]\s*\{[^}]*--floating-bg:/s);
+            expect(tokensCss).toMatch(/\[data-theme="ios"\]\s*\{[^}]*--floating-bg:/s);
+            expect(tokensCss).toMatch(/\[data-theme="ios-dark"\]\s*\{[^}]*--floating-bg:/s);
+
+            const mobileDir = path.join(process.cwd(), "src/components/Breakaway/mobile");
+            for (const file of [
+                "MobileYearView.module.css",
+                "MobileMonthView.module.css",
+                "MobileBreaksView.module.css",
+                "MobileCountriesView.module.css",
+                "MobileSettingsView.module.css",
+            ]) {
+                const css = fs.readFileSync(path.join(mobileDir, file), "utf-8");
+                expect(css).toContain("var(--floating-bg)");
+            }
+        });
     });
 });
