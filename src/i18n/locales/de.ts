@@ -31,6 +31,8 @@ export const de = {
             ocean: "Ozean",
             sunset: "Sonnenuntergang",
             ios: "iOS",
+            "ios-light": "iOS Hell",
+            "ios-dark": "iOS Dunkel",
             material: "Material",
             creme: "Creme",
             pencil: "Minimalistisch",

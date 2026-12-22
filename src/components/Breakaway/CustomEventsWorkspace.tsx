@@ -484,6 +484,7 @@ export const CustomEventsWorkspace: React.FC<CustomEventsWorkspaceProps> = ({
     };
 
     const isDark = settings.resolvedTheme === "dark" || settings.resolvedTheme === "ios-dark";
+    const isIOSTheme = settings.resolvedTheme === "ios" || settings.resolvedTheme === "ios-dark";
     const dateSwitcherLabel =
         viewMode === "month" ? `${getMonthName(month)} ${year}` : `${year}`;
 
@@ -570,7 +571,17 @@ export const CustomEventsWorkspace: React.FC<CustomEventsWorkspaceProps> = ({
                         className={`${styles.tbIconBtn} ${isDark ? styles.active : ""}`}
                         title={isDark ? t.breakaway.switchToLightTheme : t.breakaway.switchToDarkTheme}
                         aria-label={t.breakaway.toggleTheme}
-                        onClick={() => settings.setThemeMode(isDark ? "light" : "dark")}
+                        onClick={() =>
+                            settings.setThemeMode(
+                                isIOSTheme
+                                    ? isDark
+                                        ? "ios-light"
+                                        : "ios-dark"
+                                    : isDark
+                                        ? "light"
+                                        : "dark",
+                            )
+                        }
                     >
                         {isDark ? (
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

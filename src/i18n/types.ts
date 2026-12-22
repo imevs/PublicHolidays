@@ -19,6 +19,8 @@ export type ThemeId =
     | "ocean"
     | "sunset"
     | "ios"
+    | "ios-light"
+    | "ios-dark"
     | "material"
     | "creme"
     | "pencil"

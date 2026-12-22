@@ -21,6 +21,8 @@ const themes: Theme[] = [
     { id: "ocean", icon: "🌊" },
     { id: "sunset", icon: "🌅" },
     { id: "ios", icon: "🍎" },
+    { id: "ios-light", icon: "☀️" },
+    { id: "ios-dark", icon: "🌙" },
     { id: "material", icon: "🔷" },
     { id: "creme", icon: "☕" },
     { id: "pencil", icon: "✏️" },
@@ -39,16 +41,27 @@ function getSystemResolvedTheme(): "light" | "dark" {
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function isBreakawayThemeMode(theme: string): theme is "light" | "dark" | "system" | "ios" {
-    return theme === "light" || theme === "dark" || theme === "system" || theme === "ios";
+function isBreakawayThemeMode(
+    theme: string,
+): theme is "light" | "dark" | "system" | "ios" | "ios-light" | "ios-dark" {
+    return (
+        theme === "light" ||
+        theme === "dark" ||
+        theme === "system" ||
+        theme === "ios" ||
+        theme === "ios-light" ||
+        theme === "ios-dark"
+    );
 }
 
 function resolveBreakawayTheme(
-    mode: "light" | "dark" | "system" | "ios",
+    mode: "light" | "dark" | "system" | "ios" | "ios-light" | "ios-dark",
     systemTheme: "light" | "dark",
 ): "light" | "dark" | "ios" | "ios-dark" {
     if (mode === "system") return systemTheme;
     if (mode === "ios") return systemTheme === "dark" ? "ios-dark" : "ios";
+    if (mode === "ios-light") return "ios";
+    if (mode === "ios-dark") return "ios-dark";
     return mode;
 }
 
@@ -58,7 +71,6 @@ function readInitialTheme(): ThemeId {
         if (
             savedLegacy &&
             !isBreakawayThemeMode(savedLegacy) &&
-            savedLegacy !== "ios-dark" &&
             themes.some((item) => item.id === savedLegacy)
         ) {
             return savedLegacy as ThemeId;
@@ -67,11 +79,14 @@ function readInitialTheme(): ThemeId {
         if (savedBreakaway && isBreakawayThemeMode(savedBreakaway)) {
             return savedBreakaway;
         }
-        if (savedLegacy === "light" || savedLegacy === "dark" || savedLegacy === "ios") {
+        if (
+            savedLegacy === "light" ||
+            savedLegacy === "dark" ||
+            savedLegacy === "ios" ||
+            savedLegacy === "ios-light" ||
+            savedLegacy === "ios-dark"
+        ) {
             return savedLegacy;
-        }
-        if (savedLegacy === "ios-dark") {
-            return "ios";
         }
         return isIOSDevice() ? "ios" : DEFAULT_THEME;
     } catch (error) {

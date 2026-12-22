@@ -1,7 +1,23 @@
+import * as fs from "fs";
+import * as path from "path";
 import "@testing-library/jest-dom";
-import { cleanup, renderHook } from "@testing-library/react";
+import { cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
+
+jest.mock("react-router", () => ({
+    useNavigate: () => jest.fn(),
+    useSearchParams: () => [new URLSearchParams()],
+    useInRouterContext: () => false,
+}));
+jest.mock("../components/Breakaway/mobile/MobileShell.module.css", () => ({
+    __esModule: true,
+    default: new Proxy({}, { get: (_target, prop) => String(prop) }),
+}));
+
+import { MobileShell } from "../components/Breakaway/mobile/MobileShell.tsx";
 import { BREAKAWAY_THEME_KEY, useBreakawaySettings } from "../hooks/useBreakawaySettings.ts";
+import { LanguageProvider } from "../i18n/LanguageContext.tsx";
 import { isIOSDevice } from "../utils/isIOSDevice.ts";
+import { UTCDate } from "../utils/UTCDate.ts";
 
 const NAVIGATOR_KEYS = ["userAgent", "platform", "maxTouchPoints"] as const;
 type NavigatorKey = (typeof NAVIGATOR_KEYS)[number];
@@ -180,5 +196,99 @@ describe("iOS device detection and default Liquid Glass theme", () => {
                 expect(result.current.themeMode).toBe(savedMode);
             },
         );
+
+        it("resolves themeMode ios-light to ios even when prefers-color-scheme: dark is true", () => {
+            mockNavigator(desktopNav);
+            installMatchMediaMock(true);
+            window.localStorage.setItem(BREAKAWAY_THEME_KEY, "ios-light");
+
+            const { result } = renderHook(() => useBreakawaySettings());
+            expect(result.current.themeMode).toBe("ios-light");
+            expect(result.current.resolvedTheme).toBe("ios");
+            expect(document.documentElement.getAttribute("data-theme")).toBe("ios");
+        });
+
+        it("resolves themeMode ios-dark to ios-dark even when prefers-color-scheme: dark is false", () => {
+            mockNavigator(desktopNav);
+            installMatchMediaMock(false);
+            window.localStorage.setItem(BREAKAWAY_THEME_KEY, "ios-dark");
+
+            const { result } = renderHook(() => useBreakawaySettings());
+            expect(result.current.themeMode).toBe("ios-dark");
+            expect(result.current.resolvedTheme).toBe("ios-dark");
+            expect(document.documentElement.getAttribute("data-theme")).toBe("ios-dark");
+        });
+    });
+
+    describe("MobileShell bottom tab bar indicator and sticky mobile headers", () => {
+        it("renders .tabIndicator in MobileShell and updates --active-tab-index when clicking tabs", () => {
+            render(
+                <LanguageProvider>
+                    <MobileShell
+                        currentDate={new UTCDate("2026-05-15")}
+                        holidaysData={[]}
+                        selectedCountries={["LV"]}
+                        mode="year"
+                        onDateChange={jest.fn()}
+                        onNavigateMonth={jest.fn()}
+                        onModeChange={jest.fn()}
+                        onToggleCountry={jest.fn()}
+                    />
+                </LanguageProvider>,
+            );
+
+            const nav = screen.getByRole("navigation", { name: "Primary" });
+            const indicator = nav.querySelector(".tabIndicator");
+            expect(indicator).toBeInTheDocument();
+            expect(nav.style.getPropertyValue("--active-tab-index")).toBe("0");
+
+            fireEvent.click(within(nav).getByRole("button", { name: "Breaks" }));
+            expect(nav.style.getPropertyValue("--active-tab-index")).toBe("1");
+
+            fireEvent.click(within(nav).getByRole("button", { name: "Countries" }));
+            expect(nav.style.getPropertyValue("--active-tab-index")).toBe("2");
+
+            fireEvent.click(within(nav).getByRole("button", { name: "Settings" }));
+            expect(nav.style.getPropertyValue("--active-tab-index")).toBe("3");
+
+            fireEvent.click(within(nav).getByRole("button", { name: "Info" }));
+            expect(nav.style.getPropertyValue("--active-tab-index")).toBe("4");
+
+            fireEvent.click(within(nav).getByRole("button", { name: "Calendar" }));
+            expect(nav.style.getPropertyValue("--active-tab-index")).toBe("0");
+        });
+
+        it("defines position: sticky top bars and overflow-x: clip on mobile views", () => {
+            const mobileDir = path.join(process.cwd(), "src/components/Breakaway/mobile");
+            const shellCss = fs.readFileSync(path.join(mobileDir, "MobileShell.module.css"), "utf-8");
+            const yearCss = fs.readFileSync(path.join(mobileDir, "MobileYearView.module.css"), "utf-8");
+            const monthCss = fs.readFileSync(path.join(mobileDir, "MobileMonthView.module.css"), "utf-8");
+            const breaksCss = fs.readFileSync(path.join(mobileDir, "MobileBreaksView.module.css"), "utf-8");
+            const countriesCss = fs.readFileSync(path.join(mobileDir, "MobileCountriesView.module.css"), "utf-8");
+            const settingsCss = fs.readFileSync(path.join(mobileDir, "MobileSettingsView.module.css"), "utf-8");
+
+            expect(shellCss).toMatch(/\.calendarTransitionWrap\s*\{[^}]*overflow-x:\s*clip;/);
+            expect(shellCss).not.toMatch(/\.calendarTransitionWrap\s*\{[^}]*overflow-x:\s*hidden;/);
+
+            expect(yearCss).toMatch(/\.root\s*\{[^}]*overflow-x:\s*clip;/);
+            expect(yearCss).not.toMatch(/\.root\s*\{[^}]*overflow-x:\s*hidden;/);
+            expect(yearCss).toMatch(/\.stickyTop\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*background:\s*transparent;/);
+
+            expect(monthCss).toMatch(/\.root\s*\{[^}]*overflow-x:\s*clip;/);
+            expect(monthCss).not.toMatch(/\.root\s*\{[^}]*overflow-x:\s*hidden;/);
+            expect(monthCss).toMatch(/\.stickyTop\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*background:\s*transparent;/);
+
+            expect(breaksCss).toMatch(/\.root\s*\{[^}]*overflow-x:\s*clip;/);
+            expect(breaksCss).not.toMatch(/\.root\s*\{[^}]*overflow-x:\s*hidden;/);
+            expect(breaksCss).toMatch(/\.topNav\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*background:\s*transparent;/);
+
+            expect(countriesCss).toMatch(/\.root\s*\{[^}]*overflow-x:\s*clip;/);
+            expect(countriesCss).not.toMatch(/\.root\s*\{[^}]*overflow:\s*hidden;/);
+            expect(countriesCss).toMatch(/\.stickyTop\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*background:\s*transparent;/);
+
+            expect(settingsCss).toMatch(/\.root\s*\{[^}]*overflow-x:\s*clip;/);
+            expect(settingsCss).not.toMatch(/\.root\s*\{[^}]*overflow:\s*hidden;/);
+            expect(settingsCss).toMatch(/\.settingsHeader\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*background:\s*transparent;/);
+        });
     });
 });

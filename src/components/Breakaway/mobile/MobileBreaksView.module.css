@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   touch-action: pan-y;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .swipeViewport {
@@ -70,7 +70,12 @@
 }
 
 .topNav {
-  padding: 8px 14px 6px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 6px;
+  background: transparent;
+  border-bottom: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -89,6 +94,8 @@
   letter-spacing: -0.02em;
   color: var(--text-primary);
   background: var(--bg-muted);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   padding: 0 12px;
   border-radius: 10px;
   position: relative;
@@ -113,6 +120,11 @@
   letter-spacing: -0.025em;
   color: var(--text-primary);
   margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-surface) 76%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
 }
 
 .iconBtn {
@@ -121,6 +133,8 @@
   border-radius: 11px;
   border: 0;
   background: var(--bg-muted);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -894,4 +908,25 @@
   flex-direction: column;
   align-items: center;
   gap: 10px;
+}
+
+@media print {
+  .topNav {
+    position: static;
+    border-bottom: 0;
+  }
+}
+
+/* Apple Liquid Glass Overrides (Strictly Scoped to iOS Themes) */
+:global([data-theme="ios"]) .yearBtn,
+:global([data-theme="ios-dark"]) .yearBtn,
+:global([data-theme="ios"]) .iconBtn,
+:global([data-theme="ios-dark"]) .iconBtn,
+:global([data-theme="ios"]) .navScreenTitle,
+:global([data-theme="ios-dark"]) .navScreenTitle {
+  border-radius: 999px;
+  background: var(--bg-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
 }

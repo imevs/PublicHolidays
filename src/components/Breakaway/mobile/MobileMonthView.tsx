@@ -672,7 +672,8 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
             data-calendar-transition={calendarTransition ?? undefined}
             {...swipe.handlers}
         >
-            <div className={styles.monthHeader}>
+            <div className={styles.stickyTop}>
+                <div className={styles.monthHeader}>
                 <div className={styles.monthSwitcher}>
                     <button
                         type="button"
@@ -819,6 +820,7 @@ export const MobileMonthView: React.FC<MobileMonthViewProps> = ({
                         );
                     })}
                 </div>
+            </div>
             </div>
 
             <div

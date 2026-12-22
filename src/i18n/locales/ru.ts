@@ -31,6 +31,8 @@ export const ru = {
             ocean: "Океан",
             sunset: "Закат",
             ios: "iOS",
+            "ios-light": "iOS Светлая",
+            "ios-dark": "iOS Тёмная",
             material: "Material",
             creme: "Кремовая",
             pencil: "Минималистичная",

@@ -31,6 +31,8 @@ export const lv = {
             ocean: "Okeāns",
             sunset: "Saulriets",
             ios: "iOS",
+            "ios-light": "iOS Gaišā",
+            "ios-dark": "iOS Tumšā",
             material: "Material",
             creme: "Krēmkrāsa",
             pencil: "Minimālistisks",

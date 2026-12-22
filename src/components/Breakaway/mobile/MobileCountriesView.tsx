@@ -122,7 +122,8 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
 
     return (
         <div className={styles.root}>
-            <div className={styles.s1Header}>
+            <div className={styles.stickyTop}>
+                <div className={styles.s1Header}>
                 <h2>{t.breakaway.myCountries}</h2>
                 <p>{t.breakaway.manageCountriesSubtitle}</p>
             </div>
@@ -193,6 +194,7 @@ export const MobileCountriesView: React.FC<MobileCountriesViewProps> = ({
                             ? t.breakaway.regionEurope
                             : t.breakaway.regionAll}
                 </span>
+            </div>
             </div>
 
             <div className={styles.s1List}>

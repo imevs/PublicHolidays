@@ -595,9 +595,12 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     };
 
     const isDark = settings.resolvedTheme === "dark" || settings.resolvedTheme === "ios-dark";
+    const isIOSTheme = settings.resolvedTheme === "ios" || settings.resolvedTheme === "ios-dark";
 
     const handleCycleTheme = () => {
-        settings.setThemeMode(isDark ? "light" : "dark");
+        settings.setThemeMode(
+            isIOSTheme ? (isDark ? "ios-light" : "ios-dark") : isDark ? "light" : "dark",
+        );
     };
 
     const handleExportPng = useCallback(async () => {
