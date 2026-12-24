@@ -230,6 +230,7 @@
   align-items: center;
   justify-content: center;
   color: var(--text-secondary);
+  text-decoration: none;
   flex-shrink: 0;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -301,7 +302,7 @@
   min-width: 0;
   min-height: 0;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip;
   overflow-y: visible;
   display: flex;
   flex-direction: column;
@@ -406,52 +407,6 @@
   display: none;
 }
 
-.bottomBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 20px;
-  border-top: 1px solid var(--border);
-  background: var(--bg-surface);
-  color: var(--text-muted);
-  font-size: 11.5px;
-  flex-shrink: 0;
-}
-
-.bottomMeta {
-  font-weight: 600;
-}
-
-.aboutLinkBtn {
-  height: 28px;
-  padding: 0 11px;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-size: 11.5px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.aboutLinkBtn:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-  border-color: var(--border-strong);
-  text-decoration: none;
-}
-
-.aboutLinkBtn:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 /* Responsive Breakpoint: Medium Desktop / Tablet (768px - 1279px) and below */
 @media (max-width: 1279px) {
   .drawerToggleBtn {
@@ -546,8 +501,7 @@
   .appTopbar,
   .leftSlot,
   .rightSlot,
-  .drawerScrim,
-  .bottomBar {
+  .drawerScrim {
     display: none !important;
   }
 
@@ -579,14 +533,6 @@
   box-shadow: var(--glass-specular);
 }
 
-:global([data-theme="ios"]) .bottomBar,
-:global([data-theme="ios-dark"]) .bottomBar {
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border-top-color: var(--border);
-  box-shadow: var(--glass-specular);
-}
-
 :global([data-theme="ios"]) .segmented,
 :global([data-theme="ios-dark"]) .segmented,
 :global([data-theme="ios"]) .segItem,
@@ -601,8 +547,6 @@
 :global([data-theme="ios-dark"]) .tbIconBtn,
 :global([data-theme="ios"]) .customLinkBtn,
 :global([data-theme="ios-dark"]) .customLinkBtn,
-:global([data-theme="ios"]) .aboutLinkBtn,
-:global([data-theme="ios-dark"]) .aboutLinkBtn,
 :global([data-theme="ios"]) .drawerToggleBtn,
 :global([data-theme="ios-dark"]) .drawerToggleBtn {
   border-radius: 999px;

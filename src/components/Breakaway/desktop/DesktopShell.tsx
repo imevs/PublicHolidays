@@ -92,6 +92,21 @@ const RouterCustomLink: React.FC<{ className: string; label: string }> = ({
     );
 };
 
+const AboutIcon: React.FC = () => (
+    <svg
+        width="15"
+        height="15"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+    >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 16v-4M12 8h.01" strokeLinecap="round" />
+    </svg>
+);
+
 const RouterAboutLink: React.FC<{ className: string; label: string }> = ({
     className,
     label,
@@ -103,30 +118,19 @@ const RouterAboutLink: React.FC<{ className: string; label: string }> = ({
             href={`${targetPath}${typeof window !== "undefined" ? window.location.hash : ""}`}
             className={className}
             title={label}
+            aria-label={label}
             onClick={(e) => {
                 e.preventDefault();
                 sessionStorage.setItem("skipMonthScroll", "1");
                 navigate(`${targetPath}${window.location.hash}`);
             }}
         >
-            <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-            >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 16v-4M12 8h.01" strokeLinecap="round" />
-            </svg>
-            <span>{label}</span>
+            <AboutIcon />
         </a>
     );
 };
 
-const AboutFooterLink: React.FC<{ className: string; label: string }> = ({
+const AboutTopBarLink: React.FC<{ className: string; label: string }> = ({
     className,
     label,
 }) => {
@@ -136,20 +140,8 @@ const AboutFooterLink: React.FC<{ className: string; label: string }> = ({
     }
     const targetPath = `/${APP_BASE_NAME}/About${typeof window !== "undefined" ? window.location.hash : ""}`;
     return (
-        <a href={targetPath} className={className} title={label}>
-            <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                aria-hidden="true"
-            >
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 16v-4M12 8h.01" strokeLinecap="round" />
-            </svg>
-            <span>{label}</span>
+        <a href={targetPath} className={className} title={label} aria-label={label}>
+            <AboutIcon />
         </a>
     );
 };
@@ -1022,6 +1014,11 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                         </button>
                     )}
 
+                    <AboutTopBarLink
+                        className={styles.tbIconBtn}
+                        label={t.breakaway.aboutFaq}
+                    />
+
                     {ALLOW_CUSTOMIZATION && (
                         <EditEventsTopBarLink
                             className={styles.customLinkBtn}
@@ -1193,14 +1190,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
                     </div>
                 )}
             </div>
-
-            <footer className={styles.bottomBar}>
-                <span className={styles.bottomMeta}>{t.breakaway.brandVersion}</span>
-                <AboutFooterLink
-                    className={styles.aboutLinkBtn}
-                    label={t.breakaway.aboutFaq}
-                />
-            </footer>
 
             <AddCountryModal
                 isOpen={isAddCountryOpen}
