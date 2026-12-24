@@ -368,7 +368,7 @@
 .breaksScroll {
   flex: 1;
   min-height: 0;
-  padding: 2px 14px 12px;
+  padding: 2px 14px calc(12px + var(--mobile-tabbar-clearance, 0px));
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -418,7 +418,7 @@
 .breaksList {
   flex: 1;
   min-height: 0;
-  padding: 2px 14px 12px;
+  padding: 2px 14px calc(12px + var(--mobile-tabbar-clearance, 0px));
   display: flex;
   flex-direction: column;
   gap: 9px;

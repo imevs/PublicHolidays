@@ -375,7 +375,7 @@
 
 .footerBar {
   flex-shrink: 0;
-  padding: 10px var(--gutter) 12px;
+  padding: 10px var(--gutter) calc(12px + var(--mobile-tabbar-clearance, 0px));
   border-top: 1px solid var(--border-soft);
   background: var(--bg-surface);
 }
