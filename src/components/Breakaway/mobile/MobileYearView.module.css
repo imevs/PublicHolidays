@@ -68,6 +68,7 @@
     opacity: 0.25;
     transform: scale(0.36);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -79,6 +80,7 @@
     opacity: 0.35;
     transform: scale(1.22);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -332,7 +334,7 @@
   min-width: 0;
 }
 
-.regionBannerText > span {
+.regionBannerText>span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -483,7 +485,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 5px;
-  padding: 0 8px 8px;
+  padding: 0 8px calc(8px + var(--mobile-tabbar-clearance, 0px));
   flex: 1;
   min-height: 0;
   align-content: start;
@@ -732,6 +734,21 @@
 
   .zoomHint {
     padding: 3px 12px 4px;
+  }
+}
+
+@media (max-width: 400px) {
+  .topNav {
+    padding: 6px 12px 4px;
+    gap: 6px;
+  }
+
+  .navArrow {
+    display: none;
+  }
+
+  .topNavGroup {
+    gap: 6px;
   }
 }
 

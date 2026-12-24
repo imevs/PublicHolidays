@@ -148,6 +148,7 @@
 .mainContent {
   flex: 1;
   min-height: 0;
+  padding-bottom: var(--mobile-tabbar-clearance, 0px);
 }
 
 @media (max-width: 767px) {
