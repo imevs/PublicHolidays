@@ -668,17 +668,6 @@
   z-index: 2;
 }
 
-.zoomHint {
-  text-align: center;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-muted);
-  padding: 5px 12px 6px;
-  flex-shrink: 0;
-  border-top: 1px solid var(--border-soft);
-  background: var(--bg-surface);
-}
-
 @media (orientation: landscape) and (max-height: 540px) {
   .topNav {
     padding: 4px 12px 3px;
@@ -731,10 +720,6 @@
     margin: 0 12px 4px;
     padding: 3px 10px;
   }
-
-  .zoomHint {
-    padding: 3px 12px 4px;
-  }
 }
 
 @media (max-width: 400px) {
@@ -763,7 +748,6 @@
   .navArrow,
   .caret,
   .regionBanner,
-  .zoomHint,
   .yearSelect,
   .adjacentPane {
     display: none !important;

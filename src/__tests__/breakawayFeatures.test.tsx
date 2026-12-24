@@ -1537,7 +1537,7 @@ describe("Breakaway v2 Requested Features", () => {
             expect(screen.getByRole("button", { name: TRANSLATIONS.lv.controls.todayAria })).toHaveTextContent(
                 TRANSLATIONS.lv.controls.today,
             );
-            expect(screen.getByText(TRANSLATIONS.lv.breakaway.tapMonthToZoom)).toBeInTheDocument();
+            expect(screen.getByRole("tab", { name: TRANSLATIONS.lv.breakaway.year })).toBeInTheDocument();
 
             // Switch to MobileMonthView and verify selector stays mounted and switches language
             rerender(
