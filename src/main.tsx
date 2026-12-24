@@ -9,6 +9,7 @@ import React, { useEffect } from "react";
 import { LanguageProvider } from "./i18n/LanguageContext.tsx";
 import { Holidays } from "./Holidays.tsx";
 import { CountryRedirect } from "./components/Breakaway/CountryRedirect.tsx";
+import { useIsMobileViewport } from "./hooks/useIsMobileViewport.ts";
 
 export const Index: React.FC = () => {
     const [searchParams] = useSearchParams();
@@ -53,7 +54,12 @@ const router = createBrowserRouter([
             {
                 path: "About",
                 async lazy() {
-                    return { Component: (await import("./components/Breakaway/SeoInfoPage.tsx")).SeoInfoPage };
+                    const { SeoInfoPage } = await import("./components/Breakaway/SeoInfoPage.tsx");
+                    const AboutRoute: React.FC = () => {
+                        const isMobile = useIsMobileViewport();
+                        return isMobile ? <Holidays initialMobileTab="about" /> : <SeoInfoPage />;
+                    };
+                    return { Component: AboutRoute };
                 },
             },
             ...(ALLOW_CUSTOMIZATION

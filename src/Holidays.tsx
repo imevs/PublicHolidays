@@ -3,7 +3,7 @@ import { useInRouterContext, useNavigate } from "react-router";
 import { DesktopShell } from "./components/Breakaway/desktop/DesktopShell.tsx";
 import { SettingsModal } from "./components/Breakaway/desktop/SettingsModal.tsx";
 import type { DesktopViewMode } from "./components/Breakaway/desktop/types.ts";
-import { MobileShell, type MobileShellProps } from "./components/Breakaway/mobile/MobileShell.tsx";
+import { MobileShell, type MobileShellProps, type MobileTab } from "./components/Breakaway/mobile/MobileShell.tsx";
 import { ALLOW_CUSTOMIZATION, IS_PREMIUM } from "./config/edition.ts";
 import { APP_BASE_NAME } from "./consts.ts";
 import {
@@ -46,16 +46,10 @@ const RouterMobileShell: React.FC<Omit<MobileShellProps, "onOpenCustomEvents" | 
         navigate(`/${APP_BASE_NAME}/EditEvents${window.location.hash}`);
     }, [navigate]);
 
-    const handleOpenAbout = useCallback(() => {
-        sessionStorage.setItem("skipMonthScroll", "1");
-        navigate(`/${APP_BASE_NAME}/About${window.location.hash}`);
-    }, [navigate]);
-
     return (
         <MobileShell
             {...props}
             onOpenCustomEvents={ALLOW_CUSTOMIZATION ? handleOpenCustomEvents : undefined}
-            onOpenAbout={handleOpenAbout}
         />
     );
 };
@@ -64,7 +58,11 @@ function getHolidayKey(e: CalendarEvent): string {
     return `${"countryCode" in e ? e.countryCode : ""}-${"subregion" in e && e.subregion ? e.subregion : ""}-${"type" in e && e.type ? e.type.join(",") : ""}-${e.date}-${e.name}`;
 }
 
-export const Holidays: React.FC = () => {
+export interface HolidaysProps {
+    initialMobileTab?: MobileTab;
+}
+
+export const Holidays: React.FC<HolidaysProps> = ({ initialMobileTab }) => {
     const { language, t, format } = useTranslation();
     const isMobile = useIsMobileViewport();
     const inRouter = typeof useInRouterContext === "function" ? useInRouterContext() : false;
@@ -199,6 +197,7 @@ export const Holidays: React.FC = () => {
                     holidaysData={holidaysData}
                     selectedCountries={selectedCountries}
                     mode={normalizedMode}
+                    initialTab={initialMobileTab}
                     settings={settings}
                     breaksCountryFilter={breaksCountryFilter}
                     onBreaksCountryFilterChange={handleBreaksCountryFilterChange}
@@ -220,6 +219,7 @@ export const Holidays: React.FC = () => {
                 holidaysData={holidaysData}
                 selectedCountries={selectedCountries}
                 mode={normalizedMode}
+                initialTab={initialMobileTab}
                 settings={settings}
                 breaksCountryFilter={breaksCountryFilter}
                 onBreaksCountryFilterChange={handleBreaksCountryFilterChange}
