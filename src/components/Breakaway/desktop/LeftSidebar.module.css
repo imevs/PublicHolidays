@@ -570,7 +570,7 @@
 }
 
 .miniSwitch.on {
-  background: var(--mint-text);
+  background: var(--toggle-on-bg);
   justify-content: flex-end;
 }
 
