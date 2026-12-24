@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import type { CountryCode } from "../../../data/countryNames.ts";
 import { getSubregionName } from "../../../data/subregionNames.ts";
 import type { BreakawaySettingsResult } from "../../../hooks/useBreakawaySettings.ts";
@@ -16,6 +16,9 @@ import { CountryFlag, FlagStack } from "../CountryFlag.tsx";
 import styles from "./DesktopMonthView.module.css";
 import {
     buildFilteredEventsIndex,
+    formatDateRangeLabel,
+    formatShortMonthDay,
+    formatWeekdayShort,
     getDayEventsSummary,
     getSelectedCountryAccent,
     getWeekdayHeaders,
@@ -43,6 +46,12 @@ interface WeekCapsuleSegment {
     showBadge: boolean;
 }
 
+interface TooltipState {
+    dateStr: DateString;
+    left: number;
+    top: number;
+}
+
 export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
     currentDate,
     holidaysData,
@@ -54,9 +63,11 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
     onExportPng,
     onPrint,
 }) => {
-    const { t, format, language, getCountryName, getMonthName } = useTranslation();
+    const { t, format, language, intlLocale, getCountryName, getMonthName } = useTranslation();
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
+    const containerRef = useRef<HTMLElement | null>(null);
+    const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
     const weekdayHeaders = useMemo(
         () => getWeekdayHeaders(settings.weekStart, t.dates.weekdaysShort),
@@ -120,8 +131,82 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
     const legendCountries = selectedCountries.slice(0, 3);
     const monthLabel = `${getMonthName(month)} ${year}`;
 
+    const showTooltipForCell = (
+        dateStr: DateString,
+        targetEl: HTMLElement,
+        pointer?: { clientX: number; clientY: number },
+    ) => {
+        const container = containerRef.current;
+        if (!container) return;
+        const summary = getDayEventsSummary(
+            dateStr,
+            eventsByDate,
+            breakPlan,
+            selectedCountries,
+            settings.primaryCountry,
+            language,
+        );
+        const hasInfo =
+            (settings.layers.publicHolidays && summary.publicHolidays.length > 0) ||
+            summary.otherEvents.length > 0 ||
+            (settings.layers.longWeekends && summary.activeBreak !== null) ||
+            (settings.layers.schoolHolidays && summary.schoolHolidays.length > 0);
+        if (!hasInfo) {
+            setTooltip(null);
+            return;
+        }
+
+        const cRect = container.getBoundingClientRect();
+        const tooltipWidth = 236;
+        const tooltipHeight = 86;
+        let clampedLeft: number;
+        let clampedTop: number;
+
+        if (pointer) {
+            const relX = pointer.clientX - cRect.left;
+            const relY = pointer.clientY - cRect.top;
+            const rawLeft =
+                relX + 14 + tooltipWidth > cRect.width - 8
+                    ? relX - tooltipWidth - 14
+                    : relX + 14;
+            clampedLeft = Math.max(8, Math.min(rawLeft, Math.max(8, cRect.width - tooltipWidth - 8)));
+            const rawTop =
+                relY + 16 + tooltipHeight > cRect.height - 8
+                    ? relY - tooltipHeight - 12
+                    : relY + 16;
+            clampedTop = Math.max(8, rawTop);
+        } else {
+            const tRect = targetEl.getBoundingClientRect();
+            const rawLeft = tRect.left - cRect.left + 10;
+            clampedLeft = Math.max(8, Math.min(rawLeft, Math.max(8, cRect.width - tooltipWidth - 8)));
+            const rawTop = tRect.top - cRect.top + 34;
+            clampedTop =
+                rawTop + tooltipHeight > cRect.height - 8
+                    ? Math.max(8, tRect.top - cRect.top - tooltipHeight - 6)
+                    : rawTop;
+        }
+
+        setTooltip({ dateStr, left: clampedLeft, top: clampedTop });
+    };
+
+    const tooltipSummary = useMemo(() => {
+        if (!tooltip) return null;
+        return getDayEventsSummary(
+            tooltip.dateStr,
+            eventsByDate,
+            breakPlan,
+            selectedCountries,
+            settings.primaryCountry,
+            language,
+        );
+    }, [tooltip, eventsByDate, breakPlan, selectedCountries, settings.primaryCountry, language]);
+
     return (
-        <section className={styles.mainCalendarPane} aria-label={format(t.breakaway.monthViewAria, { month: monthLabel })}>
+        <section
+            ref={containerRef}
+            className={styles.mainCalendarPane}
+            aria-label={format(t.breakaway.monthViewAria, { month: monthLabel })}
+        >
             <h1 className={styles.printTitle}>{monthLabel}</h1>
             <div className={styles.calToolbarMeta}>
                 <div className={styles.legendRow}>
@@ -430,6 +515,21 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                                             aria-selected={isSelected}
                                             aria-label={dateStr}
                                             onClick={() => onSelectDate(dateStr)}
+                                            onMouseEnter={(e) =>
+                                                showTooltipForCell(dateStr, e.currentTarget, {
+                                                    clientX: e.clientX,
+                                                    clientY: e.clientY,
+                                                })
+                                            }
+                                            onMouseMove={(e) =>
+                                                showTooltipForCell(dateStr, e.currentTarget, {
+                                                    clientX: e.clientX,
+                                                    clientY: e.clientY,
+                                                })
+                                            }
+                                            onMouseLeave={() => setTooltip(null)}
+                                            onFocus={(e) => showTooltipForCell(dateStr, e.currentTarget)}
+                                            onBlur={() => setTooltip(null)}
                                             onKeyDown={(e) => {
                                                 if (e.key === "Enter" || e.key === " ") {
                                                     e.preventDefault();
@@ -500,6 +600,73 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                     })}
                 </div>
             </div>
+
+            {tooltip && tooltipSummary && (
+                <div
+                    className={styles.dayTooltip}
+                    role="tooltip"
+                    style={{ left: tooltip.left, top: tooltip.top }}
+                >
+                    <div className={styles.dtHead}>
+                        <span className={styles.dtTitle}>
+                            {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0
+                                ? `${tooltipSummary.publicHolidays[0].displayName} · ${tooltipSummary.publicHolidays[0].countryCodes.map((cc) => getCountryName(cc)).join(", ")}`
+                                : tooltipSummary.otherEvents.length > 0
+                                    ? tooltipSummary.otherEvents[0].name
+                                    : settings.layers.longWeekends && tooltipSummary.activeBreak
+                                        ? tooltipSummary.activeBreak.title
+                                        : settings.layers.schoolHolidays && tooltipSummary.schoolHolidays.length > 0
+                                            ? getLocalizedHolidayName(
+                                                tooltipSummary.schoolHolidays[0]?.name ?? "",
+                                                tooltipSummary.schoolHolidays[0]?.countryCode ?? settings.primaryCountry,
+                                                language,
+                                            )
+                                            : ""}
+                        </span>
+                        {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0 && (
+                            <FlagStack
+                                countries={tooltipSummary.publicHolidays[0].countryCodes}
+                                size={14}
+                                max={3}
+                                density="compact"
+                            />
+                        )}
+                    </div>
+                    <div className={styles.dtSub}>
+                        {formatWeekdayShort(tooltip.dateStr, intlLocale)}{" "}
+                        {formatShortMonthDay(tooltip.dateStr, intlLocale)}
+                        {settings.layers.longWeekends && tooltipSummary.activeBreak
+                            ? ` · ${format(t.breakaway.dayBreakRange, {
+                                days: tooltipSummary.activeBreak.totalDays,
+                                range: formatDateRangeLabel(
+                                    tooltipSummary.activeBreak.startDate,
+                                    tooltipSummary.activeBreak.endDate,
+                                    intlLocale,
+                                ),
+                            })}`
+                            : ""}
+                    </div>
+                    {settings.layers.schoolHolidays && tooltipSummary.schoolHolidays.length > 0 && (
+                        <div className={styles.dtSchool}>
+                            {t.breakaway.schoolPrefix}{" "}
+                            {Array.from(
+                                new Set(
+                                    tooltipSummary.schoolHolidays.map(
+                                        (s) =>
+                                            `${getCountryName(s.countryCode)} (${getLocalizedHolidayName(
+                                                s.name,
+                                                s.countryCode,
+                                                language,
+                                            )})`,
+                                    ),
+                                ),
+                            )
+                                .slice(0, 2)
+                                .join(", ")}
+                        </div>
+                    )}
+                </div>
+            )}
         </section>
     );
 };
