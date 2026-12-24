@@ -10,6 +10,7 @@ jest.mock("react-router", () => ({
 
 import { Holidays } from "../Holidays.tsx";
 import { DesktopMonthView } from "../components/Breakaway/desktop/DesktopMonthView.tsx";
+import { DesktopShell } from "../components/Breakaway/desktop/DesktopShell.tsx";
 import { DesktopYearView } from "../components/Breakaway/desktop/DesktopYearView.tsx";
 import { RightDetailPanel } from "../components/Breakaway/desktop/RightDetailPanel.tsx";
 import { HolidayDetailSheet } from "../components/Breakaway/mobile/HolidayDetailSheet.tsx";
@@ -1027,6 +1028,105 @@ describe("Breakaway v2 UI interactions", () => {
             expect(aprCard.querySelector("[aria-label=\"2026-05-01\"]")).not.toBeInTheDocument();
             expect(aprCard.querySelector("[aria-label=\"2026-05-02\"]")).not.toBeInTheDocument();
             expect(aprCard.querySelector("[aria-label=\"2026-05-03\"]")).not.toBeInTheDocument();
+        });
+
+        it("supports ArrowLeft, ArrowRight, and t keyboard shortcuts on DesktopShell and ignores them inside inputs", () => {
+            installViewportMock(1280);
+            const onDateChange = jest.fn();
+            const onNavigateMonth = jest.fn();
+
+            const ShellHarness: React.FC = () => {
+                const settings = useBreakawaySettings(["LV"]);
+                return (
+                    <LanguageProvider>
+                        <input aria-label="Sample input" />
+                        <DesktopShell
+                            currentDate={new UTCDate("2025-05-01")}
+                            viewMode="month"
+                            onViewModeChange={jest.fn()}
+                            onDateChange={onDateChange}
+                            onNavigateMonth={onNavigateMonth}
+                            holidaysData={[]}
+                            selectedCountries={["LV"]}
+                            onToggleCountry={jest.fn()}
+                            settings={settings}
+                        />
+                    </LanguageProvider>
+                );
+            };
+
+            render(<ShellHarness />);
+
+            fireEvent.keyDown(window, { key: "ArrowRight" });
+            expect(onNavigateMonth).toHaveBeenCalledWith(1);
+
+            fireEvent.keyDown(window, { key: "ArrowLeft" });
+            expect(onNavigateMonth).toHaveBeenCalledWith(-1);
+
+            fireEvent.keyDown(window, { key: "t" });
+            expect(onDateChange).toHaveBeenCalledTimes(1);
+            const todayArg = onDateChange.mock.calls[0][0] as UTCDate;
+            expect(todayArg.isToday()).toBe(true);
+
+            onNavigateMonth.mockClear();
+            onDateChange.mockClear();
+
+            const input = screen.getByLabelText("Sample input");
+            fireEvent.keyDown(input, { key: "ArrowRight" });
+            fireEvent.keyDown(input, { key: "ArrowLeft" });
+            fireEvent.keyDown(input, { key: "t" });
+            expect(onNavigateMonth).not.toHaveBeenCalled();
+            expect(onDateChange).not.toHaveBeenCalled();
+        });
+
+        it("renders all distinct public holidays in DesktopMonthView tooltip on hover", () => {
+            const multiHolidayEvents: CalendarEvent[] = [
+                {
+                    date: "2026-05-01",
+                    name: "Spring Festival",
+                    localName: "Spring Festival",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Latvia",
+                    countryCode: "LV",
+                },
+                {
+                    date: "2026-05-01",
+                    name: "Workers Day",
+                    localName: "Workers Day",
+                    kind: "publicHoliday",
+                    type: ["National holiday"],
+                    country: "Germany",
+                    countryCode: "DE",
+                },
+            ];
+            const breakPlan = computeBreaksForYear(2026, multiHolidayEvents, ["LV", "DE"], "LV", {}, { includeBridges: true });
+
+            const MonthTooltipHarness: React.FC = () => {
+                const settings = useBreakawaySettings(["LV", "DE"]);
+                return (
+                    <LanguageProvider>
+                        <DesktopMonthView
+                            currentDate={new UTCDate("2026-05-01")}
+                            holidaysData={multiHolidayEvents}
+                            selectedCountries={["LV", "DE"]}
+                            settings={settings}
+                            breakPlan={breakPlan}
+                            selectedDateStr="2026-05-01"
+                            onSelectDate={jest.fn()}
+                        />
+                    </LanguageProvider>
+                );
+            };
+
+            render(<MonthTooltipHarness />);
+
+            const cell = screen.getByRole("gridcell", { name: "2026-05-01" });
+            fireEvent.mouseEnter(cell);
+
+            const tooltip = screen.getByRole("tooltip");
+            expect(within(tooltip).getByText("Spring Festival · Latvia")).toBeInTheDocument();
+            expect(within(tooltip).getByText("Workers Day · Germany")).toBeInTheDocument();
         });
     });
 });

@@ -157,7 +157,7 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
         }
 
         const cRect = container.getBoundingClientRect();
-        const tooltipWidth = 236;
+        const tooltipWidth = 320;
         const tooltipHeight = 86;
         let clampedLeft: number;
         let clampedTop: number;
@@ -607,13 +607,51 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                     role="tooltip"
                     style={{ left: tooltip.left, top: tooltip.top }}
                 >
-                    <div className={styles.dtHead}>
-                        <span className={styles.dtTitle}>
-                            {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0
-                                ? `${tooltipSummary.publicHolidays[0].displayName} · ${tooltipSummary.publicHolidays[0].countryCodes.map((cc) => getCountryName(cc)).join(", ")}`
-                                : tooltipSummary.otherEvents.length > 0
-                                    ? tooltipSummary.otherEvents[0].name
-                                    : settings.layers.longWeekends && tooltipSummary.activeBreak
+                    {(() => {
+                        const visiblePublicHolidays = settings.layers.publicHolidays
+                            ? tooltipSummary.publicHolidays.slice(0, 3)
+                            : [];
+                        const extraHolidayCount = settings.layers.publicHolidays
+                            ? Math.max(0, tooltipSummary.publicHolidays.length - 3)
+                            : 0;
+                        const visibleOtherEvents = tooltipSummary.otherEvents.slice(0, 2);
+
+                        if (visiblePublicHolidays.length > 0 || visibleOtherEvents.length > 0) {
+                            return (
+                                <div className={styles.dtList}>
+                                    {visiblePublicHolidays.map((group) => (
+                                        <div key={group.key} className={styles.dtHead}>
+                                            <span className={styles.dtTitle}>
+                                                {`${group.displayName} · ${group.countryCodes.map((cc) => getCountryName(cc)).join(", ")}`}
+                                            </span>
+                                            <FlagStack
+                                                countries={group.countryCodes}
+                                                size={14}
+                                                max={3}
+                                                density="compact"
+                                            />
+                                        </div>
+                                    ))}
+                                    {extraHolidayCount > 0 && (
+                                        <div className={styles.dtMore}>
+                                            {format(t.breakaway.moreCount, { count: extraHolidayCount })}
+                                        </div>
+                                    )}
+                                    {visibleOtherEvents.map((ev, idx) => (
+                                        <div key={`other-${idx}-${ev.name}`} className={styles.dtHead}>
+                                            <span className={styles.dtTitle}>
+                                                {ev.icon ? `${ev.icon} ${ev.name}` : ev.name}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        }
+
+                        return (
+                            <div className={styles.dtHead}>
+                                <span className={styles.dtTitle}>
+                                    {settings.layers.longWeekends && tooltipSummary.activeBreak
                                         ? tooltipSummary.activeBreak.title
                                         : settings.layers.schoolHolidays && tooltipSummary.schoolHolidays.length > 0
                                             ? getLocalizedHolidayName(
@@ -622,16 +660,10 @@ export const DesktopMonthView: React.FC<DesktopMonthViewProps> = ({
                                                 language,
                                             )
                                             : ""}
-                        </span>
-                        {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0 && (
-                            <FlagStack
-                                countries={tooltipSummary.publicHolidays[0].countryCodes}
-                                size={14}
-                                max={3}
-                                density="compact"
-                            />
-                        )}
-                    </div>
+                                </span>
+                            </div>
+                        );
+                    })()}
                     <div className={styles.dtSub}>
                         {formatWeekdayShort(tooltip.dateStr, intlLocale)}{" "}
                         {formatShortMonthDay(tooltip.dateStr, intlLocale)}
