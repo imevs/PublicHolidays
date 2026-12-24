@@ -4,10 +4,11 @@ import "@testing-library/jest-dom";
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from "@testing-library/react";
 
 let mockSearchParams = new URLSearchParams();
+let mockInRouterContext = false;
 jest.mock("react-router", () => ({
     useNavigate: () => jest.fn(),
     useSearchParams: () => [mockSearchParams],
-    useInRouterContext: () => false,
+    useInRouterContext: () => mockInRouterContext,
 }));
 jest.mock("../components/Breakaway/mobile/MobileShell.module.css", () => ({
     __esModule: true,
@@ -120,6 +121,7 @@ describe("Breakaway v2 Requested Features", () => {
         document.documentElement.removeAttribute("data-theme");
         document.documentElement.lang = "en";
         mockSearchParams = new URLSearchParams();
+        mockInRouterContext = false;
         installViewportMock(1280);
     });
 
@@ -780,6 +782,11 @@ describe("Breakaway v2 Requested Features", () => {
             expect(screen.queryByRole("region", { name: TRANSLATIONS.en.seoLanding.sectionAriaLabel })).not.toBeInTheDocument();
             const mobileNav = screen.getByRole("navigation", { name: "Primary" });
             fireEvent.click(within(mobileNav).getByRole("button", { name: TRANSLATIONS.en.breakaway.info }));
+            expect(mobileNav).toBeInTheDocument();
+            expect(within(mobileNav).getByRole("button", { name: TRANSLATIONS.en.breakaway.info })).toHaveAttribute(
+                "aria-current",
+                "page",
+            );
             expect(screen.getByRole("region", { name: TRANSLATIONS.en.seoLanding.sectionAriaLabel })).toBeInTheDocument();
             fireEvent.click(screen.getByRole("button", { name: TRANSLATIONS.en.breakaway.backToCalendar }));
             expect(screen.queryByRole("region", { name: TRANSLATIONS.en.seoLanding.sectionAriaLabel })).not.toBeInTheDocument();
@@ -796,6 +803,39 @@ describe("Breakaway v2 Requested Features", () => {
                 "href",
                 "/PublicHolidays/About#date=2026-05-01&countries=LV",
             );
+        });
+
+        it("keeps mobile bottom nav visible with Info active for initialMobileTab='about' and inside RouterMobileShell", async () => {
+            installViewportMock(390);
+            window.location.hash = "date=2026-05-01&countries=LV";
+
+            const { unmount } = render(
+                <LanguageProvider>
+                    <Holidays initialMobileTab="about" />
+                </LanguageProvider>,
+            );
+            expect(screen.getByRole("region", { name: TRANSLATIONS.en.seoLanding.sectionAriaLabel })).toBeInTheDocument();
+            const initialMobileNav = screen.getByRole("navigation", { name: "Primary" });
+            expect(initialMobileNav).toBeInTheDocument();
+            expect(
+                within(initialMobileNav).getByRole("button", { name: TRANSLATIONS.en.breakaway.info }),
+            ).toHaveAttribute("aria-current", "page");
+            unmount();
+
+            mockInRouterContext = true;
+            render(
+                <LanguageProvider>
+                    <Holidays />
+                </LanguageProvider>,
+            );
+            await screen.findByRole("button", { name: /Latvia/i });
+            const routerMobileNav = screen.getByRole("navigation", { name: "Primary" });
+            fireEvent.click(within(routerMobileNav).getByRole("button", { name: TRANSLATIONS.en.breakaway.info }));
+            expect(routerMobileNav).toBeInTheDocument();
+            expect(
+                within(routerMobileNav).getByRole("button", { name: TRANSLATIONS.en.breakaway.info }),
+            ).toHaveAttribute("aria-current", "page");
+            expect(screen.getByRole("region", { name: TRANSLATIONS.en.seoLanding.sectionAriaLabel })).toBeInTheDocument();
         });
 
         it("filters by continent in AddCountryModal and MobileCountriesView, resets on modal close, and omits ISO country codes", () => {

@@ -42,6 +42,7 @@ export interface MobileShellProps {
     holidaysData: readonly CalendarEvent[];
     selectedCountries: readonly CountryCode[];
     mode: CalendarMode;
+    initialTab?: MobileTab;
     settings?: BreakawaySettingsResult;
     breaksCountryFilter?: CountryCode | "ALL";
     onBreaksCountryFilterChange?: (country: CountryCode | "ALL") => void;
@@ -77,6 +78,7 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     holidaysData,
     selectedCountries,
     mode,
+    initialTab,
     settings: externalSettings,
     breaksCountryFilter: controlledBreaksCountryFilter,
     onBreaksCountryFilterChange,
@@ -96,6 +98,9 @@ export const MobileShell: React.FC<MobileShellProps> = ({
     const { t, format, language, intlLocale, getCountryName } = useTranslation();
 
     const [activeTab, setActiveTab] = useState<MobileTab>(() => {
+        if (initialTab) {
+            return initialTab;
+        }
         if (mode === "countries") {
             return "countries";
         }
