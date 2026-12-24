@@ -372,25 +372,43 @@
   border-radius: 12px;
   padding: 9px 12px;
   box-shadow: var(--shadow-float);
-  width: 236px;
+  width: max-content;
+  min-width: 236px;
+  max-width: 320px;
   pointer-events: none;
+}
+
+.ytList {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 3px;
 }
 
 .ytHead {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 3px;
+}
+
+.ytList .ytHead {
+  margin-bottom: 0;
+}
+
+.ytMore {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-muted);
 }
 
 .ytTitle {
   font-size: 12px;
   font-weight: 800;
   color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .ytSub {

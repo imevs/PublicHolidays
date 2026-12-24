@@ -516,21 +516,6 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         return defaultSelectedDateStr;
     }, [userSelectedDateStr, defaultSelectedDateStr, viewMode, year, month]);
 
-    // Global Cmd+K / Ctrl+K shortcut for SearchModal and Escape for drawers
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-                e.preventDefault();
-                setIsSearchOpen((prev) => !prev);
-            } else if (e.key === "Escape") {
-                setIsLeftDrawerOpen(false);
-                setIsRightDrawerOpen(false);
-            }
-        };
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, []);
-
     const handleStepDate = useCallback(
         (delta: number) => {
             if (viewMode === "month" && onNavigateMonth) {
@@ -542,11 +527,64 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
         [viewMode, onNavigateMonth, currentDate, onDateChange],
     );
 
-    const handleTodayClick = () => {
+    const handleTodayClick = useCallback(() => {
         const now = new UTCDate();
         onDateChange(now);
         setUserSelectedDateStr(formatDateString(now));
-    };
+    }, [onDateChange]);
+
+    // Global Cmd+K / Ctrl+K shortcut for SearchModal, Escape for drawers, and ArrowLeft/ArrowRight/T navigation
+    useEffect(() => {
+        const handleKeyDown = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+                e.preventDefault();
+                setIsSearchOpen((prev) => !prev);
+                return;
+            }
+            if (e.key === "Escape") {
+                setIsLeftDrawerOpen(false);
+                setIsRightDrawerOpen(false);
+                return;
+            }
+            if (
+                !e.metaKey &&
+                !e.ctrlKey &&
+                !e.altKey &&
+                !e.defaultPrevented &&
+                !isSearchOpen &&
+                !isAddCountryOpen &&
+                !isSettingsOpen
+            ) {
+                const target = e.target;
+                if (
+                    target instanceof HTMLElement &&
+                    (["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) ||
+                        target.isContentEditable)
+                ) {
+                    return;
+                }
+                if (e.key === "ArrowLeft" && viewMode !== "countries") {
+                    e.preventDefault();
+                    handleStepDate(-1);
+                } else if (e.key === "ArrowRight" && viewMode !== "countries") {
+                    e.preventDefault();
+                    handleStepDate(1);
+                } else if (e.key.toLowerCase() === "t") {
+                    e.preventDefault();
+                    handleTodayClick();
+                }
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+        return () => window.removeEventListener("keydown", handleKeyDown);
+    }, [
+        handleStepDate,
+        handleTodayClick,
+        viewMode,
+        isSearchOpen,
+        isAddCountryOpen,
+        isSettingsOpen,
+    ]);
 
     const handleSelectDate = (dateStr: DateString) => {
         setUserSelectedDateStr(dateStr);

@@ -100,7 +100,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
 
         const cRect = container.getBoundingClientRect();
         const tRect = targetEl.getBoundingClientRect();
-        const tooltipWidth = 236;
+        const tooltipWidth = 320;
         const rawLeft = tRect.left - cRect.left + tRect.width / 2 - 24;
         const clampedLeft = Math.max(8, Math.min(rawLeft, Math.max(8, cRect.width - tooltipWidth - 10)));
         const rawTop = tRect.bottom - cRect.top + 8;
@@ -521,13 +521,51 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                     role="tooltip"
                     style={{ left: tooltip.left, top: tooltip.top }}
                 >
-                    <div className={styles.ytHead}>
-                        <span className={styles.ytTitle}>
-                            {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0
-                                ? `${tooltipSummary.publicHolidays[0].displayName} · ${tooltipSummary.publicHolidays[0].countryCodes.map((cc) => getCountryName(cc)).join(", ")}`
-                                : tooltipSummary.otherEvents.length > 0
-                                    ? tooltipSummary.otherEvents[0].name
-                                    : settings.layers.longWeekends && tooltipSummary.activeBreak
+                    {(() => {
+                        const visiblePublicHolidays = settings.layers.publicHolidays
+                            ? tooltipSummary.publicHolidays.slice(0, 3)
+                            : [];
+                        const extraHolidayCount = settings.layers.publicHolidays
+                            ? Math.max(0, tooltipSummary.publicHolidays.length - 3)
+                            : 0;
+                        const visibleOtherEvents = tooltipSummary.otherEvents.slice(0, 2);
+
+                        if (visiblePublicHolidays.length > 0 || visibleOtherEvents.length > 0) {
+                            return (
+                                <div className={styles.ytList}>
+                                    {visiblePublicHolidays.map((group) => (
+                                        <div key={group.key} className={styles.ytHead}>
+                                            <span className={styles.ytTitle}>
+                                                {`${group.displayName} · ${group.countryCodes.map((cc) => getCountryName(cc)).join(", ")}`}
+                                            </span>
+                                            <FlagStack
+                                                countries={group.countryCodes}
+                                                size={14}
+                                                max={3}
+                                                density="compact"
+                                            />
+                                        </div>
+                                    ))}
+                                    {extraHolidayCount > 0 && (
+                                        <div className={styles.ytMore}>
+                                            {format(t.breakaway.moreCount, { count: extraHolidayCount })}
+                                        </div>
+                                    )}
+                                    {visibleOtherEvents.map((ev, idx) => (
+                                        <div key={`other-${idx}-${ev.name}`} className={styles.ytHead}>
+                                            <span className={styles.ytTitle}>
+                                                {ev.icon ? `${ev.icon} ${ev.name}` : ev.name}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
+                            );
+                        }
+
+                        return (
+                            <div className={styles.ytHead}>
+                                <span className={styles.ytTitle}>
+                                    {settings.layers.longWeekends && tooltipSummary.activeBreak
                                         ? tooltipSummary.activeBreak.title
                                         : settings.layers.schoolHolidays && tooltipSummary.schoolHolidays.length > 0
                                             ? getLocalizedHolidayName(
@@ -536,16 +574,10 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                                 language,
                                             )
                                             : ""}
-                        </span>
-                        {settings.layers.publicHolidays && tooltipSummary.publicHolidays.length > 0 && (
-                            <FlagStack
-                                countries={tooltipSummary.publicHolidays[0].countryCodes}
-                                size={14}
-                                max={3}
-                                density="compact"
-                            />
-                        )}
-                    </div>
+                                </span>
+                            </div>
+                        );
+                    })()}
                     <div className={styles.ytSub}>
                         {formatWeekdayShort(tooltip.dateStr, intlLocale)}{" "}
                         {formatShortMonthDay(tooltip.dateStr, intlLocale)}
