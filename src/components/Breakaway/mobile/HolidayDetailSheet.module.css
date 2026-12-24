@@ -41,8 +41,8 @@
 .eyebrowPill {
   font-size: 11px;
   font-weight: 700;
-  color: var(--mint-ink);
-  background: var(--mint-bg);
+  color: var(--breaks-ink);
+  background: var(--breaks-bg);
   padding: 4px 10px;
   border-radius: 999px;
 }
@@ -126,8 +126,8 @@
 }
 
 .lwOppCard {
-  background: var(--mint-bg-grad);
-  border: 1px solid var(--mint-border);
+  background: var(--breaks-bg-grad);
+  border: 1px solid var(--breaks-border);
   border-radius: 18px;
   padding: 13px 14px;
 }
@@ -137,14 +137,14 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--mint-text);
+  color: var(--breaks-accent);
   margin-bottom: 4px;
 }
 
 .lwOppTitle {
   font-size: 14px;
   font-weight: 700;
-  color: var(--mint-ink);
+  color: var(--breaks-ink);
   margin-bottom: 10px;
 }
 
@@ -164,7 +164,7 @@
 
 .tlDay.bridge {
   background: var(--bg-surface);
-  border: 1.5px dashed var(--mint-text);
+  border: 1.5px dashed var(--breaks-accent);
 }
 
 .tlD {
@@ -176,7 +176,7 @@
 .tlT {
   font-size: 9.5px;
   font-weight: 600;
-  color: var(--mint-text);
+  color: var(--breaks-accent);
   margin-top: 2px;
   white-space: nowrap;
   overflow: hidden;

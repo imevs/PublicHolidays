@@ -10,8 +10,8 @@
 .breaksBanner {
   padding: 14px 18px;
   border-radius: 14px;
-  background: var(--mint-bg-grad);
-  border: 1px solid var(--mint-border);
+  background: var(--breaks-bg-grad);
+  border: 1px solid var(--breaks-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -22,14 +22,14 @@
 .breaksBanner h3 {
   font-size: 17px;
   font-weight: 800;
-  color: var(--mint-ink);
+  color: var(--breaks-ink);
   letter-spacing: -0.02em;
 }
 
 .breaksBanner p {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--mint-text);
+  color: var(--breaks-accent);
   margin-top: 2px;
 }
 
@@ -46,8 +46,8 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--bg-surface);
-  border: 1px solid var(--mint-border);
-  color: var(--mint-ink);
+  border: 1px solid var(--breaks-border);
+  color: var(--breaks-ink);
   font-size: 11.5px;
   font-weight: 700;
   cursor: pointer;
@@ -59,15 +59,15 @@
 }
 
 .jumpNextBtn:hover {
-  background: var(--mint-bg);
+  background: var(--breaks-bg);
 }
 
 .breaksBigNum {
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--mint-text);
-  color: #ffffff;
+  background: var(--breaks-accent);
+  color: var(--breaks-solid-ink);
   font-size: 19px;
   font-weight: 800;
   display: flex;
@@ -75,11 +75,6 @@
   justify-content: center;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-}
-
-:global([data-theme="dark"]) .breaksBigNum,
-:global([data-theme="ios-dark"]) .breaksBigNum {
-  color: #0b0d12;
 }
 
 .breaksFilters {
@@ -119,9 +114,9 @@
 }
 
 .fPill.active {
-  background: var(--text-primary);
-  color: var(--bg-surface);
-  border-color: var(--text-primary);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  border-color: var(--btn-primary-bg);
 }
 
 .filterToggles {
@@ -154,7 +149,7 @@
 }
 
 .togglePill.publicActive {
-  border-color: var(--mint-border);
+  border-color: var(--breaks-border);
   color: var(--text-primary);
 }
 
@@ -195,7 +190,7 @@
 }
 
 .toggleInput:checked + .toggleTrack {
-  background: var(--mint-text);
+  background: var(--breaks-accent);
 }
 
 .toggleSchool .toggleInput:checked + .toggleTrack {
@@ -297,18 +292,19 @@
 }
 
 .bCard.upcomingCard {
-  border-top-color: var(--mint-border);
-  border-right-color: var(--mint-border);
-  border-bottom-color: var(--mint-border);
-  box-shadow: 0 0 0 1px var(--mint-border), 0 6px 16px -4px color-mix(in srgb, var(--mint-text) 20%, transparent);
+  border-top-color: var(--breaks-border);
+  border-right-color: var(--breaks-border);
+  border-bottom-color: var(--breaks-border);
+  box-shadow: 0 0 0 1px var(--breaks-border), 0 6px 16px -4px color-mix(in srgb, var(--breaks-accent) 20%, transparent);
 }
 
 .dateTile {
-  width: 38px;
-  min-height: 42px;
+  min-width: 54px;
+  min-height: 58px;
   flex-shrink: 0;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1.5px solid var(--border);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -320,110 +316,101 @@
 
 .dateTileRange {
   width: auto;
-  min-width: 42px;
+  min-width: 56px;
 }
 
 .dateTilePublic {
-  background: var(--mint-bg);
-  color: var(--mint-text);
-  border-color: var(--mint-border);
+  border-color: var(--breaks-border);
+  color: var(--breaks-ink);
 }
 
 .dateTileOther {
-  background: var(--bg-muted);
+  border-color: var(--border-strong);
   color: var(--text-secondary);
-  border-color: var(--border);
 }
 
 .dateTileSchool {
-  background: var(--accent-4-soft);
-  color: var(--accent-4-ink);
   border-color: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 38%, transparent);
+  color: var(--accent-4-ink);
 }
 
 .dateTileMonth {
   width: 100%;
-  padding: 1.5px 2px;
-  font-size: 7.5px;
+  padding: 3px 6px;
+  font-size: 9.5px;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  line-height: 1.1;
-}
-
-.dateTilePublic .dateTileMonth {
-  background: var(--mint-text);
-  color: var(--badge-solid-ink, #ffffff);
-}
-
-.dateTileOther .dateTileMonth {
-  background: color-mix(in srgb, var(--text-muted) 18%, var(--bg-muted));
-  color: var(--text-secondary);
+  line-height: 1.15;
   border-bottom: 1px solid var(--border);
 }
 
+.dateTilePublic .dateTileMonth {
+  background: var(--breaks-bg);
+  color: var(--breaks-ink);
+  border-bottom-color: var(--breaks-border);
+}
+
+.dateTileOther .dateTileMonth {
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+  border-bottom-color: var(--border);
+}
+
 .dateTileSchool .dateTileMonth {
-  background: var(--accent-4-sch-bg, var(--accent-4-main));
-  color: var(--accent-4-sch-ink, #ffffff);
+  background: var(--accent-4-soft);
+  color: var(--accent-4-ink);
+  border-bottom-color: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 30%, transparent);
 }
 
 .dateTileDay {
-  font-size: 13px;
+  font-size: 19px;
   font-weight: 800;
   line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
-  padding: 1px 1px 0;
+  padding: 3px 6px 0;
 }
 
 .dateTileDay.dateTileDayRange {
-  font-size: 10.5px;
-  padding: 1px 3px 0;
+  font-size: 14px;
+  padding: 4px 7px 0;
   white-space: nowrap;
 }
 
 .dateTileDow {
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
-  line-height: 1.1;
-  padding: 0 1px 2px;
-  opacity: 0.88;
-}
-
-.dateTileRange .dateTileDow {
-  padding: 0 3px 2px;
+  line-height: 1.15;
+  color: var(--text-muted);
+  padding: 0 6px 4px;
   white-space: nowrap;
 }
 
 .dateTileEnd {
   width: 100%;
-  padding: 1.5px 2px;
-  font-size: 7.5px;
-  font-weight: 800;
+  padding: 2px 6px 3px;
+  font-size: 9px;
+  font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  line-height: 1.1;
+  line-height: 1.15;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border-soft);
 }
 
 .dateTilePublic .dateTileEnd {
-  border-top-color: var(--mint-border);
-  background: color-mix(in srgb, var(--mint-text) 10%, var(--mint-bg));
-  color: var(--mint-text);
+  border-top-color: var(--breaks-border);
 }
 
 .dateTileOther .dateTileEnd {
   border-top-color: var(--border);
-  background: color-mix(in srgb, var(--text-muted) 12%, var(--bg-muted));
-  color: var(--text-secondary);
 }
 
 .dateTileSchool .dateTileEnd {
   border-top-color: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 28%, transparent);
-  background: color-mix(in srgb, var(--accent-4-main, var(--sch-de-bg)) 12%, var(--accent-4-soft));
-  color: var(--accent-4-ink);
 }
 
 .cardBody {
@@ -498,9 +485,9 @@
 .countdownPill {
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--mint-ink);
-  background: var(--mint-bg);
-  border: 1px solid var(--mint-border);
+  color: var(--breaks-ink);
+  background: var(--breaks-bg);
+  border: 1px solid var(--breaks-border);
   padding: 2px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -552,13 +539,13 @@
 }
 
 .bCard.highlight {
-  border-top-color: var(--mint-border);
-  border-right-color: var(--mint-border);
-  border-bottom-color: var(--mint-border);
+  border-top-color: var(--breaks-border);
+  border-right-color: var(--breaks-border);
+  border-bottom-color: var(--breaks-border);
 }
 
 .bCard.bCardPublic {
-  border-left: 4px solid var(--mint-text);
+  border-left: 4px solid var(--breaks-accent);
 }
 
 .bCard.bCardSchool {
@@ -615,9 +602,9 @@
 .bLenBadge {
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--mint-ink);
-  background: var(--mint-bg);
-  border: 1px solid var(--mint-border);
+  color: var(--breaks-ink);
+  background: var(--breaks-bg);
+  border: 1px solid var(--breaks-border);
   padding: 2.5px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -674,15 +661,15 @@
 }
 
 .dsBox.off {
-  background: var(--mint-bg);
-  color: var(--mint-ink);
-  border: 1px solid var(--mint-border);
+  background: var(--breaks-bg);
+  color: var(--breaks-ink);
+  border: 1px solid var(--breaks-border);
 }
 
 .dsBox.bridge {
   background: var(--bg-surface);
-  color: var(--mint-text);
-  border: 1.5px dashed var(--mint-text);
+  color: var(--breaks-accent);
+  border: 1.5px dashed var(--breaks-accent);
 }
 
 .dsBox.school {
@@ -865,7 +852,7 @@
 .cbBar {
   width: 100%;
   border-radius: 5px 5px 2px 2px;
-  background: var(--mint-text);
+  background: var(--breaks-accent);
   opacity: 0.78;
 }
 
@@ -875,7 +862,7 @@
 
 .cbBar.peak {
   opacity: 1;
-  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--breaks-accent) 28%, transparent);
 }
 
 .cbLabels {
@@ -890,7 +877,7 @@
 }
 
 .cbLabelPeak {
-  color: var(--mint-text);
+  color: var(--breaks-accent);
 }
 
 .kpiGrid {
@@ -922,8 +909,8 @@
 }
 
 .tipCard {
-  background: var(--mint-bg-grad);
-  border: 1px solid var(--mint-border);
+  background: var(--breaks-bg-grad);
+  border: 1px solid var(--breaks-border);
   border-radius: 14px;
   padding: 11px 12px;
   margin-top: auto;
@@ -934,19 +921,19 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--mint-text);
+  color: var(--breaks-accent);
   margin-bottom: 3px;
 }
 
 .tipTitle {
   font-size: 12.5px;
   font-weight: 800;
-  color: var(--mint-ink);
+  color: var(--breaks-ink);
   margin-bottom: 4px;
 }
 
 .tipBody {
   font-size: 11px;
-  color: var(--mint-ink);
+  color: var(--breaks-ink);
   line-height: 1.45;
 }
