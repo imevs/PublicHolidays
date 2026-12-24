@@ -743,8 +743,6 @@ export const MobileYearView: React.FC<MobileYearViewProps> = ({
                     )}
                 </div>
             </div>
-
-            <div className={styles.zoomHint}>{t.breakaway.tapMonthToZoom}</div>
         </div>
     );
 };
