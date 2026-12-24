@@ -3,8 +3,14 @@
 }
 
 .mainCalendarPane {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
+  height: calc(100vh - 54px);
+  height: calc(100dvh - 54px);
+  max-height: calc(100vh - 54px);
+  max-height: calc(100dvh - 54px);
+  min-height: 0;
+  overflow: hidden;
   padding: 12px 16px 14px;
   display: flex;
   flex-direction: column;
@@ -110,7 +116,7 @@
 
 .monthGridCard {
   flex: 1;
-  min-height: 540px;
+  min-height: 0;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -157,7 +163,7 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   border-bottom: 1px solid var(--border-soft);
-  min-height: 92px;
+  min-height: 0;
 }
 
 .deskWeekRow:last-child {
@@ -474,6 +480,23 @@
   margin-top: 2px;
 }
 
+@media (max-width: 959px) {
+  .mainCalendarPane {
+    flex: 1 0 auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .monthGridCard {
+    min-height: 480px;
+  }
+
+  .deskWeekRow {
+    min-height: 80px;
+  }
+}
+
 @media (max-width: 900px) {
   .printTitle {
   display: none;
@@ -513,6 +536,10 @@
   }
 
   .mainCalendarPane {
+    flex: 1 0 auto;
+    height: auto;
+    max-height: none;
+    overflow: visible;
     padding: 0;
     gap: 6px;
   }
