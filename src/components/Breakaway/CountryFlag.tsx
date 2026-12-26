@@ -345,14 +345,16 @@ export const FlagStack: React.FC<FlagStackProps> = ({
 
     return (
         <span className={[styles.flagStack, densityClass, className].filter(Boolean).join(" ")}>
-            {visible.map((code) => (
-                <CountryFlag
-                    key={code}
-                    countryCode={code}
-                    size={size}
-                    decorative
-                />
-            ))}
+            <span className={styles.flagItems}>
+                {visible.map((code) => (
+                    <CountryFlag
+                        key={code}
+                        countryCode={code}
+                        size={size}
+                        decorative
+                    />
+                ))}
+            </span>
             {overflow > 0 && (
                 <span className={styles.flagMore} aria-hidden="true">
                     +{overflow}

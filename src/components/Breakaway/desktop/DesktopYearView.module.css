@@ -190,8 +190,8 @@
 .ymCnt {
   font-size: 9.5px;
   font-weight: 700;
-  color: var(--mint-ink);
-  background: var(--mint-bg);
+  color: var(--breaks-ink);
+  background: var(--breaks-bg);
   padding: 1px 6px;
   border-radius: 999px;
   font-variant-numeric: tabular-nums;
@@ -310,11 +310,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
-  font-size: 8.5px;
+  width: 12px;
+  height: 12px;
+  font-size: 7.5px;
   border-radius: 999px;
-  border: 1.5px solid var(--today-ring);
+  border: 1.3px solid var(--today-ring);
   font-weight: 800;
   line-height: 1;
 }
@@ -329,8 +329,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 1px;
-  height: 12px;
+  margin-top: 0.5px;
+  height: 8px;
+  position: relative;
+  z-index: 2;
+}
+
+.ydFlags:empty {
+  display: none;
 }
 
 .ydCustomDot {

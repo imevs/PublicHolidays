@@ -459,7 +459,7 @@ export const DesktopYearView: React.FC<DesktopYearViewProps> = ({
                                                 {holidayCountries.length > 0 ? (
                                                     <FlagStack
                                                         countries={holidayCountries}
-                                                        size={12}
+                                                        size={8}
                                                         max={2}
                                                         density="year"
                                                     />

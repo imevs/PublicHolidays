@@ -26,20 +26,36 @@
   flex-shrink: 0;
 }
 
-.flagStack > * {
+.flagItems {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.flagItems > *,
+.flagMore {
   box-shadow: 0 0 0 1.5px var(--flag-ring, #FFFFFF), inset 0 0 0 0.6px rgba(15, 23, 42, 0.15);
 }
 
-.flagStack > * + * {
+.flagItems > * + * {
   margin-left: -4.5px;
 }
 
-.flagStack.compact > * + * {
+.flagStack > .flagMore {
+  margin-left: -4.5px;
+}
+
+.flagStack.compact .flagItems > * + *,
+.flagStack.compact > .flagMore {
   margin-left: -3.5px;
 }
 
-.flagStack.yearFlags > * + * {
-  margin-left: -2.5px;
+.flagStack.yearFlags .flagItems > * {
+  box-shadow: 0 0 0 0.75px var(--flag-ring, #FFFFFF), inset 0 0 0 0.5px rgba(15, 23, 42, 0.15);
+}
+
+.flagStack.yearFlags .flagItems > * + * {
+  margin-left: -2px;
 }
 
 .flagMore {
@@ -65,9 +81,13 @@
   font-size: 7.5px;
 }
 
-.flagStack.yearFlags .flagMore {
-  height: 12px;
-  min-width: 15px;
-  padding: 0 3.5px;
-  font-size: 7.5px;
+.flagStack.yearFlags > .flagMore {
+  margin-left: 1px;
+  height: 9px;
+  min-width: auto;
+  padding: 0;
+  font-size: 6.5px;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
 }
